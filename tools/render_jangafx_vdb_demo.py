@@ -249,7 +249,7 @@ def main():
     scene = setup_scene(obj, world_size, args)
     for frame in range(1, args.frames + 1):
         scene.frame_set(frame)
-        scene.render.filepath = str(output / "fire_%04d.png" % frame)
+        scene.render.filepath = str(output / f"fire_{frame:04d}.png")
         bpy.ops.render.render(write_still=True)
     rendered = sorted(output.glob("fire_*.png"))
     if len(rendered) != args.frames:
