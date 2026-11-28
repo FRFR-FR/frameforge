@@ -89,7 +89,7 @@ def validate_fire_frames(folder):
         alpha = np.asarray(frame.getchannel("A"), dtype=np.uint8)
         if int(alpha.max()) < 20:
             raise RuntimeError("Mid-sequence Blender fire frame is empty.")
-    return frames
+    return folder
 
 def compose(portrait, red_cutout, fire_frames, output):
     regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
