@@ -24,8 +24,6 @@ jobs:
   render-imported-vdb-vfx:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    env:
-      VDB_SEQUENCE_WORKDIR: ${{ runner.temp }}/jangafx/blender-sequence
     steps:
       - name: Check out FrameForge
         uses: actions/checkout@v4
@@ -69,6 +67,8 @@ jobs:
             --output-dir "${RUNNER_TEMP}/jangafx/render" --inspect-only
 
       - name: Render the imported 3D fire volume in Blender Cycles
+        env:
+          VDB_SEQUENCE_WORKDIR: ${{ runner.temp }}/jangafx/blender-sequence
         run: |
           mkdir -p artifacts/vfx-test/fire-frames
           blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
