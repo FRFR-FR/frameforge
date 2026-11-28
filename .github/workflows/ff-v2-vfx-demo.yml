@@ -61,7 +61,7 @@ jobs:
           /usr/bin/python3 tools/inspect_jangafx_vdb.py \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
             --output "${RUNNER_TEMP}/jangafx/vdb-bounds.json"
-          blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
+          blender --background --factory-startup -t 2 --python-exit-code 1 --python tools/render_jangafx_vdb_demo.py -- \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
             --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --output-dir "${RUNNER_TEMP}/jangafx/render" --inspect-only
@@ -71,7 +71,7 @@ jobs:
           VDB_SEQUENCE_WORKDIR: ${{ runner.temp }}/jangafx/blender-sequence
         run: |
           mkdir -p artifacts/vfx-test/fire-frames
-          blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
+          blender --background --factory-startup -t 2 --python-exit-code 1 --python tools/render_jangafx_vdb_demo.py -- \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
             --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --output-dir artifacts/vfx-test/fire-frames \
