@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the JangaFX Simple Fire CC0 VDB archive without storing it in Git."""
+"""Download the JangaFX Small Camp Fire CC0 VDB archive without storing it in Git."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 
 OFFICIAL_PAGE = "https://jangafx.com/software/embergen/download/free-vdb-animations"
-MEDIAFIRE_PAGE = "https://www.mediafire.com/file/j9yvua10nfvhkvu/Fire_01.rar/file"
+MEDIAFIRE_PAGE = "https://www.mediafire.com/file/9xx9icyomy2txv7/SmallCampfireVDB.zip/file"
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
 
 
@@ -50,8 +50,8 @@ def resolve_download_url(html: str, page_url: str) -> str:
     parsed = urlparse(candidate)
     if parsed.scheme != "https" or not (parsed.hostname or "").lower().endswith(".mediafire.com"):
         raise RuntimeError("MediaFire returned a download host outside its own domain.")
-    if not parsed.path.lower().endswith(".rar"):
-        raise RuntimeError("The returned direct link does not identify a RAR archive.")
+    if not parsed.path.lower().endswith(".zip"):
+        raise RuntimeError("The returned direct link does not identify a ZIP archive.")
     return candidate
 
 
@@ -81,19 +81,19 @@ def main() -> None:
         signature = source.read(8)
     if total < 5 * 1024 * 1024 or total > 200 * 1024 * 1024:
         raise RuntimeError("Downloaded VDB archive size is outside the expected safe range.")
-    if not signature.startswith(b"Rar!"):
-        raise RuntimeError("MediaFire response was not a RAR archive; refusing to extract it.")
+    if signature[:2] != b"PK":
+        raise RuntimeError("MediaFire response was not a ZIP archive; refusing to extract it.")
 
     metadata = {
-        "asset_id": "jangafx:embergen-free-vdb:simple-fire",
-        "title": "Simple Fire",
+        "asset_id": "jangafx:embergen-free-vdb:small-camp-fire",
+        "title": "Small Camp Fire",
         "creator": "JangaFX",
-        "type": "3D OpenVDB volumetric fire simulation sequence",
+        "type": "3D OpenVDB volumetric campfire simulation sequence",
         "source_page": OFFICIAL_PAGE,
         "archive_page": MEDIAFIRE_PAGE,
         "license_name": "CC0 1.0 Universal (public domain dedication)",
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "source_claims": {"frames": 101, "listed_archive_size_mb": 64.7},
+        "source_claims": {"frames": 200, "listed_archive_size_mb": 59.51},
         "downloaded_size_bytes": total,
         "storage": "Temporary CI workspace only; archive is not committed or included in final delivery."
     }

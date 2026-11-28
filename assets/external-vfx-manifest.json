@@ -1,23 +1,23 @@
 {
   "policy": "imported-vfx-first",
   "checked_on": "2026-11-28",
-  "note": "Source manifest only. Imported VFX archive binaries are downloaded at render time and are not committed to the FrameForge repository.",
+  "note": "Source manifest only. Imported VFX archive binaries are downloaded at render time and are not committed to the Frameforge repository.",
   "vfx_assets": [
     {
-      "asset_id": "jangafx:embergen-free-vdb:simple-fire",
-      "title": "Simple Fire",
+      "asset_id": "jangafx:embergen-free-vdb:small-camp-fire",
+      "title": "Small Camp Fire",
       "creator": "JangaFX",
-      "type": "3D OpenVDB volumetric fire simulation sequence",
-      "source_description": "JangaFX lists Simple Fire as a free 101-frame volumetric VDB animation exported from EmberGen.",
+      "type": "3D OpenVDB volumetric campfire simulation sequence",
+      "source_description": "JangaFX lists Small Camp Fire as a free 200-frame VDB simulation exported from EmberGen.",
       "source_page": "https://jangafx.com/software/embergen/download/free-vdb-animations",
-      "archive_page": "https://www.mediafire.com/file/j9yvua10nfvhkvu/Fire_01.rar/file",
+      "archive_page": "https://www.mediafire.com/file/9xx9icyomy2txv7/SmallCampfireVDB.zip/file",
       "license": "CC0 1.0 Universal (public domain dedication)",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "listed_archive_size_mb": 64.7,
-      "source_frames": 101,
-      "download_method": "Download the public MediaFire archive linked from the official JangaFX free VDB page at render time; no API key required.",
+      "listed_archive_size_mb": 59.51,
+      "source_frames": 200,
+      "download_method": "Download the public ZIP archive linked from the official JangaFX free VDB page; no API key required.",
       "render_method": "Blender Cycles CPU volume rendering from the original OpenVDB frame sequence with native ping-pong playback.",
-      "composite_intent": "Transparent 3D fire RGBA render layered behind the isolated portrait subject.",
+      "composite_intent": "Transparent 3D volumetric campfire render layered behind the isolated portrait subject.",
       "rights_state": "selected-for-test; retain source and licence in delivery credits"
     }
   ]

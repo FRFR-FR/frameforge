@@ -9,10 +9,10 @@ from rembg import new_session, remove
 
 OUT = Path(os.environ.get("OUTPUT_DIR", "artifacts/vfx-test")).resolve()
 FIRE_FRAMES = Path(os.environ.get("FIRE_FRAMES_DIR", "artifacts/vfx-test/fire-frames")).resolve()
-VFX_METADATA = Path(os.environ.get("VFX_METADATA", "artifacts/vfx-test/jangafx-simple-fire.json")).resolve()
+VFX_METADATA = Path(os.environ.get("VFX_METADATA", "artifacts/vfx-test/jangafx-small-campfire.json")).resolve()
 PORTRAIT_URL = "https://upload.wikimedia.org/wikipedia/commons/a/a3/Vladimir_Putin_portrait_%282024-02-23%29.png"
 JANGAFX_PAGE = "https://jangafx.com/software/embergen/download/free-vdb-animations"
-JANGAFX_ARCHIVE_PAGE = "https://www.mediafire.com/file/j9yvua10nfvhkvu/Fire_01.rar/file"
+JANGAFX_ARCHIVE_PAGE = "https://www.mediafire.com/file/9xx9icyomy2txv7/SmallCampfireVDB.zip/file"
 DURATION, FPS, WIDTH, HEIGHT = 10, 24, 1280, 720
 
 def run(args):
@@ -157,8 +157,8 @@ def main():
     if not VFX_METADATA.is_file():
         raise RuntimeError("JangaFX imported VFX metadata is missing.")
     vfx = json.loads(VFX_METADATA.read_text(encoding="utf-8"))
-    if vfx.get("asset_id") != "jangafx:embergen-free-vdb:simple-fire":
-        raise RuntimeError("The VFX source metadata does not identify the approved JangaFX Simple Fire asset.")
+    if vfx.get("asset_id") != "jangafx:embergen-free-vdb:small-camp-fire":
+        raise RuntimeError("The VFX source metadata does not identify the approved JangaFX Small Camp Fire asset.")
     compose(portrait, red, fire_frames, video)
     probe = json.loads(run([
         "ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -176,7 +176,7 @@ def main():
         "Attribution: Kremlin.ru. Changes: background removed to create a transparent subject cut-out; red colour "
         "grade applied only to the isolated subject. The original photo background is not red-tinted.\n"
         "Licence: https://creativecommons.org/licenses/by/4.0/\n\n"
-        "IMPORTED 3D VFX\nTitle: Simple Fire\nCreator: JangaFX\n"
+        "IMPORTED 3D VFX\nTitle: Small Camp Fire\nCreator: JangaFX\n"
         f"Official source: {JANGAFX_PAGE}\nArchive page: {JANGAFX_ARCHIVE_PAGE}\n"
         "Licence: CC0 1.0 Universal (public domain dedication), as stated on the official JangaFX free VDB page.\n"
         "The original OpenVDB sequence was imported and rendered in Blender Cycles; no generated fire or particle substitute was used.\n\n"
@@ -194,7 +194,7 @@ def main():
         "imported_vfx": vfx,
         "processing": {"red_tint_target": "isolated transparent subject PNG only",
                        "original_photo_background_tinted": False,
-                       "fire_vfx_source": "JangaFX Simple Fire OpenVDB, rendered as a 3D volume in Blender Cycles",
+                       "fire_vfx_source": "JangaFX Small Camp Fire OpenVDB, rendered as a 3D volume in Blender Cycles",
                        "repository_generated_fire_or_particles": False}
     }
     (OUT / "technical-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

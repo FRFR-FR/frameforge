@@ -140,7 +140,7 @@ def create_volume(vdb_files, bounds_path: Path):
     obj.location = (-centre.x * scale, -centre.y * scale, -centre.z * scale)
     world_size = [float(local_size[i]) * scale for i in range(3)]
 
-    material = bpy.data.materials.new("JangaFX Simple Fire — blackbody volume")
+    material = bpy.data.materials.new("JangaFX Small Camp Fire — blackbody volume")
     material.use_nodes = True
     nodes = material.node_tree.nodes
     nodes.clear()
@@ -148,26 +148,19 @@ def create_volume(vdb_files, bounds_path: Path):
     shader = nodes.new("ShaderNodeVolumePrincipled")
     shader.inputs["Color"].default_value = (0.24, 0.12, 0.055, 1.0)
     shader.inputs["Density"].default_value = 1.0
-    # JangaFX's Blender export guidance maps its "flames" grid to the
-    # Principled Volume Temperature Attribute. This Simple Fire archive
-    # exposes "temperature" and "flames" (not a grid named "density"), so
-    # use "temperature" as the density field and "flames" for blackbody heat.
-    if "density" in names:
-        shader.inputs["Density Attribute"].default_value = "density"
-    elif "temperature" in names:
-        shader.inputs["Density Attribute"].default_value = "temperature"
-    elif "flames" in names:
-        shader.inputs["Density Attribute"].default_value = "flames"
-
-    if "flames" in names:
-        shader.inputs["Temperature Attribute"].default_value = "flames"
-        shader.inputs["Blackbody Intensity"].default_value = 1.35
-    elif "temperature" in names:
-        shader.inputs["Temperature Attribute"].default_value = "temperature"
-        shader.inputs["Blackbody Intensity"].default_value = 1.35
-    elif "flames" in names:
-        shader.inputs["Emission Strength"].default_value = 2.0
-        shader.inputs["Emission Color"].default_value = (1.0, 0.16, 0.025, 1.0)
+    # JangaFX exports Density and Flames channels by default.
+    # Its Blender guide says to map the flames grid to the
+    # Principled Volume Temperature Attribute.
+    required_grids = {"density", "flames"}
+    missing_grids = required_grids - names
+    if missing_grids:
+        raise RuntimeError(
+            "JangaFX Small Camp Fire is missing required VDB grids %s; found %s."
+            % (sorted(missing_grids), sorted(names))
+        )
+    shader.inputs["Density Attribute"].default_value = "density"
+    shader.inputs["Temperature Attribute"].default_value = "flames"
+    shader.inputs["Blackbody Intensity"].default_value = 1.35
     nodes.active = shader
     material.node_tree.links.new(shader.outputs["Volume"], output.inputs["Volume"])
     obj.data.materials.append(material)
@@ -237,7 +230,7 @@ def main():
     bounds_path = Path(args.bounds_json).resolve()
     obj, grids, world_size = create_volume(sequence, bounds_path)
     report = {
-        "asset": "JangaFX Simple Fire",
+        "asset": "JangaFX Small Camp Fire",
         "source_type": "imported OpenVDB volume sequence",
         "vdb_frame_count": len(sequence),
         "first_vdb": sequence[0].name,

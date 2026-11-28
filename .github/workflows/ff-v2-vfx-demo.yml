@@ -1,4 +1,4 @@
-name: FrameForge V2 — JangaFX Imported 3D VDB Fire Portrait Test
+name: FrameForge V2 — JangaFX Small Camp Fire Imported 3D VDB Portrait Test
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Check out FrameForge
         uses: actions/checkout@v4
 
-      - name: Install Blender, FFmpeg and RAR extraction tools
+      - name: Install Blender, FFmpeg and archive extraction tools
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender ffmpeg 7zip 7zip-rar fonts-dejavu-core python3-openvdb
@@ -46,14 +46,14 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install requests "rembg[cpu]==2.0.88"
 
-      - name: Download the official JangaFX Simple Fire VDB archive
+      - name: Download the official JangaFX Small Camp Fire VDB archive
         run: |
           mkdir -p "${RUNNER_TEMP}/jangafx"
           python tools/download_jangafx_vdb.py \
-            --output "${RUNNER_TEMP}/jangafx/Fire_01.rar" \
-            --metadata artifacts/vfx-test/jangafx-simple-fire.json
+            --output "${RUNNER_TEMP}/jangafx/SmallCampfireVDB.zip" \
+            --metadata artifacts/vfx-test/jangafx-small-campfire.json
 
-      - name: Extract and inspect the VDB sequence
+      - name: Extract and inspect the 200-frame campfire VDB sequence
         run: |
           mkdir -p "${RUNNER_TEMP}/jangafx/extracted"
           7z x "${RUNNER_TEMP}/jangafx/Fire_01.rar" -o"${RUNNER_TEMP}/jangafx/extracted" -y
@@ -99,7 +99,7 @@ jobs:
           assert video.is_file() and video.stat().st_size > 100_000
           assert cutout.is_file() and cutout.stat().st_size > 100_000
           assert red.is_file() and red.stat().st_size > 100_000
-          assert blender_report["vdb_frame_count"] == 101
+          assert blender_report["vdb_frame_count"] == 200
           assert blender_report["rendered_png_frames"] == 240
           assert blender_report["procedural_fire_created"] is False
           assert blender_report["mesh_fire_created"] is False
