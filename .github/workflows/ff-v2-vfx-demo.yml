@@ -6,7 +6,7 @@ on:
     paths:
       - "tools/render_imported_vfx_demo.py"
       - "tools/download_jangafx_vdb.py"
-      - "tools/render_jangafx_vdb_demo.py"
+      - "tools/render_jangafx_vdb_demo.py"\n      - "tools/inspect_jangafx_vdb.py"
       - "assets/external-vfx-manifest.json"
       - "docs/FF_V2_IMPORTED_VFX_POLICY.md"
       - ".github/workflows/ff-v2-vfx-demo.yml"
@@ -32,7 +32,7 @@ jobs:
       - name: Install Blender, FFmpeg and RAR extraction tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender ffmpeg 7zip 7zip-rar fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends blender ffmpeg 7zip 7zip-rar fonts-dejavu-core python3-openvdb
           blender --version | head -n 2
           ffmpeg -version | head -n 2
           7z | head -n 2
@@ -59,8 +59,12 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/jangafx/extracted"
           7z x "${RUNNER_TEMP}/jangafx/Fire_01.rar" -o"${RUNNER_TEMP}/jangafx/extracted" -y
           find "${RUNNER_TEMP}/jangafx/extracted" -type f -iname '*.vdb' | sort | head -n 12
+          /usr/bin/python3 tools/inspect_jangafx_vdb.py \
+            --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
+            --output "${RUNNER_TEMP}/jangafx/vdb-bounds.json"
           blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
+            --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --output-dir "${RUNNER_TEMP}/jangafx/render" --inspect-only
 
       - name: Render the imported 3D fire volume in Blender Cycles
