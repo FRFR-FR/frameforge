@@ -1,13 +1,14 @@
-name: FrameForge V2 — Imported VFX Portrait Test
+name: FrameForge V2 — JangaFX Imported 3D VDB Fire Portrait Test
 
 on:
   push:
     branches: [main]
     paths:
       - "tools/render_imported_vfx_demo.py"
+      - "tools/download_jangafx_vdb.py"
+      - "tools/render_jangafx_vdb_demo.py"
       - "assets/external-vfx-manifest.json"
       - "docs/FF_V2_IMPORTED_VFX_POLICY.md"
-      - "docs/FF_V2_VFX_AND_TRANSITIONS.md"
       - ".github/workflows/ff-v2-vfx-demo.yml"
   workflow_dispatch:
 
@@ -15,84 +16,109 @@ permissions:
   contents: read
 
 concurrency:
-  group: frameforge-v2-imported-vfx-demo
+  group: frameforge-v2-jangafx-vdb-demo
   cancel-in-progress: true
 
 jobs:
-  render-imported-vfx:
+  render-imported-vdb-vfx:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out FrameForge
         uses: actions/checkout@v4
+
+      - name: Install Blender, FFmpeg and RAR extraction tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender ffmpeg 7zip 7zip-rar fonts-dejavu-core
+          blender --version | head -n 2
+          ffmpeg -version | head -n 2
+          7z | head -n 2
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
-          ffmpeg -version | head -n 2
-          ffprobe -version | head -n 2
-
-      - name: Install pinned cut-out and image dependencies
+      - name: Install portrait cut-out dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "rembg[cpu]==2.0.88"
+          python -m pip install requests "rembg[cpu]==2.0.88"
 
-      - name: Download the Kremlin-sourced CC BY 4.0 portrait
+      - name: Download the official JangaFX Simple Fire VDB archive
         run: |
-          mkdir -p artifacts/vfx-test/imported-vfx
-          curl --fail --location --retry 3 \
-            "https://upload.wikimedia.org/wikipedia/commons/a/a3/Vladimir_Putin_portrait_%282024-02-23%29.png" \
-            --output artifacts/vfx-test/putin-original.png
-          file artifacts/vfx-test/putin-original.png
+          mkdir -p "${RUNNER_TEMP}/jangafx"
+          python tools/download_jangafx_vdb.py \
+            --output "${RUNNER_TEMP}/jangafx/Fire_01.rar" \
+            --metadata artifacts/vfx-test/jangafx-simple-fire.json
 
-      - name: Cut out the subject and download external VFX
+      - name: Extract and inspect the VDB sequence
+        run: |
+          mkdir -p "${RUNNER_TEMP}/jangafx/extracted"
+          7z x "${RUNNER_TEMP}/jangafx/Fire_01.rar" -o"${RUNNER_TEMP}/jangafx/extracted" -y
+          find "${RUNNER_TEMP}/jangafx/extracted" -type f -iname '*.vdb' | sort | head -n 12
+          blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
+            --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
+            --output-dir "${RUNNER_TEMP}/jangafx/render" --inspect-only
+
+      - name: Render the imported 3D fire volume in Blender Cycles
+        run: |
+          mkdir -p artifacts/vfx-test/fire-frames
+          blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
+            --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
+            --output-dir artifacts/vfx-test/fire-frames \
+            --width 1280 --height 720 --fps 24 --frames 240
+          cp "${RUNNER_TEMP}/jangafx/render/blender-vdb-inspection.json" artifacts/vfx-test/blender-vdb-inspection.json
+
+      - name: Create subject cut-out and composite the imported 3D fire test
         env:
-          PIXABAY_API_KEY: \${{ secrets.PIXABAY_API_KEY }}
           OUTPUT_DIR: artifacts/vfx-test
-          VFX_CACHE_DIR: ${{ runner.temp }}/frameforge-imported-vfx
+          FIRE_FRAMES_DIR: artifacts/vfx-test/fire-frames
+          VFX_METADATA: artifacts/vfx-test/jangafx-simple-fire.json
         run: python tools/render_imported_vfx_demo.py
 
-      - name: Verify video and transparent cut-out
+      - name: Verify the rendered MP4 and transparent cut-out
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           root = Path("artifacts/vfx-test")
           report = json.loads((root / "technical-report.json").read_text())
+          blender_report = json.loads((root / "blender-vdb-inspection.json").read_text())
           video = root / report["render"]["file"]
           cutout = root / "putin-cutout-transparent.png"
-          fire = Path("${{ runner.temp }}") / "frameforge-imported-vfx" / "pixabay-fire-simulation.mp4"
+          red = root / "putin-red-tinted-transparent.png"
           assert video.is_file() and video.stat().st_size > 100_000
           assert cutout.is_file() and cutout.stat().st_size > 100_000
-          assert fire.is_file() and fire.stat().st_size > 10_000
+          assert red.is_file() and red.stat().st_size > 100_000
+          assert blender_report["vdb_frame_count"] == 101
+          assert blender_report["rendered_png_frames"] == 240
+          assert blender_report["procedural_fire_created"] is False
+          assert blender_report["mesh_fire_created"] is False
           assert report["subject_cutout"]["transparent_background"] is True
           assert report["processing"]["red_tint_target"] == "isolated transparent subject PNG only"
           assert report["processing"]["original_photo_background_tinted"] is False
           assert report["processing"]["repository_generated_fire_or_particles"] is False
-          print(f"PASS: {report['render']['duration_seconds']:.3f}s, "
-                f"{report['render']['width']}x{report['render']['height']}, "
-                f"{report['render']['fps']} FPS, {report['render']['size_mb']:.2f} MB")
-          print(f"PASS: transparent cut-out {cutout.stat().st_size / 1048576:.2f} MB")
-          print(f"PASS: imported VFX {fire.stat().st_size / 1048576:.2f} MB")
+          print("PASS: %.3fs, %dx%d, %s FPS, %s, %.2f MB" % (
+            report["render"]["duration_seconds"], report["render"]["width"],
+            report["render"]["height"], report["render"]["fps"],
+            report["render"]["codec"], report["render"]["size_mb"]))
+          print("PASS: imported JangaFX VDB frames: %d; Blender render frames: %d" % (
+            blender_report["vdb_frame_count"], blender_report["rendered_png_frames"]))
+          print("PASS: transparent subject PNG: %.2f MB" % (cutout.stat().st_size / 1048576))
           PY
 
-      - name: Create preview frame
+      - name: Create and validate the final preview frame
         run: |
-          ffmpeg -hide_banner -y -ss 7 -i artifacts/vfx-test/frameforge-vfx-russia-president-10s-imported.mp4 \
+          ffmpeg -hide_banner -y -ss 7 -i artifacts/vfx-test/frameforge-vfx-russia-president-10s-jangafx-vdb.mp4 \
             -frames:v 1 -q:v 2 artifacts/vfx-test/preview-final.jpg
           test -s artifacts/vfx-test/preview-final.jpg
 
-      - name: Upload MP4 and transparent cut-out (including cut-out-only diagnostic on VFX source failure)
+      - name: Upload MP4, imported VDB render and cut-out diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frameforge-vfx-imported-${{ github.run_number }}
+          name: frameforge-jangafx-vdb-vfx-${{ github.run_number }}
           path: artifacts/vfx-test/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
