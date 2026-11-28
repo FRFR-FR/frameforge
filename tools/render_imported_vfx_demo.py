@@ -77,18 +77,42 @@ def checker_preview(cutout, output):
 
 def validate_fire_frames(folder):
     frames = sorted(folder.glob("fire_*.png"))
-    if len(frames) < 100:
-        raise RuntimeError("Imported Blender render contains fewer than 100 fire frames.")
-    with Image.open(frames[0]) as frame:
-        if frame.mode != "RGBA" or frame.size != (WIDTH, HEIGHT):
-            raise RuntimeError("Imported fire PNG must be 1280x720 RGBA.")
-        alpha = np.asarray(frame.getchannel("A"), dtype=np.uint8)
-        if int(alpha.max()) < 20 or np.count_nonzero(alpha > 10) < 1000:
-            raise RuntimeError("Blender output has no meaningful transparent fire pixels.")
-    with Image.open(frames[len(frames)//2]) as frame:
-        alpha = np.asarray(frame.getchannel("A"), dtype=np.uint8)
-        if int(alpha.max()) < 20:
-            raise RuntimeError("Mid-sequence Blender fire frame is empty.")
+    if len(frames) != DURATION * FPS:
+        raise RuntimeError(
+            "Imported Blender render must contain exactly %d frames; found %d."
+            % (DURATION * FPS, len(frames))
+        )
+
+    samples = [frames[0], frames[len(frames)//2], frames[-1]]
+    arrays = []
+    for sample in samples:
+        with Image.open(sample) as frame:
+            if frame.mode != "RGBA" or frame.size != (WIDTH, HEIGHT):
+                raise RuntimeError("Imported fire PNG must be 1280x720 RGBA.")
+            pixels = np.asarray(frame.convert("RGBA"), dtype=np.uint8)
+        alpha = pixels[:, :, 3]
+        brightness = pixels[:, :, :3].max(axis=2)
+        visible = (alpha > 8) & (brightness > 24)
+        visible_count = int(np.count_nonzero(visible))
+        if visible_count < int(WIDTH * HEIGHT * 0.005):
+            raise RuntimeError(
+                "%s contains too little visible fire (%d bright pixels); "
+                "this usually indicates an incorrect VDB grid/shader mapping."
+                % (sample.name, visible_count)
+            )
+        ys, xs = np.where(visible)
+        if int(ys.max() - ys.min() + 1) < int(HEIGHT * 0.05):
+            raise RuntimeError(
+                "%s fire bounds are implausibly thin (%d px high)."
+                % (sample.name, int(ys.max() - ys.min() + 1))
+            )
+        arrays.append(pixels[:, :, :3].astype(np.int16))
+
+    changed = np.max(np.abs(arrays[0] - arrays[1]), axis=2) > 4
+    if int(np.count_nonzero(changed)) < int(WIDTH * HEIGHT * 0.001):
+        raise RuntimeError(
+            "The imported VDB render is not visibly animated between sampled frames."
+        )
     return folder
 
 def compose(portrait, red_cutout, fire_frames, output):
