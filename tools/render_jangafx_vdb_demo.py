@@ -148,17 +148,26 @@ def create_volume(vdb_files, bounds_path: Path):
     shader = nodes.new("ShaderNodeVolumePrincipled")
     shader.inputs["Color"].default_value = (0.24, 0.12, 0.055, 1.0)
     shader.inputs["Density"].default_value = 1.0
-    if "density" in names and "Density Attribute" in shader.inputs:
+    # JangaFX's Blender export guidance maps its "flames" grid to the
+    # Principled Volume Temperature Attribute. This Simple Fire archive
+    # exposes "temperature" and "flames" (not a grid named "density"), so
+    # use "temperature" as the density field and "flames" for blackbody heat.
+    if "density" in names:
         shader.inputs["Density Attribute"].default_value = "density"
-    if "temperature" in names and "Temperature Attribute" in shader.inputs:
+    elif "temperature" in names:
+        shader.inputs["Density Attribute"].default_value = "temperature"
+    elif "flames" in names:
+        shader.inputs["Density Attribute"].default_value = "flames"
+
+    if "flames" in names:
+        shader.inputs["Temperature Attribute"].default_value = "flames"
+        shader.inputs["Blackbody Intensity"].default_value = 1.35
+    elif "temperature" in names:
         shader.inputs["Temperature Attribute"].default_value = "temperature"
-        if "Blackbody Intensity" in shader.inputs:
-            shader.inputs["Blackbody Intensity"].default_value = 1.35
-    elif "flame" in names:
-        if "Emission Strength" in shader.inputs:
-            shader.inputs["Emission Strength"].default_value = 2.0
-        if "Emission Color" in shader.inputs:
-            shader.inputs["Emission Color"].default_value = (1.0, 0.16, 0.025, 1.0)
+        shader.inputs["Blackbody Intensity"].default_value = 1.35
+    elif "flames" in names:
+        shader.inputs["Emission Strength"].default_value = 2.0
+        shader.inputs["Emission Color"].default_value = (1.0, 0.16, 0.025, 1.0)
     nodes.active = shader
     material.node_tree.links.new(shader.outputs["Volume"], output.inputs["Volume"])
     obj.data.materials.append(material)
