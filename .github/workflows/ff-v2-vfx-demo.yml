@@ -66,7 +66,6 @@ jobs:
           blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
             --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
-            --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --output-dir "${RUNNER_TEMP}/jangafx/render" --inspect-only
 
       - name: Render the imported 3D fire volume in Blender Cycles
@@ -74,6 +73,7 @@ jobs:
           mkdir -p artifacts/vfx-test/fire-frames
           blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
+            --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --output-dir artifacts/vfx-test/fire-frames \
             --width 1280 --height 720 --fps 24 --frames 240
           cp "${RUNNER_TEMP}/jangafx/render/blender-vdb-inspection.json" artifacts/vfx-test/blender-vdb-inspection.json
