@@ -19,7 +19,8 @@ def arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--vdb-dir", required=True)
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--inspect-only", action="store_true")\n    parser.add_argument("--bounds-json", required=True)
+    parser.add_argument("--inspect-only", action="store_true")
+    parser.add_argument("--bounds-json", required=True)
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument("--fps", type=int, default=24)
@@ -224,13 +225,16 @@ def main():
     files = find_sequence(vdb_root)
     work_dir = Path(os.environ.get("VDB_SEQUENCE_WORKDIR", str(output.parent / "blender-work"))).resolve()
     sequence = prepare_sequence(files, work_dir)
-    bounds_path = Path(args.bounds_json).resolve()\n    obj, grids, world_size = create_volume(sequence, bounds_path)
+    bounds_path = Path(args.bounds_json).resolve()
+    obj, grids, world_size = create_volume(sequence, bounds_path)
     report = {
         "asset": "JangaFX Simple Fire",
         "source_type": "imported OpenVDB volume sequence",
         "vdb_frame_count": len(sequence),
         "first_vdb": sequence[0].name,
-        "grid_names": grids,\n        "world_bounds_size": world_size,\n        "voxel_bounds_source": str(bounds_path),
+        "grid_names": grids,
+        "world_bounds_size": world_size,
+        "voxel_bounds_source": str(bounds_path),
         "render_engine": "Blender Cycles CPU",
         "render_resolution": [args.width, args.height],
         "render_fps": args.fps,
