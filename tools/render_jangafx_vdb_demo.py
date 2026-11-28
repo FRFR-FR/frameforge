@@ -65,21 +65,47 @@ def prepare_sequence(files, work_dir: Path):
 
 
 def create_volume(vdb_files):
-    volume = bpy.data.volumes.new("JangaFX Simple Fire — imported OpenVDB")
+    # Use Blender's supported importer so it opens the OpenVDB file through
+    # the same native path as File > Import > OpenVDB.
+    bpy.ops.object.select_all(action="DESELECT")
+    imported = bpy.ops.object.volume_import(
+        filepath=str(vdb_files[0]),
+        use_sequence_detection=True,
+        align="WORLD",
+        location=(0.0, 0.0, 0.0),
+    )
+    if "FINISHED" not in imported:
+        raise RuntimeError("Blender's native OpenVDB volume importer did not finish.")
+    obj = bpy.context.object
+    if obj is None or obj.type != "VOLUME":
+        raise RuntimeError("Blender's OpenVDB importer did not create a Volume object.")
+
+    volume = obj.data
     volume.filepath = str(vdb_files[0])
     volume.is_sequence = True
     volume.frame_start = 1
     volume.frame_duration = len(vdb_files)
     volume.frame_offset = 0
     volume.sequence_mode = "PING_PONG"
-    obj = bpy.data.objects.new("Imported 3D Simple Fire Volume", volume)
-    bpy.context.collection.objects.link(obj)
 
-    bpy.context.scene.frame_set(1)
+    scene = bpy.context.scene
+    scene.frame_start = 1
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    grids_collection = volume.grids
+    if hasattr(grids_collection, "load"):
+        grids_collection.load()
     bpy.context.view_layer.update()
     grids = [grid.name for grid in volume.grids]
     if not grids:
-        raise RuntimeError("Blender could not load any volume grids from the first VDB frame.")
+        loaded = getattr(grids_collection, "is_loaded", None)
+        error = getattr(grids_collection, "error_message", "")
+        frame_path = getattr(grids_collection, "frame_filepath", "")
+        raise RuntimeError(
+            "Blender could not load the OpenVDB grids. "
+            "is_loaded=%r, frame=%r, path=%r, error=%r, first_file=%r"
+            % (loaded, getattr(grids_collection, "frame", None), frame_path, error, str(vdb_files[0]))
+        )
     names = set(grids)
 
     material = bpy.data.materials.new("JangaFX Simple Fire — blackbody volume")
@@ -96,7 +122,7 @@ def create_volume(vdb_files):
         shader.inputs["Temperature Attribute"].default_value = "temperature"
         if "Blackbody Intensity" in shader.inputs:
             shader.inputs["Blackbody Intensity"].default_value = 1.35
-    elif "flame" in names and "flame" in names:
+    elif "flame" in names:
         if "Emission Strength" in shader.inputs:
             shader.inputs["Emission Strength"].default_value = 2.0
         if "Emission Color" in shader.inputs:
@@ -109,14 +135,12 @@ def create_volume(vdb_files):
     dims = Vector(obj.dimensions)
     if max(dims) <= 0:
         raise RuntimeError("The imported VDB has no measurable volume bounds.")
-    # Centre the imported volume using its evaluated local-space bounding box.
     corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
     centre = (Vector((min(v.x for v in corners), min(v.y for v in corners), min(v.z for v in corners))) +
               Vector((max(v.x for v in corners), max(v.y for v in corners), max(v.z for v in corners)))) * 0.5
     obj.location -= centre
     bpy.context.view_layer.update()
     return obj, grids
-
 
 def setup_scene(obj, args):
     scene = bpy.context.scene
@@ -172,7 +196,7 @@ def main():
     output = Path(args.output_dir).resolve()
     output.mkdir(parents=True, exist_ok=True)
     files = find_sequence(vdb_root)
-    work_dir = output / "blender-work"
+    work_dir = Path(os.environ.get("VDB_SEQUENCE_WORKDIR", str(output.parent / "blender-work"))).resolve()
     sequence = prepare_sequence(files, work_dir)
     obj, grids = create_volume(sequence)
     report = {
