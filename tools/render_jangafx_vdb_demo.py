@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Render an imported JangaFX OpenVDB fire sequence as RGBA PNG frames with Blender."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+
+def arguments():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--vdb-dir", required=True)
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--inspect-only", action="store_true")
+    parser.add_argument("--width", type=int, default=1280)
+    parser.add_argument("--height", type=int, default=720)
+    parser.add_argument("--fps", type=int, default=24)
+    parser.add_argument("--frames", type=int, default=240)
+    return parser.parse_args(argv)
+
+
+def find_sequence(root: Path):
+    candidates = list(root.rglob("*.vdb")) + list(root.rglob("*.VDB"))
+    if len(candidates) < 50:
+        raise RuntimeError("The archive did not contain a 50+ frame OpenVDB sequence.")
+    groups = {}
+    for path in candidates:
+        match = re.match(r"^(.*?)(\d+)$", path.stem)
+        if match:
+            prefix, number = match.group(1), int(match.group(2))
+            groups.setdefault((str(path.parent), prefix), []).append((number, path))
+    if not groups:
+        raise RuntimeError("OpenVDB files do not have frame-number suffixes; cannot safely build a sequence.")
+    group = max(groups.values(), key=len)
+    group.sort(key=lambda item: item[0])
+    if len(group) < 50 or len(group) > 200:
+        raise RuntimeError("The selected VDB sequence has an unexpected frame count: %d." % len(group))
+    numbers = [item[0] for item in group]
+    if len(set(numbers)) != len(numbers) or numbers != list(range(numbers[0], numbers[0] + len(numbers))):
+        raise RuntimeError("VDB frame numbers are duplicated or contain gaps.")
+    return [item[1] for item in group]
+
+
+def prepare_sequence(files, work_dir: Path):
+    sequence_dir = work_dir / "sequence"
+    sequence_dir.mkdir(parents=True, exist_ok=True)
+    output = []
+    for index, source in enumerate(files, 1):
+        target = sequence_dir / ("simple_fire_%04d.vdb" % index)
+        if not target.exists():
+            try:
+                os.symlink(source.resolve(), target)
+            except OSError:
+                shutil.copy2(source, target)
+        output.append(target)
+    return output
+
+
+def create_volume(vdb_files):
+    volume = bpy.data.volumes.new("JangaFX Simple Fire — imported OpenVDB")
+    volume.filepath = str(vdb_files[0])
+    volume.is_sequence = True
+    volume.frame_start = 1
+    volume.frame_duration = len(vdb_files)
+    volume.frame_offset = 0
+    volume.sequence_mode = "PING_PONG"
+    obj = bpy.data.objects.new("Imported 3D Simple Fire Volume", volume)
+    bpy.context.collection.objects.link(obj)
+
+    bpy.context.scene.frame_set(1)
+    bpy.context.view_layer.update()
+    grids = [grid.name for grid in volume.grids]
+    if not grids:
+        raise RuntimeError("Blender could not load any volume grids from the first VDB frame.")
+    names = set(grids)
+
+    material = bpy.data.materials.new("JangaFX Simple Fire — blackbody volume")
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    nodes.clear()
+    output = nodes.new("ShaderNodeOutputMaterial")
+    shader = nodes.new("ShaderNodeVolumePrincipled")
+    shader.inputs["Color"].default_value = (0.24, 0.12, 0.055, 1.0)
+    shader.inputs["Density"].default_value = 1.0
+    if "density" in names and "Density Attribute" in shader.inputs:
+        shader.inputs["Density Attribute"].default_value = "density"
+    if "temperature" in names and "Temperature Attribute" in shader.inputs:
+        shader.inputs["Temperature Attribute"].default_value = "temperature"
+        if "Blackbody Intensity" in shader.inputs:
+            shader.inputs["Blackbody Intensity"].default_value = 1.35
+    elif "flame" in names and "flame" in names:
+        if "Emission Strength" in shader.inputs:
+            shader.inputs["Emission Strength"].default_value = 2.0
+        if "Emission Color" in shader.inputs:
+            shader.inputs["Emission Color"].default_value = (1.0, 0.16, 0.025, 1.0)
+    nodes.active = shader
+    material.node_tree.links.new(shader.outputs["Volume"], output.inputs["Volume"])
+    obj.data.materials.append(material)
+    bpy.context.view_layer.update()
+
+    dims = Vector(obj.dimensions)
+    if max(dims) <= 0:
+        raise RuntimeError("The imported VDB has no measurable volume bounds.")
+    # Centre the imported volume using its evaluated local-space bounding box.
+    corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    centre = (Vector((min(v.x for v in corners), min(v.y for v in corners), min(v.z for v in corners))) +
+              Vector((max(v.x for v in corners), max(v.y for v in corners), max(v.z for v in corners)))) * 0.5
+    obj.location -= centre
+    bpy.context.view_layer.update()
+    return obj, grids
+
+
+def setup_scene(obj, args):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 8
+    scene.cycles.use_denoising = True
+    if hasattr(scene.cycles, "volume_step_rate"):
+        scene.cycles.volume_step_rate = 0.8
+    scene.render.resolution_x = args.width
+    scene.render.resolution_y = args.height
+    scene.render.resolution_percentage = 100
+    scene.render.fps = args.fps
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.color_depth = "8"
+    scene.render.film_transparent = True
+    scene.view_settings.view_transform = "AgX"
+
+    world = bpy.data.worlds.new("Transparent studio world")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
+    scene.world = world
+
+    dims = Vector(obj.dimensions)
+    max_dim = max(dims)
+    camera_data = bpy.data.cameras.new("Fire volume camera")
+    camera = bpy.data.objects.new("Fire volume camera", camera_data)
+    scene.collection.objects.link(camera)
+    camera.location = Vector((max_dim * 0.15, -max_dim * 2.7, max_dim * 0.12))
+    direction = Vector((0.0, 0.0, 0.0)) - camera.location
+    camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    camera_data.lens = 48
+    camera_data.dof.use_dof = False
+    scene.camera = camera
+
+    # No generated fire, particles, meshes or simulated substitutes are added.
+    # The only visible effect source is the imported OpenVDB sequence.
+    scene.frame_start = 1
+    scene.frame_end = args.frames
+    scene.render.filepath = str(Path(args.output_dir) / "fire_")
+    scene.render.use_file_extension = True
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.compression = 8
+    return scene
+
+
+def main():
+    args = arguments()
+    vdb_root = Path(args.vdb_dir).resolve()
+    output = Path(args.output_dir).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    files = find_sequence(vdb_root)
+    work_dir = output / "blender-work"
+    sequence = prepare_sequence(files, work_dir)
+    obj, grids = create_volume(sequence)
+    report = {
+        "asset": "JangaFX Simple Fire",
+        "source_type": "imported OpenVDB volume sequence",
+        "vdb_frame_count": len(sequence),
+        "first_vdb": sequence[0].name,
+        "grid_names": grids,
+        "render_engine": "Blender Cycles CPU",
+        "render_resolution": [args.width, args.height],
+        "render_fps": args.fps,
+        "frames_to_render": args.frames,
+        "procedural_fire_created": False,
+        "mesh_fire_created": False
+    }
+    (output / "blender-vdb-inspection.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps(report, indent=2), flush=True)
+    if args.inspect_only:
+        return
+    scene = setup_scene(obj, args)
+    for frame in range(1, args.frames + 1):
+        scene.frame_set(frame)
+        scene.render.filepath = str(output / "fire_%04d.png" % frame)
+        bpy.ops.render.render(write_still=True)
+    rendered = sorted(output.glob("fire_*.png"))
+    if len(rendered) != args.frames:
+        raise RuntimeError("Blender did not render the complete RGBA fire frame sequence.")
+    if any(path.stat().st_size < 1000 for path in rendered):
+        raise RuntimeError("One or more Blender fire frames are unexpectedly small.")
+    report["rendered_png_frames"] = len(rendered)
+    report["rendered_png_bytes"] = sum(path.stat().st_size for path in rendered)
+    (output / "blender-vdb-inspection.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("PASS: rendered %d imported VDB frames as RGBA PNGs." % len(rendered), flush=True)
+
+
+if __name__ == "__main__":
+    main()
