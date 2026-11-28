@@ -6,7 +6,8 @@ on:
     paths:
       - "tools/render_imported_vfx_demo.py"
       - "tools/download_jangafx_vdb.py"
-      - "tools/render_jangafx_vdb_demo.py"\n      - "tools/inspect_jangafx_vdb.py"
+      - "tools/render_jangafx_vdb_demo.py"
+      - "tools/inspect_jangafx_vdb.py"
       - "assets/external-vfx-manifest.json"
       - "docs/FF_V2_IMPORTED_VFX_POLICY.md"
       - ".github/workflows/ff-v2-vfx-demo.yml"
@@ -64,6 +65,7 @@ jobs:
             --output "${RUNNER_TEMP}/jangafx/vdb-bounds.json"
           blender --background --factory-startup -t 2 --python tools/render_jangafx_vdb_demo.py -- \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
+            --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --output-dir "${RUNNER_TEMP}/jangafx/render" --inspect-only
 
