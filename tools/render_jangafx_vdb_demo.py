@@ -19,7 +19,7 @@ def arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--vdb-dir", required=True)
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--inspect-only", action="store_true")
+    parser.add_argument("--inspect-only", action="store_true")\n    parser.add_argument("--bounds-json", required=True)
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument("--fps", type=int, default=24)
@@ -64,7 +64,7 @@ def prepare_sequence(files, work_dir: Path):
     return output
 
 
-def create_volume(vdb_files):
+def create_volume(vdb_files, bounds_path: Path):
     # Use Blender's supported importer so it opens the OpenVDB file through
     # the same native path as File > Import > OpenVDB.
     bpy.ops.object.select_all(action="DESELECT")
@@ -106,7 +106,38 @@ def create_volume(vdb_files):
             "is_loaded=%r, frame=%r, path=%r, error=%r, first_file=%r"
             % (loaded, getattr(grids_collection, "frame", None), frame_path, error, str(vdb_files[0]))
         )
+    for grid in volume.grids:
+        if hasattr(grid, "load"):
+            grid.load()
+    if hasattr(volume.grids, "active_index"):
+        volume.grids.active_index = 0
+    bpy.context.view_layer.update()
+    grids = [grid.name for grid in volume.grids]
     names = set(grids)
+
+    bounds = json.loads(bounds_path.read_text(encoding="utf-8"))
+    chosen_name = bounds["camera_bounds_grid"]
+    voxel_min = bounds["camera_bounds_min"]
+    voxel_max = bounds["camera_bounds_max"]
+    selected_grid = next((grid for grid in volume.grids if grid.name == chosen_name), volume.grids[0])
+    transform = selected_grid.matrix_object
+    corners = []
+    # evalActiveVoxelBoundingBox returns inclusive voxel coordinates.
+    for x in (voxel_min[0], voxel_max[0] + 1):
+        for y in (voxel_min[1], voxel_max[1] + 1):
+            for z in (voxel_min[2], voxel_max[2] + 1):
+                corners.append(transform @ Vector((float(x), float(y), float(z))))
+    local_min = Vector((min(p.x for p in corners), min(p.y for p in corners), min(p.z for p in corners)))
+    local_max = Vector((max(p.x for p in corners), max(p.y for p in corners), max(p.z for p in corners)))
+    centre = (local_min + local_max) * 0.5
+    local_size = local_max - local_min
+    height = max(float(local_size.z), float(local_size.x), float(local_size.y))
+    if height <= 0:
+        raise RuntimeError("OpenVDB active voxel bounds are degenerate: " + json.dumps(bounds))
+    scale = 3.8 / height
+    obj.scale = (scale, scale, scale)
+    obj.location = (-centre.x * scale, -centre.y * scale, -centre.z * scale)
+    world_size = [float(local_size[i]) * scale for i in range(3)]
 
     material = bpy.data.materials.new("JangaFX Simple Fire — blackbody volume")
     material.use_nodes = True
@@ -132,17 +163,10 @@ def create_volume(vdb_files):
     obj.data.materials.append(material)
     bpy.context.view_layer.update()
 
-    dims = Vector(obj.dimensions)
-    if max(dims) <= 0:
-        raise RuntimeError("The imported VDB has no measurable volume bounds.")
-    corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
-    centre = (Vector((min(v.x for v in corners), min(v.y for v in corners), min(v.z for v in corners))) +
-              Vector((max(v.x for v in corners), max(v.y for v in corners), max(v.z for v in corners)))) * 0.5
-    obj.location -= centre
     bpy.context.view_layer.update()
-    return obj, grids
+    return obj, grids, world_size
 
-def setup_scene(obj, args):
+def setup_scene(obj, world_size, args):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -167,14 +191,16 @@ def setup_scene(obj, args):
     scene.world = world
 
     dims = Vector(obj.dimensions)
-    max_dim = max(dims)
     camera_data = bpy.data.cameras.new("Fire volume camera")
     camera = bpy.data.objects.new("Fire volume camera", camera_data)
     scene.collection.objects.link(camera)
-    camera.location = Vector((max_dim * 0.15, -max_dim * 2.7, max_dim * 0.12))
+    max_dim = max(world_size)
+    camera.location = Vector((0.0, -max_dim * 2.2, max_dim * 0.04))
     direction = Vector((0.0, 0.0, 0.0)) - camera.location
     camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-    camera_data.lens = 48
+    camera_data.type = "ORTHO"
+    aspect = float(args.width) / float(args.height)
+    camera_data.ortho_scale = max(world_size[0], world_size[2] * aspect, world_size[1]) * 1.28
     camera_data.dof.use_dof = False
     scene.camera = camera
 
@@ -198,13 +224,13 @@ def main():
     files = find_sequence(vdb_root)
     work_dir = Path(os.environ.get("VDB_SEQUENCE_WORKDIR", str(output.parent / "blender-work"))).resolve()
     sequence = prepare_sequence(files, work_dir)
-    obj, grids = create_volume(sequence)
+    bounds_path = Path(args.bounds_json).resolve()\n    obj, grids, world_size = create_volume(sequence, bounds_path)
     report = {
         "asset": "JangaFX Simple Fire",
         "source_type": "imported OpenVDB volume sequence",
         "vdb_frame_count": len(sequence),
         "first_vdb": sequence[0].name,
-        "grid_names": grids,
+        "grid_names": grids,\n        "world_bounds_size": world_size,\n        "voxel_bounds_source": str(bounds_path),
         "render_engine": "Blender Cycles CPU",
         "render_resolution": [args.width, args.height],
         "render_fps": args.fps,
@@ -216,7 +242,7 @@ def main():
     print(json.dumps(report, indent=2), flush=True)
     if args.inspect_only:
         return
-    scene = setup_scene(obj, args)
+    scene = setup_scene(obj, world_size, args)
     for frame in range(1, args.frames + 1):
         scene.frame_set(frame)
         scene.render.filepath = str(output / "fire_%04d.png" % frame)
