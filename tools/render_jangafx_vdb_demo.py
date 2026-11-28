@@ -171,8 +171,8 @@ def setup_scene(obj, world_size, args):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 8
-    scene.cycles.use_denoising = True
+    scene.cycles.samples = 32
+    scene.cycles.use_denoising = False  # Ubuntu Blender build lacks OpenImageDenoiser
     if hasattr(scene.cycles, "volume_step_rate"):
         scene.cycles.volume_step_rate = 0.8
     scene.render.resolution_x = args.width
