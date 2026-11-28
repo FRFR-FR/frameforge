@@ -56,7 +56,7 @@ jobs:
       - name: Extract and inspect the 200-frame campfire VDB sequence
         run: |
           mkdir -p "${RUNNER_TEMP}/jangafx/extracted"
-          7z x "${RUNNER_TEMP}/jangafx/Fire_01.rar" -o"${RUNNER_TEMP}/jangafx/extracted" -y
+          7z x "${RUNNER_TEMP}/jangafx/SmallCampfireVDB.zip" -o"${RUNNER_TEMP}/jangafx/extracted" -y
           find "${RUNNER_TEMP}/jangafx/extracted" -type f -iname '*.vdb' | sort | head -n 12
           /usr/bin/python3 tools/inspect_jangafx_vdb.py \
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
@@ -82,7 +82,7 @@ jobs:
         env:
           OUTPUT_DIR: artifacts/vfx-test
           FIRE_FRAMES_DIR: artifacts/vfx-test/fire-frames
-          VFX_METADATA: artifacts/vfx-test/jangafx-simple-fire.json
+          VFX_METADATA: artifacts/vfx-test/jangafx-small-campfire.json
         run: python tools/render_imported_vfx_demo.py
 
       - name: Verify the rendered MP4 and transparent cut-out
