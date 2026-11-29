@@ -1,6 +1,11 @@
 name: FrameForge V2 — Mixkit Scraper (Apify) + Pre-rendered Fire VFX
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - tools/mixkit_apify_client.py
   workflow_dispatch:
     inputs:
       search_queries:
