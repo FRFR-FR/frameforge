@@ -96,9 +96,10 @@
     "strong_subject_terms": [
       "wafer",
       "silicon",
-      "semiconductor",
-      "microchip",
-      "fabrication"
+      "cleanroom",
+      "fab",
+      "fabrication",
+      "lithography"
     ],
     "min_strong_subject_matches": 2,
     "context_only_subject_terms": [
@@ -547,11 +548,11 @@
     "context_only_allowed": true,
     "strong_subject_terms": [
       "wafer",
-      "semiconductor",
       "fab",
       "cleanroom",
       "fabrication",
-      "chip"
+      "packaging",
+      "production"
     ],
     "min_strong_subject_matches": 2,
     "context_only_subject_terms": [

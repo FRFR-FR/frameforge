@@ -122,7 +122,7 @@ def validate_clip(path):
         raise RuntimeError(f"Source B-roll is below 720p and cannot be upscaled: {path}")
     seconds = float(metadata["format"]["duration"])
     if seconds < SHOT_SECONDS:
-        raise RuntimeError(f"B-roll clip is shorter than seven seconds: {path}")
+        raise RuntimeError(f"B-roll clip is shorter than twelve seconds: {path}")
     run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"])
     return seconds
 

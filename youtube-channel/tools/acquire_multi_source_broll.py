@@ -549,7 +549,7 @@ def main():
             print(f"[{sid}] selected {accepted}/{target} relevant clips", flush=True)
     if section_failures or not manifest:
         persist_partial()
-        missing = ", ".join(f"{x["section_id"]} ({x["accepted"]}/{x["required"]})" for x in section_failures)
+        missing = ", ".join(f"{x['section_id']} ({x['accepted']}/{x['required']})" for x in section_failures)
         raise SystemExit("B-roll acquisition remains blocked; no filler substituted. " + (missing or "No eligible clips acquired."))
     with (root / "asset-manifest-broll.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(manifest[0].keys()))
