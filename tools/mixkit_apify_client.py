@@ -336,7 +336,7 @@ def scrape_and_download_fire(
     token: str,
     destination: Path,
     search_queries: list[str],
-    max_items: int = 10,
+    max_items: int = 1,
     orientation: str = "horizontal",
     min_duration: int = 3,
     max_duration: int = 30,
