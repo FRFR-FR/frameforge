@@ -15,6 +15,7 @@ from mixkit_apify_client import scrape_and_download_fire
 
 OUT = Path(os.environ.get("OUTPUT_DIR", "artifacts/vfx-test")).resolve()
 PORTRAIT_URL = "https://upload.wikimedia.org/wikipedia/commons/a/a3/Vladimir_Putin_portrait_%282024-02-23%29.png"
+MIXKIT_LICENSE_PAGE = "https://mixkit.co/license/"
 W, H, FPS, DURATION = 1280, 720, 24, 10
 FRAME_COUNT = FPS * DURATION
 CACHE_TTL = 24 * 60 * 60
@@ -192,7 +193,7 @@ def main():
     Image.fromarray(subject_canvas(cutout), "RGBA").save(subject_png, optimize=True)
 
     with tempfile.TemporaryDirectory(prefix="frameforge-prebuilt-vfx-") as temp_dir:
-        fire_video = Path(temp_dir) / "pixabay-fire-overlay.mp4"
+        fire_video = Path(temp_dir) / "mixkit-fire-overlay.mp4"
         fire_report = download_fire(fire_video, api_token, search_queries, max_items, orientation)
         with tempfile.TemporaryDirectory(prefix="frameforge-red-frames-") as red_dir:
             red_sequence = Path(red_dir) / "red-sweep"

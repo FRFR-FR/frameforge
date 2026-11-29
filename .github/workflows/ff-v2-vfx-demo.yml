@@ -43,7 +43,7 @@ jobs:
 
       - name: Confirm Apify credential is configured
         env:
-          APIFY_API_TOKEN: \${{ secrets.APIFY_API_TOKEN }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
         run: |
           if [ -z "$APIFY_API_TOKEN" ]; then
             echo "::error title=Missing Apify credential::Add APIFY_API_TOKEN under Settings > Secrets and variables > Actions."
@@ -66,9 +66,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mixkit-apify
-          key: mixkit-apify-\${{ runner.os }}-\${{ hashFiles('assets/vfx-pipeline-policy.json') }}-\${{ github.run_id }}
+          key: mixkit-apify-${{ runner.os }}-${{ hashFiles('assets/vfx-pipeline-policy.json') }}-${{ github.run_id }}
           restore-keys: |
-            mixkit-apify-\${{ runner.os }}-
+            mixkit-apify-${{ runner.os }}-
 
       - name: Install portrait cut-out dependencies
         run: |
@@ -79,10 +79,10 @@ jobs:
         env:
           OUTPUT_DIR: artifacts/vfx-test
           MIXKIT_CACHE_DIR: .cache/mixkit-apify
-          APIFY_API_TOKEN: \${{ secrets.APIFY_API_TOKEN }}
-          MIXKIT_SEARCH_QUERIES: \${{ inputs.search_queries }}
-          MIXKIT_ORIENTATION: \${{ inputs.orientation }}
-          MIXKIT_MAX_ITEMS: \${{ inputs.max_items }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          MIXKIT_SEARCH_QUERIES: ${{ inputs.search_queries }}
+          MIXKIT_ORIENTATION: ${{ inputs.orientation }}
+          MIXKIT_MAX_ITEMS: ${{ inputs.max_items }}
         run: python tools/render_prebuilt_vfx.py
 
       - name: Verify MP4 and preserved portrait treatment
@@ -127,7 +127,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frameforge-mixkit-apify-vfx-\${{ github.run_number }}
+          name: frameforge-mixkit-apify-vfx-${{ github.run_number }}
           path: artifacts/vfx-test/
           if-no-files-found: warn
           retention-days: 7
