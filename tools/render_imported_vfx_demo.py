@@ -117,10 +117,10 @@ def prepare_fire_breakout(fire_frames, folder, preview_path):
         # The volume renderer's transparent-film pass left black pixels opaque.
         # Rebuild alpha from the rendered flame radiance so the VDB bounding box cannot cover the portrait.
         blurred = np.asarray(
-            Image.fromarray(intensity, "L").filter(ImageFilter.GaussianBlur(radius=4.5)),
+            Image.fromarray(intensity, "L").filter(ImageFilter.GaussianBlur(radius=2.5)),
             dtype=np.float32
         )
-        alpha = smoothstep(5.0, 62.0, blurred) ** 0.88
+        alpha = smoothstep(5.0, 62.0, blurred) ** 0.82
         seconds = (frame_number - 1) / float(FPS)
         progress = np.clip((seconds - 2.0) / 2.1, 0.0, 1.0)
         reveal_edge = 720.0 * (1.0 - progress)
@@ -212,8 +212,11 @@ def compose(portrait, cutout_canvas, red_sequence, fire_sequence, output):
     bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     graph = ";".join([
         " [0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12,eq=brightness=-0.25:saturation=0.78[bg]",
-        " [3:v]crop=620:720:330:0,scale=1054:1224,format=rgba[firelayer]",
-        " [bg][firelayer]overlay=113:-368:shortest=1:format=auto[bgfire]",
+        " [3:v]split=2[firea][fireb]",
+        " [firea]crop=620:720:330:0,scale=1054:1224,format=rgba[firelayer]",
+        " [fireb]crop=640:720:310:0,scale=960:1140,hflip,format=rgba,colorchannelmixer=aa=0.82[firemirror]",
+        " [bg][firelayer]overlay=113:-368:shortest=1:format=auto[bgfireleft]",
+        " [bgfireleft][firemirror]overlay=160:-345:shortest=1:format=auto[bgfire]",
         " [1:v]scale=520:720,format=rgba[subject]",
         " [bgfire][subject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[person]",
         " [2:v]format=rgba[redsubject]",
