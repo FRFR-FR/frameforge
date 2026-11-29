@@ -369,6 +369,7 @@ def scrape_and_download_fire(
         )
 
     errors = []
+    # Attempt one top-ranked candidate only; this workflow downloads one VFX clip.
     for score, item in eligible[:1]:
         try:
             quality, direct_url = _download_link(item)
