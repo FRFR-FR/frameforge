@@ -1,29 +1,34 @@
-name: FrameForge V2 — Pre-rendered Mixkit Fire Portrait Test
+name: FrameForge V2 — Pre-rendered Fire VFX First Portrait Test
 
 on:
   push:
     branches: [main]
     paths:
+      - "tools/render_prebuilt_vfx.py"
       - "tools/render_mixkit_fire_vfx.py"
       - ".github/workflows/ff-v2-vfx-demo.yml"
+      - "assets/vfx-pipeline-policy.json"
+      - "assets/external-vfx-manifest.json"
+      - "docs/FF_V2_IMPORTED_VFX_POLICY.md"
+      - "docs/FF_V2_VFX_AND_TRANSITIONS.md"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: frameforge-v2-mixkit-fire-demo
+  group: frameforge-v2-prebuilt-fire-demo
   cancel-in-progress: true
 
 jobs:
   render-prebuilt-fire-vfx:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 30
     steps:
       - name: Check out FrameForge
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg and fonts
+      - name: Install FFmpeg and fonts (no Blender or VDB tools)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
@@ -35,15 +40,25 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Cache Pixabay search results for the provider's 24-hour cache window
+        uses: actions/cache@v4
+        with:
+          path: .cache/pixabay-vfx
+          key: pixabay-vfx-search-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            pixabay-vfx-search-${{ runner.os }}-
+
       - name: Install portrait cut-out dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install "rembg[cpu]==2.0.88" pillow numpy
 
-      - name: Render with pre-rendered fire footage (no Blender or VDB)
+      - name: Render using one pre-rendered VFX clip (no volumetric render)
         env:
           OUTPUT_DIR: artifacts/vfx-test
-        run: python tools/render_mixkit_fire_vfx.py
+          PIXABAY_CACHE_DIR: .cache/pixabay-vfx
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python tools/render_prebuilt_vfx.py
 
       - name: Verify MP4 and preserved portrait treatment
         run: |
@@ -55,38 +70,35 @@ jobs:
           video = root / report["render"]["file"]
           cutout = root / "putin-cutout-transparent.png"
           red = root / "putin-red-tinted-transparent.png"
-          fire = root / "mixkit-fire-overlay.mp4"
           assert video.is_file() and video.stat().st_size > 100_000
           assert cutout.is_file() and cutout.stat().st_size > 100_000
           assert red.is_file() and red.stat().st_size > 100_000
-          assert fire.is_file() and fire.stat().st_size > 100_000
           assert report["render"]["width"] == 1280 and report["render"]["height"] == 720
-          assert report["render"]["fps"] == "24/1"
-          assert report["render"]["frames"] == 240
+          assert report["render"]["fps"] == "24/1" and report["render"]["frames"] == 240
           assert abs(report["render"]["duration_seconds"] - 10.0) < 0.03
           assert report["processing"]["red_tint_reveal"] == "bottom-to-top"
           assert report["processing"]["red_tint_target"] == "isolated transparent subject PNG only"
           assert report["processing"]["heavy_3d_rendering"] is False
-          assert len(report["processing"]["red_reveal_coverage_samples"]) == 5
-          assert all(a < b for a, b in zip(
-            report["processing"]["red_reveal_coverage_samples"],
-            report["processing"]["red_reveal_coverage_samples"][1:]))
+          assert report["processing"]["source_video_in_delivery_artifact"] is False
+          coverage = report["processing"]["red_reveal_coverage_samples"]
+          assert len(coverage) == 5 and all(a < b for a, b in zip(coverage, coverage[1:]))
+          assert report["fire_overlay"]["license"] == "Pixabay Content License"
+          assert report["fire_overlay"]["source_page"].startswith("https://pixabay.com/videos/")
           for second in (1, 3, 6, 9):
             assert (root / ("preview-%02ds.jpg" % second)).is_file()
           print("PASS: %.3fs, 1280x720, %s FPS, %d frames, %.2f MB" % (
             report["render"]["duration_seconds"], report["render"]["fps"],
             report["render"]["frames"], report["render"]["size_mb"]))
-          print("PASS: Mixkit pre-rendered source: %dx%d, %s FPS, %.2f MB" % (
-            report["fire_overlay"]["width"], report["fire_overlay"]["height"],
-            report["fire_overlay"]["fps"], report["fire_overlay"]["size_bytes"] / 1048576))
-          print("PASS: original red cut-out treatment preserved; no Blender/VDB rendering.")
+          print("PASS: Pixabay source %s by %s" % (
+            report["fire_overlay"]["source_page"], report["fire_overlay"]["creator"]))
+          print("PASS: red reveal preserved; no Blender/VDB rendering.")
           PY
 
-      - name: Upload final MP4 and review frames
+      - name: Upload MP4 and review frames
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frameforge-mixkit-fire-vfx-${{ github.run_number }}
+          name: frameforge-prebuilt-fire-vfx-${{ github.run_number }}
           path: artifacts/vfx-test/
           if-no-files-found: warn
           retention-days: 7

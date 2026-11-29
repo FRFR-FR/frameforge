@@ -1,0 +1,94 @@
+{
+  "policy_id": "frameforge-pre-rendered-vfx-first",
+  "version": 1,
+  "default_preference": "pre-rendered",
+  "priority": [
+    {
+      "rank": 1,
+      "asset_type": "user_supplied_pre_rendered_vfx",
+      "examples": [
+        "video overlays",
+        "transparent MOV/WebM",
+        "PNG frame packs",
+        "sprite sheets"
+      ],
+      "render_cost": "decode_and_composite",
+      "default": true
+    },
+    {
+      "rank": 2,
+      "asset_type": "licensed_pre_rendered_vfx_pack",
+      "examples": [
+        "fire",
+        "smoke",
+        "sparks",
+        "weather",
+        "energy",
+        "transitions"
+      ],
+      "formats": [
+        "MOV",
+        "MP4",
+        "WebM",
+        "PNG sequence",
+        "EXR sequence",
+        "sprite sheet"
+      ],
+      "render_cost": "decode_and_composite",
+      "default": true
+    },
+    {
+      "rank": 3,
+      "asset_type": "licensed_stock_footage_plate",
+      "examples": [
+        "fire plates",
+        "smoke plates",
+        "light plates",
+        "environment plates"
+      ],
+      "render_cost": "decode_and_composite",
+      "default": true
+    },
+    {
+      "rank": 4,
+      "asset_type": "prebuilt_realtime_or_baked_3d",
+      "examples": [
+        "baked animation",
+        "prebuilt realtime effect"
+      ],
+      "render_cost": "realtime_or_baked",
+      "default": false
+    },
+    {
+      "rank": 5,
+      "asset_type": "offline_volumetric_or_procedural_simulation",
+      "examples": [
+        "OpenVDB",
+        "EmberGen cache",
+        "Blender volume simulation",
+        "custom particle simulation"
+      ],
+      "render_cost": "high",
+      "default": false,
+      "requires_explicit_approval": true
+    }
+  ],
+  "selection_rules": {
+    "check_item_level_license": true,
+    "verify_commercial_or_monetized_video_rights": true,
+    "record_creator_source_license_and_attribution": true,
+    "preview_before_compositing": true,
+    "validate_resolution_duration_and_alpha_or_key_matte": true,
+    "keep_original_stock_binary_out_of_delivery_when_standalone_redistribution_is_not_permitted": true,
+    "never_bypass_download_restrictions_or_account_gates": true,
+    "do_not_render_equivalent_vdb_if_a_pre_rendered_match_exists": true,
+    "offline_vdb_default_enabled": false,
+    "offline_vdb_requires_explicit_approval": true
+  },
+  "budget_defaults": {
+    "preferred_effect_render_seconds_per_source_second": 0,
+    "maximum_first_preview_render_minutes": 5,
+    "maximum_automatic_retry_count": 1,
+    "fallback": "select_another_pre_rendered_asset_or_report_blocker"
+  }
+}

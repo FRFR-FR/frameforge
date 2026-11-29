@@ -1,42 +1,42 @@
-# FrameForge V2 — Imported VFX-first production policy
+# FrameForge V2 — Pre-rendered VFX-first production policy
 
-**Default for production-quality VFX:** import suitable, externally authored VFX footage or assets with a verified free-use licence. Do not recreate a matching fire, smoke, sparks, debris, energy, particle, weather or lens-effect asset with repository-authored procedural drawing when a suitable imported asset is available.
+**Default:** use a ready-made, pre-rendered VFX asset and composite it. Do not launch a heavyweight 3D simulation or recreate an effect if a suitable licensed overlay, footage plate, PNG frame pack, EXR sequence or sprite sheet already exists.
 
-## Priority order
+## Required source priority
 
-1. User-supplied assets with documented permission or an identified licence.
-2. External free-use VFX footage and assets from providers whose individual asset page and applicable licence have been checked.
-3. Openly licensed 3D assets and simulations downloaded from their creator/provider, with the model, texture and animation licences recorded separately.
-4. Repository-authored procedural graphics only when no suitable licence-compatible imported asset is available, or when the user explicitly requests a custom stylised effect.
+1. User-supplied, already-rendered effects or frame packs with documented permission.
+2. Licensed, pre-rendered VFX packs: transparent MOV/WebM, keyed MP4, PNG sequences, EXR sequences and sprite sheets.
+3. Licensed stock VFX footage/plates (fire, smoke, sparks, light, weather and transitions).
+4. Prebuilt real-time 3D assets or baked animation, only when a pre-rendered asset cannot meet the shot requirement.
+5. Offline 3D simulation and volume rendering (OpenVDB, EmberGen caches, Blender volume passes or custom particle simulations) as a **last resort**.
 
-A procedural preview is not an acceptable substitute for a requested professional VFX asset when a suitable imported asset can be sourced.
+This priority is recorded in the machine-readable assets/vfx-pipeline-policy.json. When a suitable pre-rendered match exists, do not launch an equivalent VDB or particle simulation.
 
-## Source checks
+## Default-pipeline limits
 
-For every imported asset, record its exact title, creator, item-page URL, licence name and licence URL; whether it is available without payment; any account/API requirement; intended use (including monetised YouTube/commercial use); restrictions; attribution; source resolution; frame rate; file size; and review date.
+- Ordinary VFX-overlay jobs do not install Blender or extract VDB archives.
+- Offline volumetric rendering is disabled by default. Require explicit approval or document why no suitable pre-rendered asset can satisfy the shot.
+- Target less than five minutes for the first preview; the preferred VFX route has no 3D effect-render phase.
+- If a provider blocks automated download, do not work around the restriction. Use a different provider with an accessible, documented download/API route or report the blocker.
+- Do not substitute unrelated footage silently. Preview the effect for direction of motion, subject fit, framing, loop points and keying quality.
+- Limit automatic retries to one asset-level retry. If that fails, report the blocker instead of repeating an expensive render.
 
-- Pixabay Content License: assets are free to use and adapt without attribution, subject to prohibited-use clauses and additional third-party rights. Do not redistribute an asset as a standalone file. Avoid misleading or deceptive use. Recognisable people can raise additional privacy/personality-rights questions.
-- FX Elements free VFX: its free VFX pages state that selected assets are free for personal and commercial projects under its royalty-free licence. Check the individual item and licence agreement before use.
-- Mixkit: check the individual clip page. An item marked Restricted License is for personal use only and must not be treated as cleared for monetised or commercial work. The individual item licence controls.
+## Source checks and licensing
 
-## Import and storage
+For every chosen asset, record its exact title/ID, creator, item page, provider, item-specific licence and licence URL, commercial/monetised-use rights, restrictions, attribution requirements, account/API requirement, resolution, frame rate, duration, file size and review date. Provider-wide marketing pages do not replace an individual asset licence.
 
-- Download source binaries into a temporary render workspace such as artifacts/imported-vfx/.
-- Do not commit stock VFX binaries to this repository unless the asset licence explicitly permits redistribution and the project has a clear reason to store them.
-- Prefer a provider API or documented download endpoint. Do not bypass account gates, paywalls, anti-bot controls or download restrictions.
-- Keep source URLs, licence data, creator details and attribution in a machine-readable manifest and in delivery credits.
-- Never log API keys or include them in repository files, video frames or credits.
-- Pin importer dependencies and validate file type, dimensions, frame rate and duration before compositing.
-- Where the provider requests or benefits from credit, show an on-screen credit and include it in CREDITS.txt, even when the licence does not require attribution.
+Pixabay's video API returns a source page and selectable video variants. Its API documentation asks API users to cache search responses for 24 hours and avoid systematic mass downloads. FrameForge therefore makes one narrowly scoped lookup, caches the result for 24 hours and downloads only the selected effect. The original stock binary stays in temporary render storage and is not uploaded as a standalone asset.
+
+Pixabay's Content License permits free use and adaptation subject to its prohibited-use terms and third-party rights. Record the individual item page and creator even though attribution is generally not required. Review the actual item and avoid misleading or deceptive use.
+
+Mixkit and other stock sites can have different licences for different items. Check the specific clip page. If automated downloads are blocked, use the provider's permitted route or choose a different source; do not work around HTTP 403 or account gates.
 
 ## Cut-outs and selective grading
 
-Background removal must produce a genuine alpha channel. A red/blue/green grade intended for a person or object must be applied to that isolated alpha layer, never to the full rectangular source image. Keep the original background on a separate ungraded layer. Include a transparent PNG cut-out in the delivery package when requested.
+Background removal must produce a genuine alpha channel. A red/blue/green grade intended for a person or object must be applied only to that isolated alpha layer, never to the full rectangular source image. Keep the original background on a separate ungraded layer.
 
-For recognisable public figures, clearly identify simulated visual effects as simulated. Do not imply that a staged visual effect is authentic news or documentary footage.
+For recognisable public figures, clearly identify staged effects as simulated and do not imply the visual effect is authentic documentary footage.
 
-## Publication gate
+## Quality gate
 
-A render succeeding does not itself prove publication rights. A publication package must preserve its rights/provenance dossier and must not label uncertain assets as free or cleared.
-
-The default production route is imported VFX plus compositing. Procedural VFX modules remain available as optional fallbacks, previews or explicitly requested custom effects; they are no longer the preferred production source when suitable external VFX is available.
+A render is not complete until the MP4 is inspected at multiple timestamps; the effect is visible, correctly keyed and framed; the subject matte has no black rectangle or halo; the red reveal remains on the isolated subject and travels in the intended direction; duration/frame-rate/frame-count validation passes; and source/licence details are present in delivery credits. A workflow success flag alone does not satisfy visual review.
