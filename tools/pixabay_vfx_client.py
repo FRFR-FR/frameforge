@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Fetch one known, licensed Pixabay fire-film-burn overlay as a fallback to Mixkit."""
+"""Fetch one known, licensed Pixabay fire-film-burn overlay as a fallback to Mixkit.
+
+FrameForge test revision: single-file fallback smoke test.
+"""
 from __future__ import annotations
 
 import json
