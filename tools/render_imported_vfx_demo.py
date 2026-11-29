@@ -16,8 +16,12 @@ JANGAFX_ARCHIVE_PAGE = "https://www.mediafire.com/file/9xx9icyomy2txv7/SmallCamp
 DURATION, FPS, WIDTH, HEIGHT = 10, 24, 1280, 720
 
 def run(args):
-    return subprocess.run(args, check=True, text=True, stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT).stdout
+    result = subprocess.run(args, check=False, text=True, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT)
+    if result.returncode:
+        print(result.stdout, flush=True)
+        raise RuntimeError("Command failed with exit code %d: %s" % (result.returncode, args[0]))
+    return result.stdout
 
 def download(url, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -116,11 +120,13 @@ def prepare_fire_breakout(fire_frames, folder, preview_path):
         intensity = np.max(rgb, axis=2).astype(np.uint8)
         # The volume renderer's transparent-film pass left black pixels opaque.
         # Rebuild alpha from the rendered flame radiance so the VDB bounding box cannot cover the portrait.
+        red_dominance = np.clip(rgb[:, :, 0].astype(np.float32) - rgb[:, :, 1].astype(np.float32), 0, 255)
         blurred = np.asarray(
-            Image.fromarray(intensity, "L").filter(ImageFilter.GaussianBlur(radius=2.5)),
+            Image.fromarray(np.uint8(red_dominance), "L").filter(ImageFilter.GaussianBlur(radius=2.5)),
             dtype=np.float32
         )
-        alpha = smoothstep(5.0, 62.0, blurred) ** 0.82
+        brightness = rgb.max(axis=2).astype(np.float32)
+        alpha = (smoothstep(5.0, 42.0, blurred) ** 0.82) * smoothstep(14.0, 65.0, brightness)
         seconds = (frame_number - 1) / float(FPS)
         progress = np.clip((seconds - 2.0) / 2.1, 0.0, 1.0)
         reveal_edge = 720.0 * (1.0 - progress)
@@ -128,7 +134,7 @@ def prepare_fire_breakout(fire_frames, folder, preview_path):
         alpha *= rising_mask
         alpha *= 0.98
 
-        heat = np.clip((blurred - 8.0) / 180.0, 0.0, 1.0)
+        heat = np.clip((brightness - 8.0) / 180.0, 0.0, 1.0)
         red = 92.0 + 163.0 * heat
         green = 8.0 + 208.0 * np.power(heat, 1.18)
         blue = 1.0 + 150.0 * np.power(heat, 3.2)
@@ -183,8 +189,9 @@ def validate_fire_frames(folder):
                 raise RuntimeError("Imported fire PNG must be 1280x720 RGBA.")
             pixels = np.asarray(frame.convert("RGBA"), dtype=np.uint8)
         alpha = pixels[:, :, 3]
-        brightness = pixels[:, :, :3].max(axis=2)
-        visible = (alpha > 8) & (brightness > 24)
+        rgb = pixels[:, :, :3].astype(np.int16)
+        brightness = rgb.max(axis=2)
+        visible = (alpha > 8) & (brightness > 24) & ((rgb[:, :, 0] - rgb[:, :, 1]) > 8)
         visible_count = int(np.count_nonzero(visible))
         if visible_count < int(WIDTH * HEIGHT * 0.005):
             raise RuntimeError(
@@ -193,7 +200,7 @@ def validate_fire_frames(folder):
                 % (sample.name, visible_count)
             )
         ys, xs = np.where(visible)
-        if int(ys.max() - ys.min() + 1) < int(HEIGHT * 0.05):
+        if int(ys.max() - ys.min() + 1) < int(HEIGHT * 0.20):
             raise RuntimeError(
                 "%s fire bounds are implausibly thin (%d px high)."
                 % (sample.name, int(ys.max() - ys.min() + 1))
@@ -210,21 +217,21 @@ def validate_fire_frames(folder):
 def compose(portrait, cutout_canvas, red_sequence, fire_sequence, output):
     regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    text_chain = (
+        f"drawtext=fontfile={bold}:text='FRAMEFORGE VFX TEST':fontcolor=white:fontsize=32:x=(w-text_w)/2:y=24:box=1:boxcolor=0x07111dcc:boxborderw=12,"
+        f"drawtext=fontfile={regular}:text='SIMULATED 3D EFFECTS - NOT REAL FOOTAGE':fontcolor=white:fontsize=16:x=(w-text_w)/2:y=h-52:box=1:boxcolor=0x07111dcc:boxborderw=8,"
+        f"drawtext=fontfile={regular}:text='Kremlin.ru portrait - CC BY 4.0':fontcolor=0xe6edf5:fontsize=12:x=20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5,"
+        f"drawtext=fontfile={regular}:text='JangaFX Small Camp Fire VDB / CC0':fontcolor=0xe6edf5:fontsize=12:x=w-text_w-20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5"
+    )
     graph = ";".join([
-        " [0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12,eq=brightness=-0.25:saturation=0.78[bg]",
-        " [3:v]split=2[firea][fireb]",
-        " [firea]crop=620:720:330:0,scale=1054:1224,format=rgba[firelayer]",
-        " [fireb]crop=640:720:310:0,scale=960:1140,hflip,format=rgba,colorchannelmixer=aa=0.82[firemirror]",
-        " [bg][firelayer]overlay=113:-368:shortest=1:format=auto[bgfireleft]",
-        " [bgfireleft][firemirror]overlay=160:-345:shortest=1:format=auto[bgfire]",
-        " [1:v]scale=520:720,format=rgba[subject]",
-        " [bgfire][subject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[person]",
-        " [2:v]format=rgba[redsubject]",
-        " [person][redsubject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[redperson]",
-        f" [redperson]drawtext=fontfile={bold}:text='FRAMEFORGE VFX TEST':fontcolor=white:fontsize=32:x=(w-text_w)/2:y=24:box=1:boxcolor=0x07111dcc:boxborderw=12,",
-        f"drawtext=fontfile={regular}:text='SIMULATED 3D EFFECTS - NOT REAL FOOTAGE':fontcolor=white:fontsize=16:x=(w-text_w)/2:y=h-52:box=1:boxcolor=0x07111dcc:boxborderw=8,",
-        f"drawtext=fontfile={regular}:text='Kremlin.ru portrait - CC BY 4.0':fontcolor=0xe6edf5:fontsize=12:x=20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5,",
-        f"drawtext=fontfile={regular}:text='JangaFX Small Camp Fire VDB / CC0':fontcolor=0xe6edf5:fontsize=12:x=w-text_w-20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5[outv]"
+        "[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12,eq=brightness=-0.25:saturation=0.78[bg]",
+        "[3:v]scale=1280:720,format=rgba[fire]",
+        "[bg][fire]overlay=0:0:shortest=1:format=auto[bgfire]",
+        "[1:v]scale=520:720,format=rgba[subject]",
+        "[bgfire][subject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[person]",
+        "[2:v]format=rgba[redsubject]",
+        "[person][redsubject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[redperson]",
+        "[redperson]" + text_chain + "[outv]"
     ])
     run([
         "ffmpeg", "-hide_banner", "-y",

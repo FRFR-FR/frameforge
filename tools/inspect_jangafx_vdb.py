@@ -53,7 +53,10 @@ def main():
         })
     if not found:
         raise RuntimeError("VDB grids exist but contain no active voxels.")
-    chosen=next((x for x in found if x["name"].lower()=="density"),None)
+    # Frame the camera around the active flame voxels, not the larger smoke/density envelope.
+    chosen=next((x for x in found if x["name"].lower()=="flames"),None)
+    if chosen is None:
+        chosen=next((x for x in found if x["name"].lower()=="density"),None)
     if chosen is None:
         chosen=max(found,key=lambda x:x["active_voxel_count"])
     report={

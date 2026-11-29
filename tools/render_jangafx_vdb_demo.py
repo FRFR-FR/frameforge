@@ -147,12 +147,10 @@ def create_volume(vdb_files, bounds_path: Path):
     output = nodes.new("ShaderNodeOutputMaterial")
     shader = nodes.new("ShaderNodeVolumePrincipled")
     shader.inputs["Color"].default_value = (0.85, 0.16, 0.025, 1.0)
-    # Keep the VDB smoke contribution subtle; the flames grid also drives
-    # the density so non-emissive voxels cannot create a dark opaque slab.
-    shader.inputs["Density"].default_value = 0.35
+    # The density grid drives volume opacity; the flames grid drives blackbody heat.
+    shader.inputs["Density"].default_value = 1.0
     # JangaFX exports Density and Flames channels by default.
-    # Its Blender guide says to map the flames grid to the
-    # Principled Volume Temperature Attribute.
+    # Official Blender setup: density -> Density Attribute; flames -> Temperature Attribute.
     required_grids = {"density", "flames"}
     missing_grids = required_grids - names
     if missing_grids:
@@ -160,7 +158,7 @@ def create_volume(vdb_files, bounds_path: Path):
             "JangaFX Small Camp Fire is missing required VDB grids %s; found %s."
             % (sorted(missing_grids), sorted(names))
         )
-    shader.inputs["Density Attribute"].default_value = "flames"
+    shader.inputs["Density Attribute"].default_value = "density"
     shader.inputs["Temperature Attribute"].default_value = "flames"
     shader.inputs["Temperature"].default_value = 6500.0
     shader.inputs["Blackbody Intensity"].default_value = 1.0
