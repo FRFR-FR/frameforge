@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import numpy as np
 from PIL import Image
 from rembg import new_session, remove
 from mixkit_apify_client import scrape_and_download_fire
+from pixabay_vfx_client import search_and_download_fire
 
 OUT = Path(os.environ.get("OUTPUT_DIR", "artifacts/vfx-test")).resolve()
 PORTRAIT_URL = "https://upload.wikimedia.org/wikipedia/commons/a/a3/Vladimir_Putin_portrait_%282024-02-23%29.png"
@@ -72,18 +74,48 @@ def fetch(url, path):
 
 
 def download_fire(path, api_token, search_queries, max_items, orientation):
-    """Use the user-selected Apify Mixkit Scraper actor; no direct Mixkit page scraping."""
-    cache_dir = Path(os.environ.get("MIXKIT_CACHE_DIR", ".cache/mixkit-apify")).resolve()
-    return scrape_and_download_fire(
-        token=api_token,
-        destination=path,
-        search_queries=search_queries,
-        max_items=max_items,
-        orientation=orientation,
-        min_duration=3,
-        max_duration=30,
-        cache_dir=cache_dir,
+    """Try one licensed Mixkit result, then fall back to one verified Pixabay overlay."""
+    mixkit_error = None
+    if api_token:
+        try:
+            cache_dir = Path(os.environ.get("MIXKIT_CACHE_DIR", ".cache/mixkit-apify")).resolve()
+            report = scrape_and_download_fire(
+                token=api_token,
+                destination=path,
+                search_queries=search_queries,
+                max_items=max_items,
+                orientation=orientation,
+                min_duration=3,
+                max_duration=30,
+                cache_dir=cache_dir,
+            )
+            report["source_video_in_delivery_artifact"] = False
+            return report
+        except Exception as exc:
+            mixkit_error = str(exc)
+            path.unlink(missing_ok=True)
+            print(
+                "Mixkit did not provide a usable licensed clip; switching to the Pixabay fallback. "
+                "Reason: %s" % mixkit_error[:500],
+                flush=True,
+            )
+
+    pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not pixabay_key:
+        detail = ("Mixkit failure: " + mixkit_error + ". ") if mixkit_error else ""
+        raise RuntimeError(
+            detail + "PIXABAY_API_KEY is not configured, so no fallback source is available."
+        )
+    pixabay_cache = Path(os.environ.get("PIXABAY_CACHE_DIR", ".cache/pixabay-vfx")).resolve()
+    report = search_and_download_fire(pixabay_key, path, cache_dir=pixabay_cache)
+    report["mixkit_fallback_reason"] = (mixkit_error or "Apify Mixkit source unavailable")
+    report["source_video_in_delivery_artifact"] = False
+    print(
+        "Selected fallback asset: Pixabay item %s (%s), %.2f MB."
+        % (report["item_id"], report["title"], report["size_mb"]),
+        flush=True,
     )
+    return report
 
 
 def make_cutout(source, output):
@@ -192,10 +224,10 @@ def compose(portrait, subject_png, red_sequence, fire_video, fire_info, output):
 
 def main():
     api_token = os.environ.get("APIFY_API_TOKEN", "").strip()
-    if not api_token:
+    pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not api_token and not pixabay_key:
         raise RuntimeError(
-            "APIFY_API_TOKEN is missing. Add it under repository Settings > Secrets and variables > Actions; "
-            "never hard-code it."
+            "Neither APIFY_API_TOKEN nor PIXABAY_API_KEY is configured in repository Actions secrets."
         )
     query_text = os.environ.get(
         "MIXKIT_SEARCH_QUERIES",
@@ -219,7 +251,7 @@ def main():
     Image.fromarray(subject_canvas(cutout), "RGBA").save(subject_png, optimize=True)
 
     with tempfile.TemporaryDirectory(prefix="frameforge-prebuilt-vfx-") as temp_dir:
-        fire_video = Path(temp_dir) / "mixkit-fire-overlay.mp4"
+        fire_video = Path(temp_dir) / "prebuilt-fire-overlay.mp4"
         fire_report = download_fire(fire_video, api_token, search_queries, max_items, orientation)
         with tempfile.TemporaryDirectory(prefix="frameforge-red-frames-") as red_dir:
             red_sequence = Path(red_dir) / "red-sweep"
@@ -279,7 +311,7 @@ def main():
             "red_tint_reveal_start_seconds": 0.8,
             "red_tint_reveal_duration_seconds": 2.8,
             "red_reveal_coverage_samples": red_coverage,
-            "fire_layer": "pre-rendered Mixkit video retrieved through Apify and keyed on its black background",
+            "fire_layer": "pre-rendered %s video keyed on its black background" % fire_report["provider"],
             "heavy_3d_rendering": False,
             "source_video_in_delivery_artifact": False,
             "audio": False
@@ -289,7 +321,7 @@ def main():
     print("PASS: %.3fs, 1280x720, 24 FPS, 240 frames, H.264, %.2f MB" % (
         duration, size / 1048576), flush=True)
     print("PASS: the existing red portrait reveal is preserved.", flush=True)
-    print("PASS: one pre-rendered Mixkit VFX clip; no Blender/VDB render.", flush=True)
+    print("PASS: one pre-rendered %s VFX clip; no Blender/VDB render." % fire_report["provider"], flush=True)
 
 
 if __name__ == "__main__":
