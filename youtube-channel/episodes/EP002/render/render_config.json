@@ -56,11 +56,13 @@
       25
     ],
     "no_static_slides": true,
-    "no_still_photo_zooms": true
+    "no_still_photo_zooms": true,
+    "shot_duration_seconds": 12,
+    "unique_broll_clips_per_section_target": 5
   },
   "rights": {
     "minimum_clips_budgeted_from_actual_section_timings": true,
-    "max_source_uses": 2,
+    "max_source_uses": 1,
     "pixabay_cache_hours": 24,
     "sequential_downloads": true,
     "third_party_rights_human_review_required": true

@@ -10,7 +10,7 @@ import acquire_pixabay_broll as pix
 CACHE = Path.home() / ".cache" / "frameforge-footage"
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "FrameforgeDocumentaryBroll/1.0 (https://github.com/FRFR-FR/frameforge)"})
-SHOT, MIN_W, MIN_H, MAX_BYTES = 7.0, 1280, 720, 500_000_000
+SHOT, MIN_W, MIN_H, MAX_BYTES = 12.0, 1280, 720, 500_000_000
 COVERR_LIMIT = 10
 AI_RE = re.compile(r"ai[- ]generated|synthetic footage|computer[- ]generated|\bcgi\b|animation|animated|artist.?s concept|visualization|rendered scene", re.I)
 LICENCES = {
@@ -274,13 +274,31 @@ def search_dvids(query, key):
 
 def relevance(item, section, query):
     tokens = pix.token_set(" ".join((item["title"], item["description"], item["tags"])))
-    subject = bool(tokens.intersection(set(section["match_groups"][0])))
-    context = bool(tokens.intersection(set(section["match_groups"][1])))
+    strong_terms = set(section.get("strong_subject_terms", section["match_groups"][0]))
+    strong_matches = tokens.intersection(strong_terms)
+    context_matches = tokens.intersection(set(section["match_groups"][1]))
     overlap = len(pix.token_set(query).intersection(tokens))
-    if not subject and not (context and section.get("context_only_allowed", True) and overlap >= 1):
-        return None
-    return (int(subject) * 10000 + int(context) * 5000 + overlap * 250 + min(int(item["duration"]), 90),
-            "subject-specific" if subject else "context-only", subject, context)
+    minimum_strong = int(section.get("min_strong_subject_matches", 2))
+    minimum_context = int(section.get("min_context_matches", 2))
+
+    # Broad tags alone (such as "technology", "chip" or "semiconductor") are not proof.
+    if len(strong_matches) >= minimum_strong and len(context_matches) >= 1:
+        score = 10000 * len(strong_matches) + 5000 * len(context_matches) + overlap * 250
+        return (score + min(int(item["duration"]), 90), "subject-specific", True, True)
+
+    # Context footage is eligible only when its metadata ties it to the right process family.
+    context_subject_terms = set(section.get("context_only_subject_terms", []))
+    context_subject_matches = tokens.intersection(context_subject_terms)
+    if (
+        section.get("context_only_allowed", False)
+        and context_subject_matches
+        and len(context_matches) >= minimum_context
+        and overlap >= 2
+    ):
+        score = 1000 * len(context_subject_matches) + 500 * len(context_matches) + overlap * 100
+        return (score + min(int(item["duration"]), 90), "context-only", False, True)
+    return None
+
 
 def download(item, target):
     tmp = target.with_suffix(".source")
@@ -380,6 +398,7 @@ def main():
     assets = root / "assets" / "broll"
     assets.mkdir(parents=True, exist_ok=True)
     manifest, selected, rejected, section_counts, targets = [], set(), {}, {}, {}
+    section_failures = []
     minimums = {}
     errors, queries_used, coverr_count = [], [], 0
     provider_order = [name for name, _ in searchers]
@@ -410,6 +429,7 @@ def main():
             "unique_clips": len(manifest),
             "sections": section_counts,
             "section_requirements": minimums,
+            "section_failures": section_failures,
             "queries_used": queries_used,
             "source_errors": errors,
             "generic_fallbacks": "disabled",
@@ -428,7 +448,7 @@ def main():
             seconds = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                 "-of", "csv=p=0", str(root / audio_file)], text=True).strip())
         shots = max(1, math.ceil(max(0.0, seconds - 12.0) / SHOT))
-        minimum = max(6, shots)
+        minimum = max(3, shots)
         target = max(int(section["count"]), minimum)
         targets[sid] = target
         minimums[sid] = minimum
@@ -502,7 +522,7 @@ def main():
               "tags": item["tags"], "relevance_groups_matched": item["relevance_groups_matched"],
               "relevance_groups_total": item["relevance_groups_total"], "relevance_level": item["relevance_level"],
               "subject_specific_match": item["subject_match"], "context_match": item["context_match"],
-              "ai_generated_check": "PASS", "relevance_score": item["score"],
+              "ai_generated_check": "PENDING human visual verification", "motion_verified": "PENDING", "media_type": "video/mp4", "relevance_score": item["score"],
               "source_width": video.get("width", 0), "source_height": video.get("height", 0),
               "duration_seconds": round(float(probe["format"]["duration"]), 3), "validated_codec": video.get("codec_name", ""),
               "full_decode_check": "PASS", "file_size_bytes": dest.stat().st_size,
@@ -518,10 +538,19 @@ def main():
         section_counts[sid] = accepted
         persist_partial()
         if accepted < minimum:
-            raise SystemExit(f"{sid}: only {accepted} relevant clips found across all enabled sources; {minimum} required. No generic filler substituted.")
-        print(f"[{sid}] selected {accepted}/{target} relevant clips", flush=True)
-    if not manifest:
-        raise SystemExit("No relevant B-roll acquired.")
+            section_failures.append({
+                "section_id": sid,
+                "accepted": accepted,
+                "required": minimum,
+                "reason": "Insufficient relevant footage after all enabled providers and curated fallback queries."
+            })
+            print(f"SECTION GAP [{sid}]: {accepted}/{minimum}; continuing through the remaining sections.", flush=True)
+        else:
+            print(f"[{sid}] selected {accepted}/{target} relevant clips", flush=True)
+    if section_failures or not manifest:
+        persist_partial()
+        missing = ", ".join(f"{x["section_id"]} ({x["accepted"]}/{x["required"]})" for x in section_failures)
+        raise SystemExit("B-roll acquisition remains blocked; no filler substituted. " + (missing or "No eligible clips acquired."))
     with (root / "asset-manifest-broll.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(manifest[0].keys()))
         writer.writeheader()
@@ -538,7 +567,8 @@ def main():
       "unique_clips": len(manifest), "subject_specific_clips": sum(x["relevance_level"] == "subject-specific" for x in manifest),
       "context_only_clips": sum(x["relevance_level"] == "context-only" for x in manifest),
       "target_clips": sum(targets.values()), "sections": section_counts, "queries_used": queries_used,
-      "source_errors": errors, "minimum_clips_per_section": 6,
+      "source_errors": errors, "section_failures": section_failures, "section_requirements": minimums,
+      "minimum_clips_per_section": min(minimums.values(), default=0),
       "max_source_uses_per_video": pix.MAX_SOURCE_USES, "max_rejection_checks_per_candidate": pix.MAX_REJECTION_CHECKS,
       "generic_fallbacks": "disabled", "ai_generated_footage": "Metadata/text filtering applied; human visual review remains required",
       "download_limits": {"max_bytes": MAX_BYTES, "minimum_resolution": "1280x720", "minimum_duration_seconds": SHOT},

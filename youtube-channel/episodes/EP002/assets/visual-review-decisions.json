@@ -2,5 +2,12 @@
   "reviewer": "",
   "reviewed_at": "",
   "decisions": [],
-  "policy": "A clip can be APPROVED only after visual inspection of the three sampled frames and confirmation that its visible content matches the assigned section. Do not approve metadata-only matches."
+  "required_decision_fields": {
+    "status": "APPROVED or REJECTED",
+    "reason": "At least 20 characters; context-only approvals must say the clip is context, not evidence",
+    "usage_class": "subject_specific or context_only",
+    "ai_generated_status": "REAL_FOOTAGE for an approved clip",
+    "motion_verified": true
+  },
+  "policy": "Only a human who has watched the sampled moving frames may approve. Confirm the actual visible subject, continuous motion, real-world footage (not AI/CGI/stills), creator and third-party rights, and exact scene use. Never approve from metadata alone. Context-only footage must not be presented as proof of a named machine, company, facility or event."
 }

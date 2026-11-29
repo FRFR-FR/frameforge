@@ -9,7 +9,7 @@
       "chip manufacturing cleanroom wafer robot",
       "semiconductor fabrication equipment close up"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -31,7 +31,16 @@
         "production"
       ]
     ],
-    "context_only_allowed": true
+    "context_only_allowed": false,
+    "strong_subject_terms": [
+      "euv",
+      "tin",
+      "droplet",
+      "plasma"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [],
+    "min_context_matches": 2
   },
   {
     "id": "section_02",
@@ -50,7 +59,7 @@
       "What’s Next in Semiconductors",
       "Zoom Into a Microchip"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -83,7 +92,23 @@
         "fab"
       ]
     ],
-    "context_only_allowed": false
+    "context_only_allowed": true,
+    "strong_subject_terms": [
+      "wafer",
+      "silicon",
+      "semiconductor",
+      "microchip",
+      "fabrication"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [
+      "wafer",
+      "silicon",
+      "fab",
+      "cleanroom",
+      "fabrication"
+    ],
+    "min_context_matches": 2
   },
   {
     "id": "section_03",
@@ -100,7 +125,7 @@
       "microchip lithography",
       "semiconductor optics"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -130,7 +155,18 @@
         "ultraviolet"
       ]
     ],
-    "context_only_allowed": false
+    "context_only_allowed": false,
+    "strong_subject_terms": [
+      "euv",
+      "lithography",
+      "photolithography",
+      "mirror",
+      "optics",
+      "laser"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [],
+    "min_context_matches": 2
   },
   {
     "id": "section_04",
@@ -141,7 +177,7 @@
       "tin droplet EUV light source semiconductor lithography",
       "laser-produced plasma EUV source collector mirror"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -162,7 +198,16 @@
         "equipment"
       ]
     ],
-    "context_only_allowed": false
+    "context_only_allowed": false,
+    "strong_subject_terms": [
+      "tin",
+      "droplet",
+      "euv",
+      "plasma"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [],
+    "min_context_matches": 2
   },
   {
     "id": "section_05",
@@ -174,7 +219,7 @@
       "lens manufacturing optical equipment",
       "vacuum coating optics industrial"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -195,7 +240,24 @@
         "factory"
       ]
     ],
-    "context_only_allowed": true
+    "context_only_allowed": true,
+    "strong_subject_terms": [
+      "mirror",
+      "optics",
+      "optical",
+      "vacuum",
+      "coating",
+      "polishing"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [
+      "mirror",
+      "optics",
+      "vacuum",
+      "coating",
+      "polishing"
+    ],
+    "min_context_matches": 2
   },
   {
     "id": "section_06",
@@ -212,7 +274,7 @@
       "EUV lithography wafer reticle scanner cleanroom",
       "semiconductor photoresist coating and pattern transfer process"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -247,7 +309,19 @@
         "fabrication"
       ]
     ],
-    "context_only_allowed": false
+    "context_only_allowed": false,
+    "strong_subject_terms": [
+      "photolithography",
+      "reticle",
+      "photomask",
+      "photoresist",
+      "wafer",
+      "lithography",
+      "aligner"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [],
+    "min_context_matches": 2
   },
   {
     "id": "section_07",
@@ -273,7 +347,7 @@
       "semiconductor wafer processing equipment",
       "wafer alignment metrology inspection robot"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -302,7 +376,18 @@
         "fabrication"
       ]
     ],
-    "context_only_allowed": false
+    "context_only_allowed": false,
+    "strong_subject_terms": [
+      "wafer",
+      "robot",
+      "stage",
+      "metrology",
+      "alignment",
+      "interferometer"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [],
+    "min_context_matches": 2
   },
   {
     "id": "section_08",
@@ -328,7 +413,7 @@
       "microchip transistor inspection scanning electron microscope",
       "semiconductor lithography alignment measurement"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -359,7 +444,25 @@
         "defect"
       ]
     ],
-    "context_only_allowed": false
+    "context_only_allowed": true,
+    "strong_subject_terms": [
+      "wafer",
+      "inspection",
+      "metrology",
+      "lithography",
+      "etch",
+      "deposition"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [
+      "wafer",
+      "inspection",
+      "metrology",
+      "lithography",
+      "etch",
+      "deposition"
+    ],
+    "min_context_matches": 2
   },
   {
     "id": "section_09",
@@ -371,7 +474,7 @@
       "processor chip production equipment",
       "high performance semiconductor manufacturing"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -392,7 +495,23 @@
         "equipment"
       ]
     ],
-    "context_only_allowed": true
+    "context_only_allowed": true,
+    "strong_subject_terms": [
+      "euv",
+      "high-na",
+      "lithography",
+      "scanner",
+      "wafer",
+      "cleanroom"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [
+      "wafer",
+      "cleanroom",
+      "fab",
+      "lithography"
+    ],
+    "min_context_matches": 2
   },
   {
     "id": "section_10",
@@ -404,7 +523,7 @@
       "processor chip packaging facility",
       "semiconductor cleanroom robotic production"
     ],
-    "count": 6,
+    "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
       [
@@ -425,6 +544,22 @@
         "equipment"
       ]
     ],
-    "context_only_allowed": true
+    "context_only_allowed": true,
+    "strong_subject_terms": [
+      "wafer",
+      "semiconductor",
+      "fab",
+      "cleanroom",
+      "fabrication",
+      "chip"
+    ],
+    "min_strong_subject_matches": 2,
+    "context_only_subject_terms": [
+      "wafer",
+      "fab",
+      "cleanroom",
+      "fabrication"
+    ],
+    "min_context_matches": 2
   }
 ]

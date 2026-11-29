@@ -1,28 +1,14 @@
-# EP002 rebuild status — visual direction changed
+# EP002 rebuild status — 29 November 2026
 
-**Status: rebuild required; no public-release master exists.**
+**Blocked; not a public-release master.**
 
-The earlier working render contains visibly irrelevant footage (including a tractor in the opening scene), repeated source usage and freeze events. It is withdrawn from release consideration. Keep the old 720p and compressed files as untouched historical QA copies only; do not edit them in place or publish them.
+- Latest run 46135578667 failed during B-roll acquisition after finding only 2 of 9 required candidates for section_06.
+- Both candidates are visually mismatched (LED lighting and motherboard macro); zero clips are human-approved.
+- Kokoro-82M Echo (`am_echo`) narration is complete: 699.25 s; WAV 33.56 MB; MP3 16.78 MB; timed SRT generated.
+- Ten Three.js cutaways passed technical checks at 1280×720, 24 fps, 12 s each. They remain conceptual explanatory graphics and have not received visual approval.
+- No assembled MP4 exists. B-roll percentage cannot be measured without an approved timeline.
+- The acquisition pipeline now uses stricter semantic matching, 12-second shots, a five-clip-per-section target and continues through all sections before reporting gaps.
+- The human-review gate remains intentionally active. No footage is approved automatically.
+- Export lock: 1280×720 H.264/AAC only; no auto-publishing.
 
-## New mandatory rules
-
-- One stock image or video source may appear once maximum in the whole episode.
-- A clip is eligible only after human visual approval for the exact scene.
-- Context-only, PENDING, REJECTED and generic clips are excluded.
-- If no relevant rights-cleared moving clip is available, use the corresponding original Three.js animated diagram.
-- The opening is laser-produced tin plasma, never generic factory or agricultural footage.
-- The MP4 Studio landscape export must be patched to exactly 1280×720 before use.
-- Existing Kokoro-82M / am_echo narration remains the required approved voice.
-- Burn in the captions and include the SRT sidecar.
-- No release approval until timeline coverage, rights, audio, full decode, freeze/repeated-shot QC and representative-frame review pass.
-
-## Three.js scene source
-
-threejs/ep002_threejs_master.mjs is ready for the supplied offline converter. It contains ten distinct conceptual sequences. It is not an MP4 render and is not proof of final QC.
-
-## Current blockers
-
-1. The supplied converter does not include 1280×720 landscape or a 720p-only export lock.
-2. The previous B-roll set has not passed visual approval; unreviewed clips are not eligible.
-3. The local environment could not unpack the two uploaded ZIP skill packages in this run, so their internal instructions have not been verified. The MP4 Studio HTML itself was inspected directly.
-4. The new scene timing weights are approximate; exact Kokoro section durations must replace them before release render.
+Latest run: https://github.com/FRFR-FR/frameforge/actions/runs/46135578667

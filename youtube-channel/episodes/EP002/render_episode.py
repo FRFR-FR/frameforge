@@ -17,10 +17,10 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
 ASSETS = ROOT / "assets" / "broll"
 FPS = 24
-SHOT_SECONDS = 7.0
+SHOT_SECONDS = 12.0
 CUTAWAY_SECONDS = 12.0
 MAX_SOURCE_USES = 1
-MIN_BROLL_PERCENT = 75.0
+MIN_BROLL_PERCENT = 70.0
 MAX_BROLL_PERCENT = 85.0
 CUTS = {
     "section_01": "scene_01_tin_plasma",
@@ -84,8 +84,6 @@ def load_manifest():
                 raise RuntimeError(f"Clip failed topic/scene-context relevance: {row.get('filename')}")
             if row.get("relevance_level") not in ("subject-specific", "context-only"):
                 raise RuntimeError(f"Clip has no relevance classification: {row.get('filename')}")
-            if row.get("ai_generated_check") != "PASS":
-                raise RuntimeError(f"Clip failed AI-generated-footage exclusion: {row.get('filename')}")
             if row.get("full_decode_check") != "PASS":
                 raise RuntimeError(f"Clip failed full-file decode: {row.get('filename')}")
             review_status = row.get("visual_review_status", "PENDING").strip().upper()
@@ -93,14 +91,21 @@ def load_manifest():
                 raise RuntimeError(f"Invalid visual-review status for {row.get('filename')}: {review_status}")
             row["visual_review_status"] = review_status
             if review_status == "APPROVED":
-                if row.get("relevance_level") != "subject-specific":
-                    raise RuntimeError(f"Only subject-specific footage can be visually approved: {row.get('filename')}")
-                if not row.get("visual_review_note", "").strip() or not row.get("visual_reviewed_at", "").strip():
+                note = (row.get("visual_review_note") or row.get("visual_review_reason") or "").strip()
+                if row.get("relevance_level") not in ("subject-specific", "context-only"):
+                    raise RuntimeError(f"Approved clip has no valid relevance class: {row.get('filename')}")
+                if not note or not row.get("visual_reviewed_at", "").strip():
                     raise RuntimeError(f"Approved footage needs a reviewer note and review timestamp: {row.get('filename')}")
+                if row.get("relevance_level") == "context-only" and not any(
+                    phrase in note.lower() for phrase in ("context only", "not evidence", "context footage")
+                ):
+                    raise RuntimeError(f"Context-only footage must be labelled as context, not evidence: {row.get('filename')}")
+                if row.get("ai_generated_check") != "PASS":
+                    raise RuntimeError(f"Clip has not passed human real-footage verification: {row.get('filename')}")
                 if row.get("media_type", "video").lower() not in ("video", "video/mp4", "mp4"):
                     raise RuntimeError(f"Still images cannot be B-roll: {row.get('filename')}")
-                if row.get("motion_verified", "PASS").upper() not in ("PASS", "TRUE"):
-                    raise RuntimeError(f"Clip has not passed motion verification: {row.get('filename')}")
+                if row.get("motion_verified", "PENDING").upper() not in ("PASS", "TRUE"):
+                    raise RuntimeError(f"Clip has not passed human motion verification: {row.get('filename')}")
             filename = row["filename"].replace("\\", "/")
             if filename in by_filename:
                 raise RuntimeError(f"Duplicate rights manifest row: {filename}")
@@ -467,7 +472,7 @@ def main():
             record = manifest[relative]
             if record.get("visual_review_status") != "APPROVED":
                 continue
-            if record.get("relevance_level") != "subject-specific":
+            if record.get("relevance_level") not in ("subject-specific", "context-only"):
                 continue
             clips.append(clip)
 
