@@ -369,7 +369,7 @@ def scrape_and_download_fire(
         )
 
     errors = []
-    for score, item in eligible[:3]:
+    for score, item in eligible[:1]:
         try:
             quality, direct_url = _download_link(item)
             _download_video(direct_url, destination)
@@ -410,4 +410,4 @@ def scrape_and_download_fire(
         except Exception as exc:
             errors.append("%s: %s" % (item.get("url") or item.get("itemId"), exc))
             destination.unlink(missing_ok=True)
-    raise RuntimeError("Top Mixkit candidates could not be downloaded/validated: " + " | ".join(errors))
+    raise RuntimeError("The single selected Mixkit candidate could not be downloaded/validated: " + " | ".join(errors))
