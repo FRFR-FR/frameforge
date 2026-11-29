@@ -229,8 +229,8 @@ def main():
         "PRE-RENDERED FIRE VFX\n"
         + fire_report["title"] + "\nCreator: " + fire_report["creator"] + "\n"
         + "Source page: " + fire_report["source_page"] + "\n"
-        + "Licence: Mixkit Free Stock Video License. The item page and creator are recorded above.\n"
-        + "Licence summary: " + MIXKIT_LICENSE_PAGE + "\n"
+        + "Licence: " + fire_report["license"] + ". The item page and creator are recorded above.\n"
+        + "Licence summary: " + fire_report["license_url"] + "\n"
         + "The pre-rendered clip is composited as a keyed overlay; no fire simulation or volume render is created.\n\n"
         + "CUT-OUT SOFTWARE\nrembg / BiRefNet portrait model; MIT licence.\n"
         + "https://github.com/danielgatis/rembg\nhttps://github.com/ZhengPeng7/BiRefNet\n",

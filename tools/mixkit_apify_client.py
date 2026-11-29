@@ -245,7 +245,7 @@ def _candidate_score(item: dict, query_terms: list[str], orientation: str) -> in
         return -10_000
     if not any(term in haystack for term in ("fire", "flame", "explosion", "inferno")):
         return -10_000
-    if not any(term in haystack for term in ("overlay", "black background", "green screen", "greenscreen", "chroma key", "on black")):
+    if not any(term in haystack for term in ("overlay", "black background", "on black")):
         return -10_000
 
     score = 0
@@ -253,8 +253,6 @@ def _candidate_score(item: dict, query_terms: list[str], orientation: str) -> in
         score += 8
     if "black background" in haystack or "on black" in haystack:
         score += 7
-    if "green screen" in haystack or "greenscreen" in haystack or "chroma key" in haystack:
-        score += 6
     if "explosion" in haystack:
         score += 5
     if "flame" in haystack or "fire" in haystack:
