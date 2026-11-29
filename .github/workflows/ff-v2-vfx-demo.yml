@@ -1,6 +1,11 @@
 name: FrameForge V2 — Mixkit Scraper (Apify) + Pre-rendered Fire VFX
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - tools/mixkit_apify_client.py
   workflow_dispatch:
     inputs:
       search_queries:
@@ -79,9 +84,9 @@ jobs:
           OUTPUT_DIR: artifacts/vfx-test
           MIXKIT_CACHE_DIR: .cache/mixkit-apify
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
-          MIXKIT_SEARCH_QUERIES: ${{ inputs.search_queries }}
-          MIXKIT_ORIENTATION: ${{ inputs.orientation }}
-          MIXKIT_MAX_ITEMS: ${{ inputs.max_items }}
+          MIXKIT_SEARCH_QUERIES: ${{ inputs.search_queries || 'fire overlay black background' }}
+          MIXKIT_ORIENTATION: ${{ inputs.orientation || 'horizontal' }}
+          MIXKIT_MAX_ITEMS: ${{ inputs.max_items || '1' }}
         run: python tools/render_prebuilt_vfx.py
 
       - name: Verify MP4 and preserved portrait treatment
