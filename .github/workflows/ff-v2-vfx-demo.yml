@@ -1,4 +1,4 @@
-name: FrameForge V2 — Mixkit Scraper (Apify) + Pre-rendered Fire VFX
+name: FrameForge V2 — Mixkit + Pixabay Fallback | Pre-rendered Fire VFX
 
 on:
   workflow_dispatch:
@@ -40,12 +40,13 @@ jobs:
       - name: Check out FrameForge
         uses: actions/checkout@v4
 
-      - name: Confirm Apify credential is configured
+      - name: Confirm at least one stock-video provider is configured
         env:
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
-          if [ -z "$APIFY_API_TOKEN" ]; then
-            echo "::error title=Missing Apify credential::Add APIFY_API_TOKEN under Settings > Secrets and variables > Actions."
+          if [ -z "$APIFY_API_TOKEN" ] && [ -z "$PIXABAY_API_KEY" ]; then
+            echo "::error title=Missing stock-video credentials::Configure APIFY_API_TOKEN or PIXABAY_API_KEY under Settings > Secrets and variables > Actions."
             exit 1
           fi
 
@@ -61,13 +62,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cache Mixkit Apify search results for 24 hours
+      - name: Cache Mixkit and Pixabay metadata for 24 hours
         uses: actions/cache@v4
         with:
-          path: .cache/mixkit-apify
-          key: mixkit-apify-${{ runner.os }}-${{ hashFiles('assets/vfx-pipeline-policy.json') }}-${{ github.run_id }}
+          path: |
+            .cache/mixkit-apify
+            .cache/pixabay-vfx
+          key: fire-vfx-assets-${{ runner.os }}-${{ hashFiles('assets/vfx-pipeline-policy.json') }}-${{ github.run_id }}
           restore-keys: |
-            mixkit-apify-${{ runner.os }}-
+            fire-vfx-assets-${{ runner.os }}-
 
       - name: Install portrait cut-out dependencies
         run: |
@@ -79,6 +82,8 @@ jobs:
           OUTPUT_DIR: artifacts/vfx-test
           MIXKIT_CACHE_DIR: .cache/mixkit-apify
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PIXABAY_CACHE_DIR: .cache/pixabay-vfx
           MIXKIT_SEARCH_QUERIES: ${{ inputs.search_queries || 'fire overlay black background' }}
           MIXKIT_ORIENTATION: ${{ inputs.orientation || 'horizontal' }}
           MIXKIT_MAX_ITEMS: ${{ inputs.max_items || '1' }}
@@ -107,10 +112,14 @@ jobs:
           coverage = report["processing"]["red_reveal_coverage_samples"]
           assert len(coverage) == 5 and all(a < b for a, b in zip(coverage, coverage[1:]))
           fire = report["fire_overlay"]
-          assert fire["provider"] == "Mixkit via Apify"
-          assert fire["license"].lower().find("free") >= 0
+          assert fire["provider"] in ("Mixkit via Apify", "Pixabay")
+          assert "free" in fire["license"].lower()
           assert "restricted" not in fire["license"].lower()
-          assert fire["source_page"].startswith("https://mixkit.co/free-stock-video/")
+          if fire["provider"] == "Mixkit via Apify":
+            assert fire["source_page"].startswith("https://mixkit.co/free-stock-video/")
+          else:
+            assert fire["source_page"].startswith("https://pixabay.com/videos/")
+            assert fire["license_url"].startswith("https://pixabay.com/service/license-summary/")
           assert fire["source_video_in_delivery_artifact"] is False
           for second in (1, 3, 6, 9):
             assert (root / ("preview-%02ds.jpg" % second)).is_file()
@@ -119,7 +128,7 @@ jobs:
             report["render"]["frames"], report["render"]["size_mb"]))
           print("PASS: %s by %s (%s)" % (
             fire["title"], fire["creator"], fire["license"]))
-          print("PASS: Apify/Mixkit pre-rendered VFX; red portrait reveal retained; no Blender/VDB.")
+          print("PASS: %s pre-rendered VFX; red portrait reveal retained; no Blender/VDB." % fire["provider"])
           PY
 
       - name: Upload MP4 and review frames (exclude original stock clip)
