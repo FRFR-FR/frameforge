@@ -106,7 +106,10 @@ jobs:
           assert report["subject_cutout"]["transparent_background"] is True
           assert report["processing"]["red_tint_target"] == "isolated transparent subject PNG only"
           assert report["processing"]["original_photo_background_tinted"] is False
+          assert report["processing"]["red_tint_reveal"] == "bottom-to-top"
           assert report["processing"]["repository_generated_fire_or_particles"] is False
+          assert report["processing"]["fire_breakout"]["visible_pixels_at_6s"] > 15_000
+          assert (root / "fire-breakout-alpha-preview.png").is_file()
           print("PASS: %.3fs, %dx%d, %s FPS, %s, %.2f MB" % (
             report["render"]["duration_seconds"], report["render"]["width"],
             report["render"]["height"], report["render"]["fps"],
@@ -118,7 +121,7 @@ jobs:
 
       - name: Create and validate the final preview frame
         run: |
-          ffmpeg -hide_banner -y -ss 7 -i artifacts/vfx-test/frameforge-vfx-russia-president-10s-jangafx-vdb.mp4 \
+          ffmpeg -hide_banner -y -ss 6 -i artifacts/vfx-test/frameforge-vfx-russia-president-10s-jangafx-vdb.mp4 \
             -frames:v 1 -q:v 2 artifacts/vfx-test/preview-final.jpg
           test -s artifacts/vfx-test/preview-final.jpg
 

@@ -146,8 +146,10 @@ def create_volume(vdb_files, bounds_path: Path):
     nodes.clear()
     output = nodes.new("ShaderNodeOutputMaterial")
     shader = nodes.new("ShaderNodeVolumePrincipled")
-    shader.inputs["Color"].default_value = (0.24, 0.12, 0.055, 1.0)
-    shader.inputs["Density"].default_value = 1.0
+    shader.inputs["Color"].default_value = (0.85, 0.16, 0.025, 1.0)
+    # Keep the VDB smoke contribution subtle; the flames grid also drives
+    # the density so non-emissive voxels cannot create a dark opaque slab.
+    shader.inputs["Density"].default_value = 0.35
     # JangaFX exports Density and Flames channels by default.
     # Its Blender guide says to map the flames grid to the
     # Principled Volume Temperature Attribute.
@@ -158,9 +160,10 @@ def create_volume(vdb_files, bounds_path: Path):
             "JangaFX Small Camp Fire is missing required VDB grids %s; found %s."
             % (sorted(missing_grids), sorted(names))
         )
-    shader.inputs["Density Attribute"].default_value = "density"
+    shader.inputs["Density Attribute"].default_value = "flames"
     shader.inputs["Temperature Attribute"].default_value = "flames"
-    shader.inputs["Blackbody Intensity"].default_value = 1.35
+    shader.inputs["Temperature"].default_value = 6500.0
+    shader.inputs["Blackbody Intensity"].default_value = 1.0
     nodes.active = shader
     material.node_tree.links.new(shader.outputs["Volume"], output.inputs["Volume"])
     obj.data.materials.append(material)
@@ -173,10 +176,10 @@ def setup_scene(obj, world_size, args):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 32
+    scene.cycles.samples = 64
     scene.cycles.use_denoising = False  # Ubuntu Blender build lacks OpenImageDenoiser
     if hasattr(scene.cycles, "volume_step_rate"):
-        scene.cycles.volume_step_rate = 0.8
+        scene.cycles.volume_step_rate = 0.35
     scene.render.resolution_x = args.width
     scene.render.resolution_y = args.height
     scene.render.resolution_percentage = 100

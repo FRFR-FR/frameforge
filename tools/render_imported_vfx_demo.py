@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """FrameForge VFX portrait test using an imported JangaFX OpenVDB fire render."""
 from __future__ import annotations
-import json, os, subprocess, urllib.request
+import json, os, subprocess, urllib.request, tempfile
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from rembg import new_session, remove
 
 OUT = Path(os.environ.get("OUTPUT_DIR", "artifacts/vfx-test")).resolve()
@@ -62,6 +62,98 @@ def make_red_cutout(source, output):
     graded = np.dstack((red, green, blue, rgba[:, :, 3] / 255.0))
     Image.fromarray(np.uint8(np.clip(graded * 255, 0, 255)), "RGBA").save(output, optimize=True)
 
+
+def subject_canvas(source):
+    """Scale the isolated portrait to a fixed 520x720 transparent canvas."""
+    with Image.open(source) as image:
+        image = image.convert("RGBA")
+        image.thumbnail((520, 720), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (520, 720), (0, 0, 0, 0))
+        canvas.alpha_composite(image, ((520 - image.width) // 2, (720 - image.height) // 2))
+    return np.asarray(canvas, dtype=np.uint8)
+
+
+def smoothstep(edge0, edge1, value):
+    amount = np.clip((value - edge0) / max(edge1 - edge0, 1e-6), 0.0, 1.0)
+    return amount * amount * (3.0 - 2.0 * amount)
+
+
+def prepare_red_sweep(red_cutout, folder):
+    """Write a 24fps red subject layer revealed progressively from bottom to top."""
+    folder.mkdir(parents=True, exist_ok=True)
+    rgba = subject_canvas(red_cutout).copy()
+    base_alpha = rgba[:, :, 3].astype(np.float32)
+    yy = np.arange(720, dtype=np.float32)[:, None]
+    counts = []
+    for frame_number in range(1, DURATION * FPS + 1):
+        seconds = (frame_number - 1) / float(FPS)
+        progress = np.clip((seconds - 0.8) / 2.8, 0.0, 1.0)
+        reveal_edge = 720.0 * (1.0 - progress)
+        reveal = smoothstep(reveal_edge - 22.0, reveal_edge + 22.0, yy)
+        frame = rgba.copy()
+        frame[:, :, 3] = np.uint8(np.clip(base_alpha * reveal, 0, 255))
+        Image.fromarray(frame, "RGBA").save(folder / ("red_%04d.png" % frame_number), optimize=True)
+        if frame_number in (24, 72, 120, 240):
+            counts.append(float(np.count_nonzero(frame[:, :, 3] > 16)) / (520.0 * 720.0))
+    if not (counts[0] < counts[1] < counts[2] <= counts[3]):
+        raise RuntimeError("The red subject sweep did not reveal progressively from bottom to top.")
+    return counts
+
+
+def prepare_fire_breakout(fire_frames, folder, preview_path):
+    """Key the black volume-render background, warm-grade the VDB flames and reveal them upward."""
+    folder.mkdir(parents=True, exist_ok=True)
+    source_frames = sorted(fire_frames.glob("fire_*.png"))
+    if len(source_frames) != DURATION * FPS:
+        raise RuntimeError("Fire breakout requires the complete 240-frame imported VDB render.")
+    yy = np.arange(720, dtype=np.float32)[:, None]
+    sample_alpha = None
+    sample_count = 0
+    for frame_number, path in enumerate(source_frames, 1):
+        with Image.open(path) as image:
+            rgba = np.asarray(image.convert("RGBA"), dtype=np.uint8)
+        rgb = rgba[:, :, :3]
+        intensity = np.max(rgb, axis=2).astype(np.uint8)
+        # The volume renderer's transparent-film pass left black pixels opaque.
+        # Rebuild alpha from the rendered flame radiance so the VDB bounding box cannot cover the portrait.
+        blurred = np.asarray(
+            Image.fromarray(intensity, "L").filter(ImageFilter.GaussianBlur(radius=4.5)),
+            dtype=np.float32
+        )
+        alpha = smoothstep(5.0, 62.0, blurred) ** 0.88
+        seconds = (frame_number - 1) / float(FPS)
+        progress = np.clip((seconds - 2.0) / 2.1, 0.0, 1.0)
+        reveal_edge = 720.0 * (1.0 - progress)
+        rising_mask = smoothstep(reveal_edge - 30.0, reveal_edge + 30.0, yy)
+        alpha *= rising_mask
+        alpha *= 0.98
+
+        heat = np.clip((blurred - 8.0) / 180.0, 0.0, 1.0)
+        red = 92.0 + 163.0 * heat
+        green = 8.0 + 208.0 * np.power(heat, 1.18)
+        blue = 1.0 + 150.0 * np.power(heat, 3.2)
+        graded = np.stack((red, green, blue, alpha * 255.0), axis=2)
+        output = np.uint8(np.clip(graded, 0, 255))
+        Image.fromarray(output, "RGBA").save(folder / ("fire_%04d.png" % frame_number), optimize=True)
+
+        if frame_number == 144:
+            sample_alpha = output[:, :, 3]
+            preview = Image.fromarray(output, "RGBA")
+            preview.save(preview_path, optimize=True)
+            sample_count = int(np.count_nonzero(sample_alpha > 32))
+    if sample_count < int(1280 * 720 * 0.015):
+        raise RuntimeError(
+            "Imported VDB fire breakout is too faint after alpha extraction (%d visible pixels)." % sample_count
+        )
+    if sample_alpha is not None:
+        ys = np.where(sample_alpha > 32)[0]
+        if ys.size == 0 or int(ys.max() - ys.min() + 1) < 180:
+            raise RuntimeError("Imported VDB fire breakout is not tall enough to read as rising flames.")
+    return {"preview_frame": 144, "visible_pixels_at_6s": sample_count,
+            "alpha_key": "black volume background removed using VDB flame radiance",
+            "reveal": "bottom-to-top", "start_seconds": 2.0, "rise_seconds": 2.1}
+
+
 def checker_preview(cutout, output):
     with Image.open(cutout) as image:
         foreground = image.convert("RGBA")
@@ -115,51 +207,67 @@ def validate_fire_frames(folder):
         )
     return folder
 
-def compose(portrait, red_cutout, fire_frames, output):
+def compose(portrait, cutout_canvas, red_sequence, fire_sequence, output):
     regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     graph = ";".join([
-        "[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12,eq=brightness=-0.25:saturation=0.78[bg]",
-        "[0:v]scale=520:720:force_original_aspect_ratio=decrease,setsar=1,format=rgba[portrait]",
-        "[bg][portrait]overlay=(W-w)/2:(H-h)/2:shortest=1[scene]",
-        "[2:v]scale=1280:720,format=rgba[imported3dfire]",
-        "[scene][imported3dfire]overlay=0:0:shortest=1:format=auto[scenevfx]",
-        "[1:v]scale=520:720:force_original_aspect_ratio=decrease,setsar=1,format=rgba,fade=t=in:st=0.8:d=4.4:alpha=1[redsubject]",
-        "[scenevfx][redsubject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto,"
-        f"drawtext=fontfile={bold}:text='FRAMEFORGE VFX TEST':fontcolor=white:fontsize=32:x=(w-text_w)/2:y=24:box=1:boxcolor=0x07111dcc:boxborderw=12,"
-        f"drawtext=fontfile={regular}:text='SIMULATED 3D EFFECTS - NOT REAL FOOTAGE':fontcolor=white:fontsize=16:x=(w-text_w)/2:y=h-52:box=1:boxcolor=0x07111dcc:boxborderw=8,"
-        f"drawtext=fontfile={regular}:text='Kremlin.ru portrait - CC BY 4.0':fontcolor=0xe6edf5:fontsize=12:x=20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5,"
-        f"drawtext=fontfile={regular}:text='Simple Fire - JangaFX / CC0':fontcolor=0xe6edf5:fontsize=12:x=w-text_w-20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5[outv]"
+        " [0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12,eq=brightness=-0.25:saturation=0.78[bg]",
+        " [3:v]crop=620:720:330:0,scale=1054:1224,format=rgba[firelayer]",
+        " [bg][firelayer]overlay=113:-368:shortest=1:format=auto[bgfire]",
+        " [1:v]scale=520:720,format=rgba[subject]",
+        " [bgfire][subject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[person]",
+        " [2:v]format=rgba[redsubject]",
+        " [person][redsubject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[redperson]",
+        f" [redperson]drawtext=fontfile={bold}:text='FRAMEFORGE VFX TEST':fontcolor=white:fontsize=32:x=(w-text_w)/2:y=24:box=1:boxcolor=0x07111dcc:boxborderw=12,",
+        f"drawtext=fontfile={regular}:text='SIMULATED 3D EFFECTS - NOT REAL FOOTAGE':fontcolor=white:fontsize=16:x=(w-text_w)/2:y=h-52:box=1:boxcolor=0x07111dcc:boxborderw=8,",
+        f"drawtext=fontfile={regular}:text='Kremlin.ru portrait - CC BY 4.0':fontcolor=0xe6edf5:fontsize=12:x=20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5,",
+        f"drawtext=fontfile={regular}:text='JangaFX Small Camp Fire VDB / CC0':fontcolor=0xe6edf5:fontsize=12:x=w-text_w-20:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5[outv]"
     ])
     run([
         "ffmpeg", "-hide_banner", "-y",
         "-loop", "1", "-framerate", str(FPS), "-i", str(portrait),
-        "-loop", "1", "-framerate", str(FPS), "-i", str(red_cutout),
-        "-stream_loop", "-1", "-framerate", str(FPS), "-start_number", "1",
-        "-i", str(fire_frames / "fire_%04d.png"),
+        "-loop", "1", "-framerate", str(FPS), "-i", str(cutout_canvas),
+        "-framerate", str(FPS), "-start_number", "1", "-i", str(red_sequence / "red_%04d.png"),
+        "-framerate", str(FPS), "-start_number", "1", "-i", str(fire_sequence / "fire_%04d.png"),
         "-filter_complex", graph, "-map", "[outv]", "-t", str(DURATION),
         "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
-        "-metadata", "title=FrameForge imported JangaFX VDB fire portrait test", str(output)
+        "-metadata", "title=FrameForge imported JangaFX VDB fire breakout portrait test", str(output)
     ])
+
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     portrait = OUT / "putin-original.png"
     cutout = OUT / "putin-cutout-transparent.png"
     red = OUT / "putin-red-tinted-transparent.png"
+    cutout_canvas_path = OUT / "putin-cutout-composite.png"
     video = OUT / "frameforge-vfx-russia-president-10s-jangafx-vdb.mp4"
-    if not portrait.exists(): download(PORTRAIT_URL, portrait)
+    if not portrait.exists():
+        download(PORTRAIT_URL, portrait)
     cutout_info = make_cutout(portrait, cutout)
     make_red_cutout(cutout, red)
     checker_preview(cutout, OUT / "putin-cutout-checker-preview.jpg")
+    canvas = Image.fromarray(subject_canvas(cutout), "RGBA")
+    canvas.save(cutout_canvas_path, optimize=True)
+
     fire_frames = validate_fire_frames(FIRE_FRAMES)
     if not VFX_METADATA.is_file():
         raise RuntimeError("JangaFX imported VFX metadata is missing.")
     vfx = json.loads(VFX_METADATA.read_text(encoding="utf-8"))
     if vfx.get("asset_id") != "jangafx:embergen-free-vdb:small-camp-fire":
         raise RuntimeError("The VFX source metadata does not identify the approved JangaFX Small Camp Fire asset.")
-    compose(portrait, red, fire_frames, video)
+
+    with tempfile.TemporaryDirectory(prefix="frameforge-vfx-layers-") as temp_root:
+        temp = Path(temp_root)
+        red_sequence = temp / "red-sweep"
+        fire_sequence = temp / "fire-breakout"
+        red_coverage = prepare_red_sweep(red, red_sequence)
+        fire_report = prepare_fire_breakout(
+            fire_frames, fire_sequence, OUT / "fire-breakout-alpha-preview.png"
+        )
+        compose(portrait, cutout_canvas_path, red_sequence, fire_sequence, video)
+
     probe = json.loads(run([
         "ffprobe", "-v", "error", "-select_streams", "v:0",
         "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_frames",
@@ -169,17 +277,19 @@ def main():
     duration, size = float(probe["format"]["duration"]), int(probe["format"]["size"])
     assert stream["codec_name"] == "h264" and stream["width"] == WIDTH and stream["height"] == HEIGHT
     assert stream["r_frame_rate"] == "24/1" and abs(duration - DURATION) < 0.05
+    assert int(stream["nb_frames"]) == DURATION * FPS
     credits = (
         "FRAMEFORGE V2 - IMPORTED VFX PORTRAIT TEST\n\n"
         "SUBJECT PHOTO\nVladimir Putin portrait, 23 February 2024. Source: Kremlin.ru via Wikimedia Commons.\n"
         f"File: {PORTRAIT_URL}\nLicence: Creative Commons Attribution 4.0 International (CC BY 4.0).\n"
         "Attribution: Kremlin.ru. Changes: background removed to create a transparent subject cut-out; red colour "
-        "grade applied only to the isolated subject. The original photo background is not red-tinted.\n"
+        "grade swept from the bottom of the isolated subject to the top. The original photo background is not red-tinted.\n"
         "Licence: https://creativecommons.org/licenses/by/4.0/\n\n"
         "IMPORTED 3D VFX\nTitle: Small Camp Fire\nCreator: JangaFX\n"
         f"Official source: {JANGAFX_PAGE}\nArchive page: {JANGAFX_ARCHIVE_PAGE}\n"
         "Licence: CC0 1.0 Universal (public domain dedication), as stated on the official JangaFX free VDB page.\n"
-        "The original OpenVDB sequence was imported and rendered in Blender Cycles; no generated fire or particle substitute was used.\n\n"
+        "The original OpenVDB sequence was imported and rendered in Blender Cycles. The black volume-render matte "
+        "was removed using the rendered fire radiance; the flames are not a generated particle or image substitute.\n\n"
         "CUT-OUT SOFTWARE\nrembg 2.0.88; BiRefNet portrait model, MIT licence.\n"
         "https://github.com/danielgatis/rembg\nhttps://github.com/ZhengPeng7/BiRefNet\n\n"
         "Clearly labelled simulated visual-effects demonstration; not documentary footage and not evidence of a real event.\n"
@@ -192,15 +302,24 @@ def main():
                    "size_bytes": size, "size_mb": round(size / 1048576, 3), "audio": False},
         "subject_cutout": cutout_info,
         "imported_vfx": vfx,
-        "processing": {"red_tint_target": "isolated transparent subject PNG only",
-                       "original_photo_background_tinted": False,
-                       "fire_vfx_source": "JangaFX Small Camp Fire OpenVDB, rendered as a 3D volume in Blender Cycles",
-                       "repository_generated_fire_or_particles": False}
+        "processing": {
+            "red_tint_target": "isolated transparent subject PNG only",
+            "red_tint_reveal": "bottom-to-top",
+            "red_tint_reveal_start_seconds": 0.8,
+            "red_tint_reveal_duration_seconds": 2.8,
+            "red_reveal_coverage_samples": red_coverage,
+            "original_photo_background_tinted": False,
+            "fire_vfx_source": "JangaFX Small Camp Fire OpenVDB, rendered as a 3D volume in Blender Cycles",
+            "fire_breakout": fire_report,
+            "fire_matte": "black pixels removed using radiance-derived alpha before compositing",
+            "repository_generated_fire_or_particles": False
+        }
     }
     (OUT / "technical-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("PASS: %.3fs, 1280x720, 24 FPS, H.264, %.2f MB" % (duration, size / 1048576), flush=True)
     print("Transparent portrait cut-out: %.2f MB" % (cutout.stat().st_size / 1048576), flush=True)
-    print("Imported Blender VDB sequence: %d PNG frames" % len(fire_frames), flush=True)
+    print("Imported Blender VDB sequence: %d PNG frames" % len(list(fire_frames.glob("fire_*.png"))), flush=True)
+    print("PASS: progressive red reveal and keyed imported VDB fire breakout.", flush=True)
 
 
 if __name__ == "__main__":
