@@ -6,7 +6,7 @@ on:
       search_queries:
         description: "Comma-separated Mixkit search terms"
         required: true
-        default: "fire overlay black background, fire explosion, flames rising"
+        default: "fire overlay black background"
         type: string
       orientation:
         description: "Preferred clip orientation"
@@ -18,13 +18,12 @@ on:
           - vertical
           - any
       max_items:
-        description: "Maximum Actor results (5 or 10); hard-capped at 10"
+        description: "Maximum Mixkit search results (one candidate only)"
         required: true
-        default: "10"
+        default: "1"
         type: choice
         options:
-          - "5"
-          - "10"
+          - "1"
 
 permissions:
   contents: read
