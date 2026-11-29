@@ -1,15 +1,10 @@
-name: FrameForge V2 — JangaFX Small Camp Fire Imported 3D VDB Portrait Test
+name: FrameForge V2 — Pre-rendered Mixkit Fire Portrait Test
 
 on:
   push:
     branches: [main]
     paths:
-      - "tools/render_imported_vfx_demo.py"
-      - "tools/download_jangafx_vdb.py"
-      - "tools/render_jangafx_vdb_demo.py"
-      - "tools/inspect_jangafx_vdb.py"
-      - "assets/external-vfx-manifest.json"
-      - "docs/FF_V2_IMPORTED_VFX_POLICY.md"
+      - "tools/render_mixkit_fire_vfx.py"
       - ".github/workflows/ff-v2-vfx-demo.yml"
   workflow_dispatch:
 
@@ -17,24 +12,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: frameforge-v2-jangafx-vdb-demo
+  group: frameforge-v2-mixkit-fire-demo
   cancel-in-progress: true
 
 jobs:
-  render-imported-vdb-vfx:
+  render-prebuilt-fire-vfx:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 35
     steps:
       - name: Check out FrameForge
         uses: actions/checkout@v4
 
-      - name: Install Blender, FFmpeg and archive extraction tools
+      - name: Install FFmpeg and fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender ffmpeg 7zip 7zip-rar fonts-dejavu-core python3-openvdb
-          blender --version | head -n 2
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           ffmpeg -version | head -n 2
-          7z | head -n 2
+          ffprobe -version | head -n 1
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -44,93 +38,55 @@ jobs:
       - name: Install portrait cut-out dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install requests "rembg[cpu]==2.0.88"
+          python -m pip install "rembg[cpu]==2.0.88" pillow numpy
 
-      - name: Download the official JangaFX Small Camp Fire VDB archive
-        run: |
-          mkdir -p "${RUNNER_TEMP}/jangafx"
-          python tools/download_jangafx_vdb.py \
-            --output "${RUNNER_TEMP}/jangafx/SmallCampfireVDB.zip" \
-            --metadata artifacts/vfx-test/jangafx-small-campfire.json
-
-      - name: Extract and inspect the 200-frame campfire VDB sequence
-        run: |
-          mkdir -p "${RUNNER_TEMP}/jangafx/extracted"
-          7z x "${RUNNER_TEMP}/jangafx/SmallCampfireVDB.zip" -o"${RUNNER_TEMP}/jangafx/extracted" -y
-          find "${RUNNER_TEMP}/jangafx/extracted" -type f -iname '*.vdb' | sort | head -n 12
-          /usr/bin/python3 tools/inspect_jangafx_vdb.py \
-            --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
-            --output "${RUNNER_TEMP}/jangafx/vdb-bounds.json"
-          blender --background --factory-startup -t 2 --python-exit-code 1 --python tools/render_jangafx_vdb_demo.py -- \
-            --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
-            --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
-            --output-dir "${RUNNER_TEMP}/jangafx/render" --inspect-only
-
-      - name: Render the imported 3D fire volume in Blender Cycles
-        env:
-          VDB_SEQUENCE_WORKDIR: ${{ runner.temp }}/jangafx/blender-sequence
-        run: |
-          mkdir -p artifacts/vfx-test/fire-frames
-          blender --background --factory-startup -t 2 --python-exit-code 1 --python tools/render_jangafx_vdb_demo.py -- \
-            --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
-            --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
-            --output-dir artifacts/vfx-test/fire-frames \
-            --width 1280 --height 720 --fps 24 --frames 40
-          cp "${RUNNER_TEMP}/jangafx/render/blender-vdb-inspection.json" artifacts/vfx-test/blender-vdb-inspection.json
-
-      - name: Create subject cut-out and composite the imported 3D fire test
+      - name: Render with pre-rendered fire footage (no Blender or VDB)
         env:
           OUTPUT_DIR: artifacts/vfx-test
-          FIRE_FRAMES_DIR: artifacts/vfx-test/fire-frames
-          VFX_METADATA: artifacts/vfx-test/jangafx-small-campfire.json
-        run: python tools/render_imported_vfx_demo.py
+        run: python tools/render_mixkit_fire_vfx.py
 
-      - name: Verify the rendered MP4 and transparent cut-out
+      - name: Verify MP4 and preserved portrait treatment
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           root = Path("artifacts/vfx-test")
           report = json.loads((root / "technical-report.json").read_text())
-          blender_report = json.loads((root / "blender-vdb-inspection.json").read_text())
           video = root / report["render"]["file"]
           cutout = root / "putin-cutout-transparent.png"
           red = root / "putin-red-tinted-transparent.png"
+          fire = root / "mixkit-fire-overlay.mp4"
           assert video.is_file() and video.stat().st_size > 100_000
           assert cutout.is_file() and cutout.stat().st_size > 100_000
           assert red.is_file() and red.stat().st_size > 100_000
-          assert blender_report["vdb_frame_count"] == 200
-          assert blender_report["rendered_png_frames"] == 40
-          assert blender_report["procedural_fire_created"] is False
-          assert blender_report["mesh_fire_created"] is False
-          assert report["subject_cutout"]["transparent_background"] is True
-          assert report["processing"]["red_tint_target"] == "isolated transparent subject PNG only"
-          assert report["processing"]["original_photo_background_tinted"] is False
+          assert fire.is_file() and fire.stat().st_size > 100_000
+          assert report["render"]["width"] == 1280 and report["render"]["height"] == 720
+          assert report["render"]["fps"] == "24/1"
+          assert report["render"]["frames"] == 240
+          assert abs(report["render"]["duration_seconds"] - 10.0) < 0.03
           assert report["processing"]["red_tint_reveal"] == "bottom-to-top"
-          assert report["processing"]["repository_generated_fire_or_particles"] is False
-          assert report["processing"]["fire_breakout"]["visible_pixels_at_6s"] > 15_000
-          assert report["processing"]["interpolated_output_frames"] == 240
-          assert (root / "fire-breakout-alpha-preview.png").is_file()
-          print("PASS: %.3fs, %dx%d, %s FPS, %s, %.2f MB" % (
-            report["render"]["duration_seconds"], report["render"]["width"],
-            report["render"]["height"], report["render"]["fps"],
-            report["render"]["codec"], report["render"]["size_mb"]))
-          print("PASS: imported JangaFX VDB frames: %d; Blender render frames: %d" % (
-            blender_report["vdb_frame_count"], blender_report["rendered_png_frames"]))
-          print("PASS: transparent subject PNG: %.2f MB" % (cutout.stat().st_size / 1048576))
+          assert report["processing"]["red_tint_target"] == "isolated transparent subject PNG only"
+          assert report["processing"]["heavy_3d_rendering"] is False
+          assert len(report["processing"]["red_reveal_coverage_samples"]) == 5
+          assert all(a < b for a, b in zip(
+            report["processing"]["red_reveal_coverage_samples"],
+            report["processing"]["red_reveal_coverage_samples"][1:]))
+          for second in (1, 3, 6, 9):
+            assert (root / ("preview-%02ds.jpg" % second)).is_file()
+          print("PASS: %.3fs, 1280x720, %s FPS, %d frames, %.2f MB" % (
+            report["render"]["duration_seconds"], report["render"]["fps"],
+            report["render"]["frames"], report["render"]["size_mb"]))
+          print("PASS: Mixkit pre-rendered source: %dx%d, %s FPS, %.2f MB" % (
+            report["fire_overlay"]["width"], report["fire_overlay"]["height"],
+            report["fire_overlay"]["fps"], report["fire_overlay"]["size_bytes"] / 1048576))
+          print("PASS: original red cut-out treatment preserved; no Blender/VDB rendering.")
           PY
 
-      - name: Create and validate the final preview frame
-        run: |
-          ffmpeg -hide_banner -y -ss 6 -i artifacts/vfx-test/frameforge-vfx-russia-president-10s-jangafx-vdb.mp4 \
-            -frames:v 1 -q:v 2 artifacts/vfx-test/preview-final.jpg
-          test -s artifacts/vfx-test/preview-final.jpg
-
-      - name: Upload MP4, imported VDB render and cut-out diagnostics
+      - name: Upload final MP4 and review frames
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frameforge-jangafx-vdb-vfx-${{ github.run_number }}
+          name: frameforge-mixkit-fire-vfx-${{ github.run_number }}
           path: artifacts/vfx-test/
           if-no-files-found: warn
           retention-days: 7
