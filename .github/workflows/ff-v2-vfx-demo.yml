@@ -75,7 +75,7 @@ jobs:
             --vdb-dir "${RUNNER_TEMP}/jangafx/extracted" \
             --bounds-json "${RUNNER_TEMP}/jangafx/vdb-bounds.json" \
             --output-dir artifacts/vfx-test/fire-frames \
-            --width 1280 --height 720 --fps 24 --frames 240
+            --width 1280 --height 720 --fps 24 --frames 40
           cp "${RUNNER_TEMP}/jangafx/render/blender-vdb-inspection.json" artifacts/vfx-test/blender-vdb-inspection.json
 
       - name: Create subject cut-out and composite the imported 3D fire test
@@ -100,7 +100,7 @@ jobs:
           assert cutout.is_file() and cutout.stat().st_size > 100_000
           assert red.is_file() and red.stat().st_size > 100_000
           assert blender_report["vdb_frame_count"] == 200
-          assert blender_report["rendered_png_frames"] == 240
+          assert blender_report["rendered_png_frames"] == 40
           assert blender_report["procedural_fire_created"] is False
           assert blender_report["mesh_fire_created"] is False
           assert report["subject_cutout"]["transparent_background"] is True
@@ -109,6 +109,7 @@ jobs:
           assert report["processing"]["red_tint_reveal"] == "bottom-to-top"
           assert report["processing"]["repository_generated_fire_or_particles"] is False
           assert report["processing"]["fire_breakout"]["visible_pixels_at_6s"] > 15_000
+          assert report["processing"]["interpolated_output_frames"] == 240
           assert (root / "fire-breakout-alpha-preview.png").is_file()
           print("PASS: %.3fs, %dx%d, %s FPS, %s, %.2f MB" % (
             report["render"]["duration_seconds"], report["render"]["width"],

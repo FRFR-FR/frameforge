@@ -14,6 +14,7 @@ PORTRAIT_URL = "https://upload.wikimedia.org/wikipedia/commons/a/a3/Vladimir_Put
 JANGAFX_PAGE = "https://jangafx.com/software/embergen/download/free-vdb-animations"
 JANGAFX_ARCHIVE_PAGE = "https://www.mediafire.com/file/9xx9icyomy2txv7/SmallCampfireVDB.zip/file"
 DURATION, FPS, WIDTH, HEIGHT = 10, 24, 1280, 720
+RENDER_FPS, RENDER_FRAMES = 4, 40
 
 def run(args):
     result = subprocess.run(args, check=False, text=True, stdout=subprocess.PIPE,
@@ -89,15 +90,15 @@ def prepare_red_sweep(red_cutout, folder):
     base_alpha = rgba[:, :, 3].astype(np.float32)
     yy = np.arange(720, dtype=np.float32)[:, None]
     counts = []
-    for frame_number in range(1, DURATION * FPS + 1):
-        seconds = (frame_number - 1) / float(FPS)
+    for frame_number in range(1, RENDER_FRAMES + 1):
+        seconds = (frame_number - 1) / float(RENDER_FPS)
         progress = np.clip((seconds - 0.8) / 2.8, 0.0, 1.0)
         reveal_edge = 720.0 * (1.0 - progress)
         reveal = smoothstep(reveal_edge - 22.0, reveal_edge + 22.0, yy)
         frame = rgba.copy()
         frame[:, :, 3] = np.uint8(np.clip(base_alpha * reveal, 0, 255))
         Image.fromarray(frame, "RGBA").save(folder / ("red_%04d.png" % frame_number), optimize=True)
-        if frame_number in (24, 72, 120, 240):
+        if frame_number in (5, 12, 20, 40):
             counts.append(float(np.count_nonzero(frame[:, :, 3] > 16)) / (520.0 * 720.0))
     if not (counts[0] < counts[1] < counts[2] <= counts[3]):
         raise RuntimeError("The red subject sweep did not reveal progressively from bottom to top.")
@@ -108,8 +109,8 @@ def prepare_fire_breakout(fire_frames, folder, preview_path):
     """Key the black volume-render background, warm-grade the VDB flames and reveal them upward."""
     folder.mkdir(parents=True, exist_ok=True)
     source_frames = sorted(fire_frames.glob("fire_*.png"))
-    if len(source_frames) != DURATION * FPS:
-        raise RuntimeError("Fire breakout requires the complete 240-frame imported VDB render.")
+    if len(source_frames) != RENDER_FRAMES:
+        raise RuntimeError("Fire breakout requires all %d imported VDB keyframes." % RENDER_FRAMES)
     yy = np.arange(720, dtype=np.float32)[:, None]
     sample_alpha = None
     sample_count = 0
@@ -127,7 +128,8 @@ def prepare_fire_breakout(fire_frames, folder, preview_path):
         )
         brightness = rgb.max(axis=2).astype(np.float32)
         alpha = (smoothstep(5.0, 42.0, blurred) ** 0.82) * smoothstep(14.0, 65.0, brightness)
-        seconds = (frame_number - 1) / float(FPS)
+        alpha[:360, :] = 0.0  # discard the isolated upper volume-grid artefact
+        seconds = (frame_number - 1) / float(RENDER_FPS)
         progress = np.clip((seconds - 2.0) / 2.1, 0.0, 1.0)
         reveal_edge = 720.0 * (1.0 - progress)
         rising_mask = smoothstep(reveal_edge - 30.0, reveal_edge + 30.0, yy)
@@ -142,7 +144,7 @@ def prepare_fire_breakout(fire_frames, folder, preview_path):
         output = np.uint8(np.clip(graded, 0, 255))
         Image.fromarray(output, "RGBA").save(folder / ("fire_%04d.png" % frame_number), optimize=True)
 
-        if frame_number == 144:
+        if frame_number == 24:
             sample_alpha = output[:, :, 3]
             preview = Image.fromarray(output, "RGBA")
             preview.save(preview_path, optimize=True)
@@ -155,9 +157,10 @@ def prepare_fire_breakout(fire_frames, folder, preview_path):
         ys = np.where(sample_alpha > 32)[0]
         if ys.size == 0 or int(ys.max() - ys.min() + 1) < 180:
             raise RuntimeError("Imported VDB fire breakout is not tall enough to read as rising flames.")
-    return {"preview_frame": 144, "visible_pixels_at_6s": sample_count,
+    return {"preview_frame": 24, "visible_pixels_at_6s": sample_count,
             "alpha_key": "black volume background removed using VDB flame radiance",
-            "reveal": "bottom-to-top", "start_seconds": 2.0, "rise_seconds": 2.1}
+            "reveal": "bottom-to-top", "start_seconds": 2.0, "rise_seconds": 2.1,
+            "source_keyframes": RENDER_FRAMES, "source_fps": RENDER_FPS}
 
 
 def checker_preview(cutout, output):
@@ -175,10 +178,10 @@ def checker_preview(cutout, output):
 
 def validate_fire_frames(folder):
     frames = sorted(folder.glob("fire_*.png"))
-    if len(frames) != DURATION * FPS:
+    if len(frames) != RENDER_FRAMES:
         raise RuntimeError(
-            "Imported Blender render must contain exactly %d frames; found %d."
-            % (DURATION * FPS, len(frames))
+            "Imported Blender render must contain exactly %d keyframes; found %d."
+            % (RENDER_FRAMES, len(frames))
         )
 
     samples = [frames[0], frames[len(frames)//2], frames[-1]]
@@ -225,25 +228,36 @@ def compose(portrait, cutout_canvas, red_sequence, fire_sequence, output):
     )
     graph = ";".join([
         "[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12,eq=brightness=-0.25:saturation=0.78[bg]",
-        "[3:v]scale=1280:720,format=rgba[fire]",
-        "[bg][fire]overlay=0:0:shortest=1:format=auto[bgfire]",
+        "[3:v]split=2[firea][fireb]",
+        "[firea]crop=680:360:300:360,scale=1100:580,format=rgba[fireleft]",
+        "[fireb]crop=680:360:300:360,scale=1100:580,hflip,format=rgba,colorchannelmixer=aa=0.78[fireright]",
+        "[bg][fireleft]overlay=-230:280:shortest=1:format=auto[bgfireleft]",
+        "[bgfireleft][fireright]overlay=410:280:shortest=1:format=auto[bgfire]",
         "[1:v]scale=520:720,format=rgba[subject]",
         "[bgfire][subject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[person]",
         "[2:v]format=rgba[redsubject]",
         "[person][redsubject]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[redperson]",
         "[redperson]" + text_chain + "[outv]"
     ])
+    low_fps = output.with_name(output.stem + "-lowfps.mp4")
     run([
         "ffmpeg", "-hide_banner", "-y",
-        "-loop", "1", "-framerate", str(FPS), "-i", str(portrait),
-        "-loop", "1", "-framerate", str(FPS), "-i", str(cutout_canvas),
-        "-framerate", str(FPS), "-start_number", "1", "-i", str(red_sequence / "red_%04d.png"),
-        "-framerate", str(FPS), "-start_number", "1", "-i", str(fire_sequence / "fire_%04d.png"),
+        "-loop", "1", "-framerate", str(RENDER_FPS), "-i", str(portrait),
+        "-loop", "1", "-framerate", str(RENDER_FPS), "-i", str(cutout_canvas),
+        "-framerate", str(RENDER_FPS), "-start_number", "1", "-i", str(red_sequence / "red_%04d.png"),
+        "-framerate", str(RENDER_FPS), "-start_number", "1", "-i", str(fire_sequence / "fire_%04d.png"),
         "-filter_complex", graph, "-map", "[outv]", "-t", str(DURATION),
-        "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
-        "-metadata", "title=FrameForge imported JangaFX VDB fire breakout portrait test", str(output)
+        "-r", str(RENDER_FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(low_fps)
     ])
+    run([
+        "ffmpeg", "-hide_banner", "-y", "-i", str(low_fps),
+        "-vf", "minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1",
+        "-t", str(DURATION), "-r", str(FPS), "-fps_mode", "cfr",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(output)
+    ])
+    low_fps.unlink(missing_ok=True)
 
 
 def main():
@@ -318,6 +332,9 @@ def main():
             "red_tint_reveal_start_seconds": 0.8,
             "red_tint_reveal_duration_seconds": 2.8,
             "red_reveal_coverage_samples": red_coverage,
+            "source_render_keyframes": RENDER_FRAMES,
+            "source_render_fps": RENDER_FPS,
+            "interpolated_output_frames": DURATION * FPS,
             "original_photo_background_tinted": False,
             "fire_vfx_source": "JangaFX Small Camp Fire OpenVDB, rendered as a 3D volume in Blender Cycles",
             "fire_breakout": fire_report,
@@ -328,7 +345,7 @@ def main():
     (OUT / "technical-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("PASS: %.3fs, 1280x720, 24 FPS, H.264, %.2f MB" % (duration, size / 1048576), flush=True)
     print("Transparent portrait cut-out: %.2f MB" % (cutout.stat().st_size / 1048576), flush=True)
-    print("Imported Blender VDB sequence: %d PNG frames" % len(list(fire_frames.glob("fire_*.png"))), flush=True)
+    print("Imported Blender VDB sequence: %d keyframes, interpolated to %d output frames" % (len(list(fire_frames.glob("fire_*.png"))), DURATION * FPS), flush=True)
     print("PASS: progressive red reveal and keyed imported VDB fire breakout.", flush=True)
 
 

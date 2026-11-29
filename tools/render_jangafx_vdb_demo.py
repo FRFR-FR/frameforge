@@ -173,11 +173,12 @@ def create_volume(vdb_files, bounds_path: Path):
 def setup_scene(obj, world_size, args):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
+    scene.render.use_persistent_data = True
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 32
+    scene.cycles.samples = 16
     scene.cycles.use_denoising = False  # Ubuntu Blender build lacks OpenImageDenoiser
     if hasattr(scene.cycles, "volume_step_rate"):
-        scene.cycles.volume_step_rate = 0.8
+        scene.cycles.volume_step_rate = 1.2
     scene.render.resolution_x = args.width
     scene.render.resolution_y = args.height
     scene.render.resolution_percentage = 100
@@ -242,6 +243,10 @@ def main():
         "render_resolution": [args.width, args.height],
         "render_fps": args.fps,
         "frames_to_render": args.frames,
+        "source_frames_sampled_across_sequence": True,
+        "persistent_render_data": True,
+        "cycles_samples": 16,
+        "volume_step_rate": 1.2,
         "procedural_fire_created": False,
         "mesh_fire_created": False
     }
@@ -251,7 +256,8 @@ def main():
         return
     scene = setup_scene(obj, world_size, args)
     for frame in range(1, args.frames + 1):
-        scene.frame_set(frame)
+        source_frame = 1 + round((frame - 1) * (len(sequence) - 1) / max(1, args.frames - 1))
+        scene.frame_set(source_frame)
         scene.render.filepath = str(output / f"fire_{frame:04d}.png")
         bpy.ops.render.render(write_still=True)
     rendered = sorted(output.glob("fire_*.png"))
