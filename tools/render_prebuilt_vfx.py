@@ -30,19 +30,45 @@ def run(args):
 
 
 def fetch(url, path):
+    """Fetch the portrait with bounded, Retry-After-aware handling for temporary rate limits."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "FrameForge/2.0",
-        "Accept": "video/mp4,application/octet-stream,*/*"
-    })
-    with urllib.request.urlopen(req, timeout=180) as response, path.open("wb") as target:
-        while True:
-            block = response.read(1024 * 1024)
-            if not block:
-                break
-            target.write(block)
+    attempts = 5
+    for attempt in range(attempts):
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "FrameForge/2.1 (https://github.com/FRFR-FR/frameforge)",
+            "Referer": "https://commons.wikimedia.org/",
+            "Accept": "image/png,image/*;q=0.9,*/*;q=0.8"
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=180) as response, path.open("wb") as target:
+                while True:
+                    block = response.read(1024 * 1024)
+                    if not block:
+                        break
+                    target.write(block)
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code not in {429, 500, 502, 503, 504}:
+                raise
+            if attempt == attempts - 1:
+                raise RuntimeError(
+                    "Portrait source remained rate-limited/unavailable after %d attempts (HTTP %d)."
+                    % (attempts, exc.code)
+                ) from None
+            retry_after = exc.headers.get("Retry-After", "") if exc.headers else ""
+            try:
+                delay = float(retry_after)
+            except (TypeError, ValueError):
+                delay = 10 * (2 ** attempt)
+            delay = max(10, min(delay, 120))
+            print(
+                "Portrait source returned HTTP %d; waiting %ds before retry %d/%d."
+                % (exc.code, delay, attempt + 2, attempts),
+                flush=True,
+            )
+            time.sleep(delay)
     if not path.is_file() or path.stat().st_size < 100_000:
-        raise RuntimeError("Downloaded pre-rendered VFX clip is missing or unexpectedly small.")
+        raise RuntimeError("Downloaded portrait image is missing or unexpectedly small.")
 
 
 def download_fire(path, api_token, search_queries, max_items, orientation):
