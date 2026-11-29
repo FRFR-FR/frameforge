@@ -11,16 +11,31 @@
     "offline OpenVDB/EmberGen/Blender simulations (last resort; explicit approval required)"
   ],
   "preferred_provider_route": {
-    "provider": "Pixabay",
-    "asset_type": "pre-rendered video VFX overlay",
-    "search_query": "fire overlay black background",
-    "api_endpoint": "https://pixabay.com/api/videos/",
-    "api_docs": "https://pixabay.com/api/docs/",
-    "license": "Pixabay Content License",
-    "license_url": "https://pixabay.com/service/license-summary/",
-    "download_method": "single selected video variant from official video API response; cache search results for 24 hours",
-    "secret_name": "PIXABAY_API_KEY",
-    "status": "preferred-for-current-fire-test"
+    "provider": "Mixkit via Apify",
+    "actor_id": "hipersoft~mixkit-scraper",
+    "actor_page": "https://apify.com/hipersoft/mixkit-scraper",
+    "actor_docs": "https://apify.com/hipersoft/mixkit-scraper.md",
+    "actor_input_schema": {
+      "searchQueries": [
+        "fire overlay black background",
+        "fire explosion"
+      ],
+      "types": [
+        "video"
+      ],
+      "orientation": "horizontal",
+      "minDuration": 3,
+      "maxDuration": 30,
+      "maxItems": 10,
+      "proxyConfiguration": {
+        "useApifyProxy": false
+      }
+    },
+    "pricing": "from USD 0.0015 per item (user-provided listing)",
+    "max_total_charge_usd": 0.02,
+    "cache_seconds": 86400,
+    "credential_secret": "APIFY_API_TOKEN",
+    "license_policy": "Accept only item-level licence values explicitly containing Free License; reject Restricted License and unknown licence."
   },
   "vfx_assets": [
     {

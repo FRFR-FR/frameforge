@@ -10,7 +10,7 @@
 4. Prebuilt real-time 3D assets or baked animation, only when a pre-rendered asset cannot meet the shot requirement.
 5. Offline 3D simulation and volume rendering (OpenVDB, EmberGen caches, Blender volume passes or custom particle simulations) as a **last resort**.
 
-This priority is recorded in the machine-readable assets/vfx-pipeline-policy.json. When a suitable pre-rendered match exists, do not launch an equivalent VDB or particle simulation.
+This priority is recorded in assets/vfx-pipeline-policy.json. When a suitable pre-rendered match exists, do not launch an equivalent VDB or particle simulation.
 
 ## Default-pipeline limits
 
@@ -21,15 +21,22 @@ This priority is recorded in the machine-readable assets/vfx-pipeline-policy.jso
 - Do not substitute unrelated footage silently. Preview the effect for direction of motion, subject fit, framing, loop points and keying quality.
 - Limit automatic retries to one asset-level retry. If that fails, report the blocker instead of repeating an expensive render.
 
-## Source checks and licensing
+## Mixkit discovery and downloads through Apify
 
-For every chosen asset, record its exact title/ID, creator, item page, provider, item-specific licence and licence URL, commercial/monetised-use rights, restrictions, attribution requirements, account/API requirement, resolution, frame rate, duration, file size and review date. Provider-wide marketing pages do not replace an individual asset licence.
+FrameForge uses the community Actor `hipersoft/mixkit-scraper` through Apify's documented REST API. The Actor returns title, source item page, creator, licence, tags, duration, orientation, popularity metadata and direct video file links. The integration requests video assets only and limits each paid run to no more than 10 results.
 
-Pixabay's video API returns a source page and selectable video variants. Its API documentation asks API users to cache search responses for 24 hours and avoid systematic mass downloads. FrameForge therefore makes one narrowly scoped lookup, caches the result for 24 hours and downloads only the selected effect. The original stock binary stays in temporary render storage and is not uploaded as a standalone asset.
+- GitHub Actions secret: `APIFY_API_TOKEN`. Never paste the token in code, chat, command output or repository files.
+- Actor input fields: `searchQueries`, `types: ["video"]`, `orientation`, `minDuration`, `maxDuration`, and `maxItems`.
+- Billing cap: `maxTotalChargeUsd=0.02` on the Apify run URL; it is separate from the Actor JSON input.
+- At the supplied starting rate of USD 0.0015 per item, 10 results are approximately USD 0.015 before any subscription discount. The hard API charge cap is USD 0.02 per run.
+- Search metadata is cached for 24 hours to avoid duplicate paid searches. The original video is downloaded only to a temporary render directory.
+- Only individual items whose returned licence field explicitly identifies a Free License are eligible; Restricted License and unknown licence records are rejected. Check the item page before publication, especially for monetised video.
+- The direct file URL must be one returned by the Actor. If it is inaccessible, stop and report the failure; never bypass access controls.
+- The original stock file is excluded from the final artifact unless its licence explicitly permits standalone redistribution.
 
-Pixabay's Content License permits free use and adaptation subject to its prohibited-use terms and third-party rights. Record the individual item page and creator even though attribution is generally not required. Review the actual item and avoid misleading or deceptive use.
-
-Mixkit and other stock sites can have different licences for different items. Check the specific clip page. If automated downloads are blocked, use the provider's permitted route or choose a different source; do not work around HTTP 403 or account gates.
+Actor page: https://apify.com/hipersoft/mixkit-scraper
+Actor documentation: https://apify.com/hipersoft/mixkit-scraper.md
+Mixkit licence information: https://mixkit.co/license/
 
 ## Cut-outs and selective grading
 

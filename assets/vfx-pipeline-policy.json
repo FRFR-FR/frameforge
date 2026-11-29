@@ -76,6 +76,7 @@
   "selection_rules": {
     "check_item_level_license": true,
     "verify_commercial_or_monetized_video_rights": true,
+    "reject_restricted_or_unknown_stock_license": true,
     "record_creator_source_license_and_attribution": true,
     "preview_before_compositing": true,
     "validate_resolution_duration_and_alpha_or_key_matte": true,
