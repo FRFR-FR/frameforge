@@ -275,11 +275,12 @@ def build(input_video: Path, timing_json: Path, music: Path, voice: Path,
     graph.append(f"{last}format=yuv420p[vout]")
     graph.append(
         "[1:a]aresample=48000,volume=1.0[voice];"
+        "[voice]asplit=2[voice_mix][voice_sc];"
         "[2:a]aresample=48000,volume=0.18,afade=t=in:st=0:d=2,"
         "afade=t=out:st=1196:d=4[music];"
         "[3:a]aresample=48000,volume=0.82[sfx];"
-        "[music][voice]sidechaincompress=threshold=0.026:ratio=6:attack=24:release=720[ducked];"
-        "[voice][ducked][sfx]amix=inputs=3:duration=first:dropout_transition=2,"
+        "[music][voice_sc]sidechaincompress=threshold=0.026:ratio=6:attack=24:release=720[ducked];"
+        "[voice_mix][ducked][sfx]amix=inputs=3:duration=first:dropout_transition=2,"
         "alimiter=limit=0.92,aresample=32000,pan=mono|c0=0.5*c0+0.5*c1[aout]"
     )
     final = outdir / "Felix-360p-Remastered.mp4"
