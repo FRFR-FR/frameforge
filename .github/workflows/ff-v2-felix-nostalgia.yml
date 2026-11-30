@@ -101,12 +101,12 @@ jobs:
           assert report["chapter_count"] == 10, report
           assert report["shot_count"] == 20, report
           assert report["chapter_card_count"] == 10, report
-assert report["explainer_card_count"] == 10, report
+          assert report["explainer_card_count"] == 10, report
           assert report["floating_png_count"] == 20, report
           assert len(report["archive_sources"]) == 10, report
-assert report["max_source_uses"] == 2, report
-assert len(report["source_usage_counts"]) == 10, report
-assert all(uses == 2 for uses in report["source_usage_counts"].values()), report["source_usage_counts"]
+          assert report["max_source_uses"] == 2, report
+          assert len(report["source_usage_counts"]) == 10, report
+          assert all(uses == 2 for uses in report["source_usage_counts"].values()), report["source_usage_counts"]
           assert report["source_audio_used"] is False, report
           assert timing["status"] == "PASS" and timing["word_count"] >= 2500, timing
           assert video.is_file() and video.stat().st_size > 25_000_000
