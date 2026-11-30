@@ -1,6 +1,11 @@
 name: FrameForge V2 — Mixkit + Pixabay Fallback | Pre-rendered Fire VFX
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - tools/render_prebuilt_vfx.py
   workflow_dispatch:
     inputs:
       search_queries:
