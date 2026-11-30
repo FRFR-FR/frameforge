@@ -174,7 +174,8 @@ def prepare_red_sweep(red_cutout, folder):
     base_alpha = rgba[:, :, 3].astype(np.float32)
     yy = np.arange(720, dtype=np.float32)[:, None]
     coverage = []
-    samples = {24, 48, 72, 96, 120}
+    # Sample only while the reveal is moving; later frames are fully revealed.
+    samples = {24, 36, 48, 60, 72}
     for frame_number in range(FRAME_COUNT):
         seconds = frame_number / float(FPS)
         progress = np.clip((seconds - 0.8) / 2.8, 0.0, 1.0)
