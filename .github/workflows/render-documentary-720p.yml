@@ -192,7 +192,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VIDEO="$EPISODE_DIR/output/Underneath_Everything_EP002_Kokoro_Broll_720p.mp4"
+          EPISODE_ID="$(basename "$EPISODE_DIR")"
+          VIDEO="$EPISODE_DIR/output/Underneath_Everything_${EPISODE_ID}_Kokoro_Broll_720p.mp4"
           REPORT="$EPISODE_DIR/output/render_report_broll_echo.json"
           test -s "$VIDEO" || { echo "::error::720p master is missing."; exit 1; }
           test -s "$REPORT" || { echo "::error::Render/QC report is missing."; exit 1; }

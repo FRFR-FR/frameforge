@@ -1,0 +1,562 @@
+[
+  {
+    "id": "section_01",
+    "title": "The cloud has a floor plan",
+    "query": "data center server racks",
+    "queries": [
+      "server room data center",
+      "hyperscale data center interior",
+      "server rack aisle",
+      "data center technicians"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "data",
+        "center",
+        "server",
+        "rack",
+        "computer",
+        "cloud",
+        "hyperscale"
+      ],
+      [
+        "server",
+        "rack",
+        "cabinet",
+        "aisle",
+        "machine",
+        "facility",
+        "equipment",
+        "computer"
+      ]
+    ],
+    "strong_subject_terms": [
+      "data",
+      "center",
+      "server",
+      "rack",
+      "computer",
+      "hyperscale"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "server",
+      "rack",
+      "computer",
+      "data",
+      "center"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_02",
+    "title": "Rows of computers, not magic",
+    "query": "data center network switches fiber cables",
+    "queries": [
+      "network switch server rack",
+      "fiber optic patch panel",
+      "server room cabling",
+      "network equipment racks"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "network",
+        "switch",
+        "ethernet",
+        "fiber",
+        "cable",
+        "router",
+        "optical"
+      ],
+      [
+        "server",
+        "rack",
+        "data",
+        "center",
+        "patch",
+        "panel",
+        "cabling",
+        "equipment",
+        "telecom"
+      ]
+    ],
+    "strong_subject_terms": [
+      "network",
+      "switch",
+      "ethernet",
+      "fiber",
+      "cable",
+      "router"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "network",
+      "switch",
+      "fiber",
+      "cable",
+      "router"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_03",
+    "title": "The workload becomes heat",
+    "query": "server hardware GPU cooling fans",
+    "queries": [
+      "server motherboard heatsink",
+      "GPU server rack",
+      "computer server fan assembly",
+      "server chassis electronics"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "server",
+        "gpu",
+        "processor",
+        "motherboard",
+        "computer",
+        "hardware",
+        "accelerator"
+      ],
+      [
+        "rack",
+        "fan",
+        "cooling",
+        "electronics",
+        "circuit",
+        "board",
+        "heatsink",
+        "equipment"
+      ]
+    ],
+    "strong_subject_terms": [
+      "server",
+      "gpu",
+      "processor",
+      "motherboard",
+      "computer",
+      "hardware"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "server",
+      "gpu",
+      "processor",
+      "motherboard",
+      "computer",
+      "hardware"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_04",
+    "title": "From the grid to the rack",
+    "query": "data center electrical power distribution",
+    "queries": [
+      "electrical substation transformer",
+      "UPS battery cabinet data center",
+      "industrial switchgear",
+      "backup generator facility"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "power",
+        "electrical",
+        "transformer",
+        "generator",
+        "ups",
+        "battery",
+        "switchgear",
+        "substation"
+      ],
+      [
+        "distribution",
+        "facility",
+        "industrial",
+        "backup",
+        "grid",
+        "voltage",
+        "cable",
+        "equipment",
+        "energy"
+      ]
+    ],
+    "strong_subject_terms": [
+      "power",
+      "electrical",
+      "transformer",
+      "generator",
+      "ups",
+      "battery",
+      "switchgear",
+      "substation"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "power",
+      "electrical",
+      "transformer",
+      "generator",
+      "battery",
+      "switchgear",
+      "substation"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_05",
+    "title": "Cooling is a second machine",
+    "query": "data center cooling system chillers",
+    "queries": [
+      "industrial chiller water cooling",
+      "cooling tower HVAC",
+      "heat exchanger pump pipes",
+      "data center liquid cooling"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "cooling",
+        "chiller",
+        "hvac",
+        "heat",
+        "exchanger",
+        "pump",
+        "liquid",
+        "radiator",
+        "tower"
+      ],
+      [
+        "water",
+        "pipe",
+        "fan",
+        "temperature",
+        "industrial",
+        "server",
+        "facility",
+        "air",
+        "thermal"
+      ]
+    ],
+    "strong_subject_terms": [
+      "cooling",
+      "chiller",
+      "hvac",
+      "heat",
+      "exchanger",
+      "pump",
+      "liquid",
+      "radiator",
+      "tower"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "cooling",
+      "chiller",
+      "hvac",
+      "heat",
+      "exchanger",
+      "pump",
+      "liquid",
+      "radiator",
+      "tower"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_06",
+    "title": "Moving air with precision",
+    "query": "data center hot aisle cold aisle airflow",
+    "queries": [
+      "server rack cooling fans",
+      "industrial ventilation airflow",
+      "server room cooling",
+      "computer room air conditioning"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "data",
+        "center",
+        "server",
+        "rack",
+        "airflow",
+        "ventilation",
+        "cooling",
+        "fan"
+      ],
+      [
+        "aisle",
+        "hot",
+        "cold",
+        "air",
+        "temperature",
+        "facility",
+        "equipment",
+        "server",
+        "rack"
+      ]
+    ],
+    "strong_subject_terms": [
+      "data",
+      "center",
+      "server",
+      "rack",
+      "airflow",
+      "ventilation",
+      "cooling",
+      "fan"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "server",
+      "rack",
+      "airflow",
+      "ventilation",
+      "cooling",
+      "fan"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_07",
+    "title": "Reliability is built in",
+    "query": "data center UPS battery backup generator",
+    "queries": [
+      "uninterruptible power supply data center",
+      "backup generator switchgear",
+      "battery energy storage industrial",
+      "data center power redundancy"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "ups",
+        "battery",
+        "generator",
+        "backup",
+        "redundancy",
+        "power",
+        "electrical"
+      ],
+      [
+        "switchgear",
+        "grid",
+        "facility",
+        "server",
+        "cabinet",
+        "storage",
+        "industrial",
+        "energy"
+      ]
+    ],
+    "strong_subject_terms": [
+      "ups",
+      "battery",
+      "generator",
+      "backup",
+      "redundancy",
+      "power",
+      "electrical"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "ups",
+      "battery",
+      "generator",
+      "backup",
+      "redundancy",
+      "power"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_08",
+    "title": "The operators watch everything",
+    "query": "data center monitoring operations control room",
+    "queries": [
+      "network operations center monitoring",
+      "server room technician maintenance",
+      "data center monitoring screens",
+      "server rack sensors"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "monitoring",
+        "control",
+        "operations",
+        "network",
+        "data",
+        "center",
+        "server",
+        "technician"
+      ],
+      [
+        "screens",
+        "sensor",
+        "alarm",
+        "maintenance",
+        "facility",
+        "rack",
+        "computer",
+        "monitor",
+        "network"
+      ]
+    ],
+    "strong_subject_terms": [
+      "monitoring",
+      "control",
+      "operations",
+      "network",
+      "data",
+      "center",
+      "server",
+      "technician"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "monitoring",
+      "control",
+      "operations",
+      "network",
+      "server",
+      "technician"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_09",
+    "title": "Water, weather and trade-offs",
+    "query": "data center cooling tower water treatment",
+    "queries": [
+      "industrial cooling tower water",
+      "water cooling pumps heat exchanger",
+      "solar farm renewable energy",
+      "data center water cooling"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "cooling",
+        "tower",
+        "water",
+        "treatment",
+        "solar",
+        "renewable",
+        "data",
+        "center"
+      ],
+      [
+        "pump",
+        "pipe",
+        "heat",
+        "exchanger",
+        "energy",
+        "facility",
+        "industrial",
+        "water",
+        "sustainability"
+      ]
+    ],
+    "strong_subject_terms": [
+      "cooling",
+      "tower",
+      "water",
+      "treatment",
+      "solar",
+      "renewable",
+      "data",
+      "center"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "cooling",
+      "tower",
+      "water",
+      "solar",
+      "renewable",
+      "energy"
+    ],
+    "min_context_matches": 2
+  },
+  {
+    "id": "section_10",
+    "title": "A building that behaves like a utility",
+    "query": "power grid substation data center",
+    "queries": [
+      "electrical grid substation transformer",
+      "power transmission lines",
+      "industrial power plant",
+      "data center power infrastructure"
+    ],
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      [
+        "grid",
+        "substation",
+        "transformer",
+        "power",
+        "transmission",
+        "electricity",
+        "data",
+        "center"
+      ],
+      [
+        "plant",
+        "line",
+        "utility",
+        "facility",
+        "generator",
+        "energy",
+        "infrastructure",
+        "industrial",
+        "cable"
+      ]
+    ],
+    "strong_subject_terms": [
+      "grid",
+      "substation",
+      "transformer",
+      "power",
+      "transmission",
+      "electricity",
+      "data",
+      "center"
+    ],
+    "min_strong_subject_matches": 1,
+    "context_only_allowed": true,
+    "context_only_subject_terms": [
+      "grid",
+      "substation",
+      "transformer",
+      "power",
+      "transmission",
+      "electricity"
+    ],
+    "min_context_matches": 2
+  }
+]
