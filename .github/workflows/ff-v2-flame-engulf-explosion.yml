@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 45
     env:
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-      PIXABAY_CACHE_DIR: .cache/pixabay-vfx
+      PIXABAY_CACHE_DIR: .cache/pixabay-vfx-v3
       OUTPUT_DIR: artifacts/vfx-test
       PYTHONUNBUFFERED: "1"
 
@@ -53,10 +53,10 @@ jobs:
       - name: Cache Pixabay candidate metadata
         uses: actions/cache@v4
         with:
-          path: .cache/pixabay-vfx
-          key: pixabay-vfx-flames-explosion-v2-${{ runner.os }}-${{ github.run_id }}
+          path: .cache/pixabay-vfx-v3
+          key: pixabay-vfx-red-frame-v3-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
-            pixabay-vfx-flames-explosion-v2-${{ runner.os }}-
+            pixabay-vfx-red-frame-v3-${{ runner.os }}-
 
       - name: Install BiRefNet portrait cut-out dependencies
         run: |
@@ -88,7 +88,9 @@ jobs:
           assert abs(report["render"]["duration_seconds"] - 10.0) < 0.03
           assert report["processing"]["red_reveal"].startswith("bottom-to-top")
           assert report["processing"]["explosion_timing_seconds"] == 3.6
-          assert "alpha-matted" in report["processing"]["fire_method"]
+          assert report["processing"]["fire_method"].startswith("full-frame red-tinted flame plate")
+          assert "complete video canvas" in report["processing"]["fire_visibility"]
+          assert "red-only" in report["processing"]["fire_color"]
           assert report["fire_overlay"]["effect_type"] == "flames"
           assert report["explosion_overlay"]["effect_type"] == "explosion"
           for effect in (report["fire_overlay"], report["explosion_overlay"]):

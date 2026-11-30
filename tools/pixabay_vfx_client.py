@@ -15,7 +15,7 @@ TTL=24*60*60
 MAX_BYTES=180*1024*1024
 USER_AGENT='FrameForge-V2-PreRendered-Fire-Effects/2.2'
 
-EXCLUDE={'film burn','film-burn','fireball','fire ball','firework','fireworks','candle','fireplace','campfire','bonfire','torch','lighter','matchstick','sparkler','sparklers'}
+EXCLUDE={'film burn','film-burn','fireball','fire ball','firework','fireworks','candle','fireplace','campfire','bonfire','torch','lighter','matchstick','sparkler','sparklers','frying pan','skillet','stove','kitchen','cooking','gas burner'}
 
 def _request(url):
     req=urllib.request.Request(url,headers={'User-Agent':USER_AGENT,'Accept':'application/json','Referer':'https://pixabay.com/'})
@@ -30,7 +30,7 @@ def _search(api_key,kind,cache_dir):
             if 0 <= time.time()-float(val['cached_at']) < TTL and isinstance(val.get('hits'),list):
                 print('Using cached Pixabay %s candidates.'%kind,flush=True); return val['hits']
         except Exception: pass
-    query='flames burning fire close up' if kind=='flames' else 'explosion smoke blast'
+    query='wall of fire inferno red flames fire background' if kind=='flames' else 'large explosion smoke blast full frame'
     params={'key':api_key,'q':query,'video_type':'all','orientation':'horizontal','safesearch':'true','order':'popular','per_page':'100'}
     try: payload=_request(API+'?'+urllib.parse.urlencode(params))
     except urllib.error.HTTPError as exc:

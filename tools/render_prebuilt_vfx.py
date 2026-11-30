@@ -82,18 +82,16 @@ def compose(portrait,subject_png,red_folder,flames,explosion,output):
  graph=';'.join([
   '[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12,eq=brightness=-0.24:saturation=0.82[bg]',
   '[1:v]format=rgba[subject]',
-  '[1:v]alphaextract[subjectmask]',
   '[2:v]format=rgba[red]',
-  '[subject][red]overlay=0:0:shortest=1[revealed]',
-  '[3:v]fps=24,scale=520:720:force_original_aspect_ratio=increase,crop=520:720,format=rgb24[flame]',
-  '[revealed][flame]blend=all_mode=screen:all_opacity=0.92[flameblend]',
-  '[flameblend][subjectmask]alphamerge[engulfed]',
-  '[bg][engulfed]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[personfire]',
-  '[4:v]fps=24,scale=720:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=black,format=rgb24,trim=duration=1.55,setpts=PTS-STARTPTS+3.60/TB[blast]',
-  "[personfire][blast]blend=all_mode=screen:all_opacity=1:enable='between(t,3.60,5.15)'[exploded]",
+  '[subject][red]overlay=0:0:shortest=1:eof_action=pass:format=auto[revealed]',
+  "[3:v]fps=24,scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,format=rgb24,lutrgb=r='val':g='val*0.08':b='val*0.015'[fire]",
+  '[bg][fire]blend=all_mode=screen:all_opacity=0.92[fierybg]',
+  '[fierybg][revealed]overlay=(W-w)/2:(H-h)/2:shortest=1:format=auto[personfire]',
+  '[4:v]fps=24,scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,format=rgb24,trim=duration=1.55,setpts=PTS-STARTPTS+3.60/TB[blast]',
+  "[personfire][blast]blend=all_mode=screen:all_opacity=0.96:enable='between(t,3.60,5.15)'[exploded]",
   "[exploded]drawbox=x=0:y=0:w=iw:h=ih:color=white@0.88:t=fill:enable='between(t,3.60,3.68)'[flash]",
   "[flash]rotate=angle='if(between(t,3.60,4.20),0.015*sin(t*65),0)':ow=iw:oh=ih:fillcolor=black[shake]",
-  '[shake]eq=contrast=1.08:saturation=1.12,vignette=PI/4,drawtext=fontfile='+bold+":text='FRAMEFORGE VFX TEST':fontcolor=white:fontsize=31:x=(w-text_w)/2:y=22:box=1:boxcolor=0x07111dcc:boxborderw=12,drawtext=fontfile="+regular+":text='REAL FLAMES ON SUBJECT  /  EXPLOSION AT REVEAL FINISH':fontcolor=white:fontsize=15:x=(w-text_w)/2:y=h-46:box=1:boxcolor=0x07111dcc:boxborderw=8,drawtext=fontfile="+regular+":text='PORTRAIT CREDIT  /  KREMLIN.RU CC BY 4.0':fontcolor=0xe6edf5:fontsize=12:x=18:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5[outv]"
+  '[shake]eq=contrast=1.08:saturation=1.12,vignette=PI/4,drawtext=fontfile='+bold+":text='FRAMEFORGE VFX TEST':fontcolor=white:fontsize=31:x=(w-text_w)/2:y=22:box=1:boxcolor=0x07111dcc:boxborderw=12,drawtext=fontfile="+regular+":text='RED FIRE FILLS THE FRAME  /  SUBJECT REVEAL  /  EXPLOSION':fontcolor=white:fontsize=15:x=(w-text_w)/2:y=h-46:box=1:boxcolor=0x07111dcc:boxborderw=8,drawtext=fontfile="+regular+":text='PORTRAIT CREDIT  /  KREMLIN.RU CC BY 4.0':fontcolor=0xe6edf5:fontsize=12:x=18:y=h-18:box=1:boxcolor=0x07111dcc:boxborderw=5[outv]"
  ])
  run(['ffmpeg','-hide_banner','-y',
   '-loop','1','-framerate','24','-i',str(portrait),
@@ -103,6 +101,7 @@ def compose(portrait,subject_png,red_folder,flames,explosion,output):
   '-stream_loop','-1','-i',str(explosion),
   '-filter_complex',graph,'-map','[outv]','-t','10','-frames:v','240','-r','24','-fps_mode','cfr',
   '-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-an',str(output)])
+
 
 def main():
  key=os.environ.get('PIXABAY_API_KEY','').strip()
@@ -121,10 +120,10 @@ def main():
  stream=probe['streams'][0]; duration=float(probe['format']['duration']); size=int(probe['format']['size'])
  if not (stream['codec_name']=='h264' and int(stream['width'])==W and int(stream['height'])==H and stream['r_frame_rate']=='24/1' and int(stream['nb_frames'])==240 and abs(duration-10)<.03): raise RuntimeError('Final effect render failed H.264/720p/24fps/240-frame validation')
  run(['ffmpeg','-hide_banner','-loglevel','error','-i',str(output),'-f','null','-'])
- for sec in (1,3,3.7,4.2,6,9): run(['ffmpeg','-hide_banner','-loglevel','error','-y','-ss',str(sec),'-i',str(output),'-frames:v','1','-q:v','2',str(OUT/('preview-%04dms.jpg'%int(sec*1000)))])
- credits=['FRAMEFORGE V2 — FIRE ENGULF + EXPLOSION TEST','','PORTRAIT','Vladimir Putin portrait, 23 February 2024. Kremlin.ru via Wikimedia Commons.','Source: '+PORTRAIT_URL,'Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).','Cut out with BiRefNet portrait.','','REAL FLAME FOOTAGE','Title/tags: '+fire_info['title'],'Creator: '+fire_info['creator'],'Source: '+fire_info['source_page'],'Licence: '+fire_info['license'],'Licence terms: '+fire_info['license_url'],'Treatment: screen-blended over the subject alpha matte, not placed behind the subject.','','EXPLOSION FOOTAGE','Title/tags: '+blast_info['title'],'Creator: '+blast_info['creator'],'Source: '+blast_info['source_page'],'Licence: '+blast_info['license'],'Licence terms: '+blast_info['license_url'],'Timing: begins at 3.60 seconds, when the bottom-to-top red sweep reaches the top.','','No original or procedural fire simulation is used. The fire and blast are downloaded pre-rendered video assets.']
+ for sec in (0.3,0.7,1,2,3,3.7,4.2,6,9): run(['ffmpeg','-hide_banner','-loglevel','error','-y','-ss',str(sec),'-i',str(output),'-frames:v','1','-q:v','2',str(OUT/('preview-%04dms.jpg'%int(sec*1000)))])
+ credits=['FRAMEFORGE V2 — FULL-FRAME RED FIRE + REVEAL + EXPLOSION TEST','','PORTRAIT','Vladimir Putin portrait, 23 February 2024. Kremlin.ru via Wikimedia Commons.','Source: '+PORTRAIT_URL,'Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).','Cut out with BiRefNet portrait.','','REAL FLAME FOOTAGE','Title/tags: '+fire_info['title'],'Creator: '+fire_info['creator'],'Source: '+fire_info['source_page'],'Licence: '+fire_info['license'],'Licence terms: '+fire_info['license_url'],'Treatment: color-remapped to red and screen-blended across the full 1280x720 background behind the isolated subject.','','EXPLOSION FOOTAGE','Title/tags: '+blast_info['title'],'Creator: '+blast_info['creator'],'Source: '+blast_info['source_page'],'Licence: '+blast_info['license'],'Licence terms: '+blast_info['license_url'],'Timing: begins at 3.60 seconds, when the bottom-to-top red sweep reaches the top.','','No original or procedural fire simulation is used. The fire and blast are downloaded pre-rendered video assets.']
  (OUT/'CREDITS.txt').write_text('\n'.join(credits)+'\n',encoding='utf-8')
- report={'status':'PASS','render':{'file':output.name,'duration_seconds':duration,'width':W,'height':H,'fps':stream['r_frame_rate'],'frames':int(stream['nb_frames']),'codec':stream['codec_name'],'size_bytes':size,'size_mb':round(size/1048576,3),'audio':False},'subject_cutout':cutout_report,'fire_overlay':fire_info,'explosion_overlay':blast_info,'processing':{'fire_method':'real pre-rendered flames screen-blended on top of the isolated subject and alpha-matted to the entire person silhouette','fire_visibility':'full-silhouette flame texture, not a separate fireball overlay','red_reveal':'bottom-to-top, 0.8s start, 2.8s duration, 3.60s completion','red_coverage_samples':coverage,'explosion_timing_seconds':BLAST_AT,'explosion_method':'separate pre-rendered explosion/smoke clip, screen-blended over subject at reveal completion','camera_shake_seconds':[3.60,4.20],'white_flash_seconds':[3.60,3.68],'heavy_3d_rendering':False}}
+ report={'status':'PASS','render':{'file':output.name,'duration_seconds':duration,'width':W,'height':H,'fps':stream['r_frame_rate'],'frames':int(stream['nb_frames']),'codec':stream['codec_name'],'size_bytes':size,'size_mb':round(size/1048576,3),'audio':False},'subject_cutout':cutout_report,'fire_overlay':fire_info,'explosion_overlay':blast_info,'processing':{'fire_method':'full-frame red-tinted flame plate screen-blended across the 1280x720 background behind the isolated subject; never alpha-matted to the person','fire_visibility':'red fire footage fills the complete video canvas and remains visible around the subject, not clipped to the Putin cut-out','fire_color':'red-only luminance remap: green reduced to 8 percent and blue to 1.5 percent to eliminate pink/magenta cast','red_reveal':'bottom-to-top, 0.8s start, 2.8s duration, 3.60s completion','red_coverage_samples':coverage,'explosion_timing_seconds':BLAST_AT,'explosion_method':'separate pre-rendered explosion/smoke clip, screen-blended over subject at reveal completion','camera_shake_seconds':[3.60,4.20],'white_flash_seconds':[3.60,3.68],'heavy_3d_rendering':False}}
  (OUT/'technical-report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
  print('FIRE_ENGULF_EXPLOSION_PASS',flush=True); print(json.dumps(report,indent=2),flush=True)
 if __name__=='__main__': main()
