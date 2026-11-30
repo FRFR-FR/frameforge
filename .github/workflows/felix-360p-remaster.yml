@@ -78,7 +78,7 @@ jobs:
       - name: Rebuild every topic card and remix the soundtrack
         run: |
           set -euo pipefail
-          python projects/felix-nostalgia/remaster_360p.py \
+          python .github/scripts/remaster_360p.py \
             --input "$FELIX_INPUT" \
             --timing "$FELIX_TIMING" \
             --music build/music/silent-descent.mp3 \
