@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Composite a licensed, pre-rendered Mixkit fire overlay; no Blender or VDB render."""
+"""Composite a licensed, pre-rendered fire overlay; no Blender or VDB render.
+
+Red-reveal sampling correction: test all frames inside the active transition.
+"""
 from __future__ import annotations
 import json
 import os
