@@ -51,7 +51,7 @@ def main() -> int:
 
     # Keep the supplied wording intact while giving sentence boundaries
     # natural breathing room in the generated narration.
-    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\\s+", text) if part.strip()]
+    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
     if not sentences:
         raise ValueError("No speakable sentences were found.")
 
@@ -63,7 +63,7 @@ def main() -> int:
     for index, sentence in enumerate(sentences):
         sentence_chunks: list[np.ndarray] = []
         for _graphemes, _phonemes, audio in pipeline(
-            sentence, voice="am_echo", speed=1.0, split_pattern=r"\\n+"
+            sentence, voice="am_echo", speed=1.0, split_pattern=r"\n+"
         ):
             if audio is not None:
                 sentence_chunks.append(as_numpy(audio))
@@ -118,7 +118,7 @@ def main() -> int:
         "language": "American English",
         "source_file": args.input.name,
         "source_sha256": hashlib.sha256(args.input.read_bytes()).hexdigest(),
-        "spoken_word_count": len(re.findall(r"\\b[\\w’'-]+\\b", text)),
+        "spoken_word_count": len(re.findall(r"\b[\w’'-]+\b", text)),
         "sentence_count": len(sentences),
         "duration_seconds": round(duration, 3),
         "sample_rate_hz": 48_000,
