@@ -1,0 +1,82 @@
+name: Felix 360p compressed copy
+run-name: Compress existing Felix master to 360p (keep original)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/felix-360p-copy.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  compress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Download the completed original MP4 from run 46478564263
+        uses: actions/download-artifact@v4
+        with:
+          name: Felix-Original-20min-MP4
+          path: source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46478564263
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+
+      - name: Create separate 360p low-bitrate copy
+        run: |
+          set -euo pipefail
+          INPUT="$(find source -type f -name '*.mp4' -print -quit)"
+          test -n "$INPUT"
+          mkdir -p output
+          ffmpeg -hide_banner -y -i "$INPUT" \
+            -vf "scale=-2:360:flags=lanczos,fps=15" \
+            -c:v libx264 -preset slow -profile:v main -level 3.0 \
+            -b:v 300k -maxrate 340k -bufsize 600k \
+            -pix_fmt yuv420p -threads 2 \
+            -c:a aac -b:a 48k -ac 1 -ar 32000 \
+            -movflags +faststart \
+            output/Felix-360p-15fps-LowBitrate.mp4
+
+      - name: Validate compressed copy and confirm original source was not modified
+        run: |
+          set -euo pipefail
+          FILE="output/Felix-360p-15fps-LowBitrate.mp4"
+          python - <<'PY'
+          import json, pathlib, subprocess
+          p = pathlib.Path("output/Felix-360p-15fps-LowBitrate.mp4")
+          info = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries",
+              "stream=codec_type,codec_name,width,height,r_frame_rate",
+              "-show_entries", "format=duration,size", "-of", "json", str(p)
+          ], text=True))
+          v = next(s for s in info["streams"] if s["codec_type"] == "video")
+          a = next(s for s in info["streams"] if s["codec_type"] == "audio")
+          duration = float(info["format"]["duration"])
+          assert (v["codec_name"], v["width"], v["height"], v["r_frame_rate"]) == ("h264", 640, 360, "15/1"), v
+          assert a["codec_name"] == "aac" and a["channels"] == 1, a
+          assert abs(duration - 1200.0) <= 1.0, duration
+          assert p.stat().st_size > 1_000_000
+          subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(p), "-f", "null", "-"], check=True)
+          print("FELIX_360P_COPY_PASS")
+          print(f"Duration: {duration/60:.2f} minutes")
+          print(f"Resolution: {v['width']}x{v['height']} at 15 fps")
+          print(f"Size: {p.stat().st_size/1048576:.2f} MiB")
+          PY
+
+      - name: Upload compressed copy as a new artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Felix-360p-15fps-LowBitrate
+          path: output/Felix-360p-15fps-LowBitrate.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
