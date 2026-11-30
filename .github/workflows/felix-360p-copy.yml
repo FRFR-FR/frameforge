@@ -55,7 +55,7 @@ jobs:
           p = pathlib.Path("output/Felix-360p-15fps-LowBitrate.mp4")
           info = json.loads(subprocess.check_output([
               "ffprobe", "-v", "error", "-show_entries",
-              "stream=codec_type,codec_name,width,height,r_frame_rate",
+              "stream=codec_type,codec_name,width,height,r_frame_rate,channels",
               "-show_entries", "format=duration,size", "-of", "json", str(p)
           ], text=True))
           v = next(s for s in info["streams"] if s["codec_type"] == "video")
