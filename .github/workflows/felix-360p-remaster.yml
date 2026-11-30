@@ -1,0 +1,127 @@
+name: Felix 360p centered-card and nostalgia remaster
+run-name: Remaster Felix 360p — clean topic cards and licensed nostalgia music
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/felix-360p-remaster.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  remaster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Check out FrameForge remaster tools
+        uses: actions/checkout@v4
+
+      - name: Download the approved 360p source edit
+        uses: actions/download-artifact@v4
+        with:
+          name: Felix-360p-15fps-LowBitrate
+          path: source
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 46535545903
+
+      - name: Download the original clean narration and transition stems
+        uses: actions/download-artifact@v4
+        with:
+          name: Felix-Original-20min-Production-Pack
+          path: production
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 46478564263
+
+      - name: Install FFmpeg and required fonts
+        run: |
+          set -euo pipefail
+          sudo apt-get update -o Acquire::Retries=2
+          sudo apt-get install --yes ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install "Pillow==11.1.0"
+          ffmpeg -version | head -n 1
+
+      - name: Fetch the licensed nostalgic music track
+        run: |
+          set -euo pipefail
+          mkdir -p build/music
+          curl --fail --location --retry 4 --retry-delay 3 \
+            "https://assets.mixkit.co/music/614/614.mp3" \
+            --output build/music/silent-descent.mp3
+          test "$(stat -c%s build/music/silent-descent.mp3)" -gt 100000
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \
+            build/music/silent-descent.mp3
+
+      - name: Locate source video and original production stems
+        run: |
+          set -euo pipefail
+          INPUT="$(find source -type f -name '*.mp4' -print -quit)"
+          TIMING="$(find production -type f -name 'narration-timing.json' -print -quit)"
+          VOICE="$(find production -type f -name 'narration-master-48k-stereo.flac' -print -quit)"
+          SFX="$(find production -type f -name 'original-sfx-bed.flac' -print -quit)"
+          test -n "$INPUT" && test -f "$INPUT"
+          test -n "$TIMING" && test -f "$TIMING"
+          test -n "$VOICE" && test -f "$VOICE"
+          test -n "$SFX" && test -f "$SFX"
+          echo "FELIX_INPUT=$INPUT" >> "$GITHUB_ENV"
+          echo "FELIX_TIMING=$TIMING" >> "$GITHUB_ENV"
+          echo "FELIX_VOICE=$VOICE" >> "$GITHUB_ENV"
+          echo "FELIX_SFX=$SFX" >> "$GITHUB_ENV"
+          du -h "$INPUT" "$VOICE" "$SFX"
+
+      - name: Rebuild every topic card and remix the soundtrack
+        run: |
+          set -euo pipefail
+          python projects/felix-nostalgia/remaster_360p.py \
+            --input "$FELIX_INPUT" \
+            --timing "$FELIX_TIMING" \
+            --music build/music/silent-descent.mp3 \
+            --voice "$FELIX_VOICE" \
+            --sfx "$FELIX_SFX" \
+            --out-dir build/remaster
+
+      - name: Write royalty-free music attribution and verify card manifest
+        run: |
+          set -euo pipefail
+          cat > build/remaster/CREDITS.txt <<'EOF'
+          Background music: "Silent Descent" — Eugenio Mininni
+          Source: https://mixkit.co/free-stock-music/
+          License: Mixkit Stock Music Free License
+          License terms: https://mixkit.co/license/modal/musicFree/
+          Usage: quiet background underscore in a narrated online documentary, ducked beneath the narration.
+          The music is not redistributed as a standalone track.
+          EOF
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("build/remaster/remaster-report.json")
+          r = json.loads(p.read_text())
+          assert r["status"] == "PASS", r
+          assert r["chapter_titles"] == 10 and r["detail_cards"] == 10, r
+          assert r["total_replacement_cards"] == 20, r
+          assert r["all_text_center_aligned"] is True, r
+          assert r["duplicate_text_count"] == 0, r
+          assert r["overlap_validation"] == "PASS", r
+          assert len(r["cards"]) == 10, r
+          print("CARD_AND_AUDIO_QA_PASS")
+          print("Topics:", " | ".join(c["topic"] for c in r["cards"]))
+          print("Output MiB:", r["size_mib"])
+          PY
+
+      - name: Upload remastered MP4 and quality-control reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: Felix-360p-Remastered-Centered-Cards-Nostalgia-Music
+          path: |
+            build/remaster/Felix-360p-Remastered.mp4
+            build/remaster/remaster-report.json
+            build/remaster/CREDITS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
