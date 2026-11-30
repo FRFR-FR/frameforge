@@ -2,11 +2,6 @@ name: FrameForge V2 — Felix the Cat 20-minute nostalgia documentary
 run-name: Build Felix the Cat documentary (20:00, FF V2)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "projects/felix-nostalgia/**"
-      - ".github/workflows/ff-v2-felix-nostalgia.yml"
   workflow_dispatch:
 
 permissions:
