@@ -134,7 +134,7 @@ def run(args):
         "mp3_size_bytes": mp3.stat().st_size,
     }
     (out / "narration-timing.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    print(json.dumps({k: metadata[k] for k in ("status", "target_duration_seconds", "global_atempo", "word_count", "chapter_count", "wav_size_bytes", "mp3_size_bytes")}, indent=2), flush=True)
+    print(json.dumps({k: metadata[k] for k in ("status", "target_duration_seconds", "global_atempo", "word_count", "chapter_count", "flac_size_bytes", "mp3_size_bytes")}, indent=2), flush=True)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
