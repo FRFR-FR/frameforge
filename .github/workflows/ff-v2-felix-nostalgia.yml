@@ -126,7 +126,7 @@ jobs:
           print("Duration: %.3f sec (%.2f min)" % (duration, duration / 60))
           print("Size: %.2f MB" % (video.stat().st_size / 1048576))
           print("Chapters: 10 | unique archival source films: 10 | excerpt sequences: %d | maximum source reuse: %d" % (report["shot_count"], report["max_source_uses"]))
-print("Animated chapter cards: %d | evidence cards: %d | scene-derived PIPs: %d" % (report["chapter_card_count"], report["explainer_card_count"], report["floating_png_count"]))
+          print("Animated chapter cards: %d | evidence cards: %d | scene-derived PIPs: %d" % (report["chapter_card_count"], report["explainer_card_count"], report["floating_png_count"]))
           PY
 
       - name: Upload direct 20-minute MP4 download
