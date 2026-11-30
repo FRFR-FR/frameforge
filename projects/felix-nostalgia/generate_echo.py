@@ -117,7 +117,7 @@ def run(args):
         chapter["spoken_end_seconds"] = round(chapter["source_spoken_end_seconds"] / atempo, 3)
     metadata = {
         "status": "PASS",
-        "title": "Felix the Cat: The Cartoon Superstar the Internet Almost Forgot",
+        "title": "Felix: The Cartoon Superstar Who Beat Mickey to the Screen — Then Vanished",
         "voice_engine": "Kokoro 82M",
         "voice": "Kokoro Echo (am_echo)",
         "language": "American English",
