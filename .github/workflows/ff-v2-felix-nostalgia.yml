@@ -1,7 +1,12 @@
-name: FrameForge V2 — Felix the Cat 20-minute nostalgia documentary
-run-name: Build Felix the Cat documentary (20:00, FF V2)
+name: FrameForge V2 — Felix original 20-minute researched documentary
+run-name: Build Felix — Who Beat Mickey to the Screen? (20:00, FF V2)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/felix-nostalgia/**"
+      - ".github/workflows/ff-v2-felix-nostalgia.yml"
   workflow_dispatch:
 
 permissions:
@@ -63,13 +68,13 @@ jobs:
           python -m py_compile projects/felix-nostalgia/generate_echo.py
           python -m py_compile projects/felix-nostalgia/render_felix.py
 
-      - name: Generate 20-minute Kokoro Echo narration
+      - name: Generate original 20-minute Kokoro Echo narration
         run: |
           python projects/felix-nostalgia/generate_echo.py \
             --input projects/felix-nostalgia/narration.md \
             --out-dir build/felix-nostalgia
 
-      - name: Download three original silent-era Felix shorts and render the FF V2 edit
+      - name: Acquire ten archival shorts, build unique scenes and render the original FF V2 edit
         run: |
           python projects/felix-nostalgia/render_felix.py \
             --out-dir build/felix-nostalgia \
@@ -80,7 +85,7 @@ jobs:
         run: |
           python tools/validate_project.py build/felix-nostalgia/frameforge-v2-project.json
 
-      - name: Verify 20-minute MP4, timeline structure and full decode
+      - name: Enforce source-use cap, story structure, audio and full MP4 decode
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -90,14 +95,18 @@ jobs:
 
           root = Path("build/felix-nostalgia")
           report = json.loads((root / "render-report.json").read_text(encoding="utf-8"))
-          video = root / "felix-the-cat-cartoon-superstar-20min.mp4"
+          video = root / "felix-the-cat-before-mickey-20min.mp4"
           timing = json.loads((root / "narration-timing.json").read_text(encoding="utf-8"))
           assert report["status"] == "PASS", report
           assert report["chapter_count"] == 10, report
-          assert report["shot_count"] >= 50, report
+          assert report["shot_count"] == 20, report
           assert report["chapter_card_count"] == 10, report
-          assert report["floating_png_count"] >= 10, report
-          assert len(report["archive_sources"]) == 3, report
+assert report["explainer_card_count"] == 10, report
+          assert report["floating_png_count"] == 20, report
+          assert len(report["archive_sources"]) == 10, report
+assert report["max_source_uses"] == 2, report
+assert len(report["source_usage_counts"]) == 10, report
+assert all(uses == 2 for uses in report["source_usage_counts"].values()), report["source_usage_counts"]
           assert report["source_audio_used"] is False, report
           assert timing["status"] == "PASS" and timing["word_count"] >= 2500, timing
           assert video.is_file() and video.stat().st_size > 25_000_000
@@ -116,15 +125,24 @@ jobs:
           print("FELIX_FINAL_MP4_PASS")
           print("Duration: %.3f sec (%.2f min)" % (duration, duration / 60))
           print("Size: %.2f MB" % (video.stat().st_size / 1048576))
-          print("Chapters: 10 | source cuts: %d | floating PNGs: %d" % (report["shot_count"], report["floating_png_count"]))
+          print("Chapters: 10 | unique archival source films: 10 | excerpt sequences: %d | maximum source reuse: %d" % (report["shot_count"], report["max_source_uses"]))
+print("Animated chapter cards: %d | evidence cards: %d | scene-derived PIPs: %d" % (report["chapter_card_count"], report["explainer_card_count"], report["floating_png_count"]))
           PY
 
-      - name: Upload final video, V2 project, source films and review package
+      - name: Upload direct 20-minute MP4 download
         uses: actions/upload-artifact@v4
         with:
-          name: FrameForge-Felix-The-Cartoon-Superstar-20min
+          name: Felix-Original-20min-MP4
+          path: build/felix-nostalgia/felix-the-cat-before-mickey-20min.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload editable V2 project, archival sources and review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Felix-Original-20min-Production-Pack
           path: |
-            build/felix-nostalgia/felix-the-cat-cartoon-superstar-20min.mp4
             build/felix-nostalgia/frameforge-v2-project.json
             build/felix-nostalgia/render-report.json
             build/felix-nostalgia/narration-timing.json
@@ -132,16 +150,12 @@ jobs:
             build/felix-nostalgia/narration-master-48k-stereo.flac
             build/felix-nostalgia/narration-preview-192k.mp3
             build/felix-nostalgia/original-music-bed.flac
-            build/felix-nostalgia/original-transition-stinger.wav
+            build/felix-nostalgia/original-sfx-bed.flac
             build/felix-nostalgia/CREDITS.txt
             build/felix-nostalgia/sources/**
             build/felix-nostalgia/chapter_cards/**
             build/felix-nostalgia/floating_stills/**
             build/felix-nostalgia/review/**
-            !build/felix-nostalgia/floating_stills/archive-still-*.jpg
-            !build/felix-nostalgia/segments/**
-            !build/felix-nostalgia/picture-silent.mp4
-            !build/felix-nostalgia/concat-list.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
