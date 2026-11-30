@@ -25,8 +25,8 @@ jobs:
         with:
           name: Felix-360p-15fps-LowBitrate
           path: source
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 46535545903
 
       - name: Download the original clean narration and transition stems
@@ -34,8 +34,8 @@ jobs:
         with:
           name: Felix-Original-20min-Production-Pack
           path: production
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 46478564263
 
       - name: Install FFmpeg and required fonts
