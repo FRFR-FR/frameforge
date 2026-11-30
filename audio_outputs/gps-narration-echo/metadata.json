@@ -1,0 +1,21 @@
+{
+  "project": "FrameForge",
+  "title": "GPS Narration",
+  "voice_engine": "Kokoro",
+  "voice_id": "am_echo",
+  "voice_name": "Echo",
+  "language": "American English",
+  "source_file": "gps_narration.txt",
+  "source_sha256": "b44e3b30207b632101c6a8a30a8f102c902692ebddec702b67f94555516f7a45",
+  "spoken_word_count": 206,
+  "sentence_count": 21,
+  "duration_seconds": 91.95,
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "mp3_bitrate": "192 kbps",
+  "narration_only": true,
+  "audio_files": {
+    "wav": "Gps_Narration_Echo.wav",
+    "mp3": "Gps_Narration_Echo.mp3"
+  }
+}
