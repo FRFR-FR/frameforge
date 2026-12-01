@@ -195,8 +195,8 @@ Repository review found:
 ## Exact colour system for cards and transitions
 
 **Global card foundation (use across all three cases):**
-- Base background: Midnight Archive Navy `#101722`
-- Secondary panel: Deep Charcoal `#1A202B`
+- Base background: Vintage Sky Blue `#78A9C5`
+- Secondary panel: Retro Teal `#7EADA5`
 - Main title text: Warm Archive Cream `#F3EBDD`
 - Supporting text: Soft Grey `#C7C5BF`
 - Primary archival accent: Aged Amber `#D6A65F`
@@ -215,3 +215,26 @@ Repository review found:
 **Colour balance:** approximately 70% dark neutral, 20% cream / light text, 10% accent. Never use all case accents simultaneously. Maintain contrast and keep text legible over footage.
 
 **Implementation status:** These are the approved design specifications for the documentary, not evidence that a title-card render has already been produced.
+
+## Updated brighter nostalgic foundation (approved 2026-12-01)
+
+The earlier dark navy and charcoal foundation is retired. Do not use Midnight Navy, Midnight Grey, or Deep Charcoal as the main card or transition-card backgrounds.
+
+- **Vintage Sky Blue:** `#78A9C5` — primary title-card and transition-card background.
+- **Retro Teal:** `#7EADA5` — secondary scene-card and transition-card background.
+- **Warm Archive Cream:** `#F3EBDD` — light paper panels and small highlight strips.
+- **Ink Blue:** `#233847` — primary readable heading and body text on the brighter backgrounds.
+- **Soft Ink:** `#425B68` — supporting labels.
+- **Aged Amber:** `#D6A65F` — divider, timeline ticks and archival label.
+- **Signal Red:** `#C74743` — selective warning or withheld stamps only.
+
+The new look is an optimistic 1990s broadcast-archive palette: brighter blue/teal fields, cream paper surfaces, warm amber details and readable dark-ink lettering. The text must not be cream directly on a light background where contrast is inadequate. Use Ink Blue on Sky Blue/Retro Teal; use cream text only when placed on a sufficiently dark ink-colour label.
+
+Case accents remain:
+- Dexter: Electric Cyan `#55C8D8` and Machine Orange `#E89545`.
+- Tiny Toons: Faded Mustard `#D8B35B` and Dusty Teal `#668F8C`.
+- Ren & Stimpy: Muted Crimson `#B44749` and Bruised Plum `#59465D`.
+
+**Card layout:** keep the shared typography, safe margins and centred title hierarchy. Rotate between Vintage Sky Blue and Retro Teal backgrounds, with a cream paper panel or warm-cream border. Transition cards use the same brighter palette; use episode-specific accents for a side rule, corner tab or animated underline.
+
+**Updated palette is mandatory for all new renders.** Do not retain dark navy or deep-charcoal background cards from the original brief.
