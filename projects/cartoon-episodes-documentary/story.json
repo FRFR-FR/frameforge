@@ -1,0 +1,248 @@
+{
+  "project_title": "3 Cartoon Episodes That Went Too Far for TV",
+  "working_title": "Three Cartoon Episodes That Went Too Far for TV",
+  "target_runtime_note": "Approximately 7 minutes; runtime follows Kokoro Echo narration plus chapter cards.",
+  "chapters": [
+    {
+      "title": "THREE CARTOONS. THREE CONTROVERSIES.",
+      "subtitle": "The stories behind the episodes TV didn't know what to do with",
+      "accent": "#D6A65F",
+      "prop": "tv",
+      "segments": [
+        {
+          "kicker": "THE FIRST FILE",
+          "headline": "A cartoon that was pulled before its planned broadcast",
+          "detail": "Dexter's Laboratory • Rude Removal",
+          "prop": "censor",
+          "narration": "Imagine discovering that a cartoon episode was already finished, already part of animation history, and yet most viewers still could not see it. That is where our first file begins: inside Dexter's Laboratory, with an invention that went spectacularly wrong."
+        },
+        {
+          "kicker": "THE SECOND FILE",
+          "headline": "A short that aired, then faded from US reruns",
+          "detail": "Tiny Toon Adventures • One Beer",
+          "prop": "vhs",
+          "narration": "Our second story is different. This episode did reach television. The surprise is what happened afterwards: one unusually blunt segment made a familiar Saturday-morning comedy feel very different, and the full episode became hard to find in American reruns for years."
+        },
+        {
+          "kicker": "THE THIRD FILE",
+          "headline": "An episode that waited about eleven years for TV",
+          "detail": "The Ren & Stimpy Show • Man's Best Friend",
+          "prop": "folder",
+          "narration": "And our third story took even longer. An episode made for Nickelodeon's original run was held back, then eventually turned up on another network more than a decade later. Three cartoons, three different broadcast histories. None of them is quite the story the word banned suggests."
+        },
+        {
+          "kicker": "A QUICK CORRECTION",
+          "headline": "Pulled, withdrawn, withheld: these are not the same thing",
+          "detail": "Let's separate the timeline from the legend.",
+          "prop": "timeline",
+          "narration": "Before we open the files, one important correction. These episodes were not all erased forever, and they did not all disappear for the same reason. We are following the production records, the broadcast dates and the later releases—not repeating the most dramatic version of an internet rumour."
+        }
+      ]
+    },
+    {
+      "title": "CASE 01 — RUDE REMOVAL",
+      "subtitle": "Dexter's Laboratory • 1998 to 2013",
+      "accent": "#55C8D8",
+      "prop": "lab",
+      "segments": [
+        {
+          "kicker": "THE SETUP",
+          "headline": "Dexter builds a machine to remove rudeness",
+          "detail": "A simple experiment creates a very different problem.",
+          "prop": "lab",
+          "narration": "The premise sounds like a classic Dexter idea. He builds a machine intended to remove rude behaviour. The experiment creates separate rude versions of Dexter and Dee Dee. Suddenly the familiar characters have counterparts who say and do the things the normal show would usually avoid."
+        },
+        {
+          "kicker": "THE TWIST",
+          "headline": "The joke was the characters with no filter",
+          "detail": "The episode pushed the show's usual comedy into unfamiliar territory.",
+          "prop": "censor",
+          "narration": "That contrast was the whole joke. The episode took characters known for exaggerated reactions and gave their rude counterparts far fewer boundaries. The result was a cartoon that looked like Dexter's Laboratory, but sounded and behaved very differently from the episodes that usually filled the schedule."
+        },
+        {
+          "kicker": "THE BROADCAST DECISION",
+          "headline": "Cartoon Network changed course",
+          "detail": "Produced in 1998 • Pulled from its planned late-night broadcast",
+          "prop": "broadcast",
+          "narration": "The episode was produced in 1998 and was intended for a late-night showing. Cartoon Network changed its mind and pulled it from the planned broadcast. It did receive limited screenings at animation events, so it is more accurate to say that it was withheld from regular television than to claim absolutely nobody had ever seen it."
+        },
+        {
+          "kicker": "THE LONG GAP",
+          "headline": "Fans waited while the episode became a rumour",
+          "detail": "A finished cartoon, but no ordinary TV release.",
+          "prop": "calendar",
+          "narration": "For years, the episode occupied an unusual place in cartoon history. People had heard about it, some had seen it at special events, and others wondered whether it really existed. It became a piece of animation lore: a familiar show with one episode that sat outside the normal viewing experience."
+        },
+        {
+          "kicker": "THE RETURN",
+          "headline": "A censored version appeared online in 2013",
+          "detail": "January 22, 2013 • Adult Swim",
+          "prop": "monitor",
+          "narration": "On January twenty-second, 2013, Adult Swim posted a censored version online. That means the episode was not lost forever. It was made, withheld from its planned broadcast, shown in limited settings, and eventually released to a much wider audience in an edited version. That is a very different story from a cartoon being destroyed."
+        }
+      ]
+    },
+    {
+      "title": "CASE 02 — ONE BEER",
+      "subtitle": "Tiny Toon Adventures • September 18, 1991",
+      "accent": "#D8B35B",
+      "prop": "vhs",
+      "segments": [
+        {
+          "kicker": "THE ORIGINAL BROADCAST",
+          "headline": "One Beer was part of Elephant Issues",
+          "detail": "Tiny Toon Adventures • September 18, 1991",
+          "prop": "broadcast",
+          "narration": "Our second file comes from Tiny Toon Adventures. The episode Elephant Issues first aired on September eighteenth, 1991, and it contained three separate animated segments. Most of the format felt familiar, but the final short took the series into a much more serious kind of cautionary story."
+        },
+        {
+          "kicker": "THE TONE SHIFT",
+          "headline": "The familiar comedy suddenly felt much harsher",
+          "detail": "A warning story presented in an unusually stark way.",
+          "prop": "film",
+          "narration": "One Beer is remembered because its message arrives with a tonal jolt. It uses familiar cartoon characters and a familiar visual language, but the consequences in the story are presented far more bluntly than viewers expected from a light educational comedy. The contrast is the reason the segment stayed in people's memories."
+        },
+        {
+          "kicker": "WHY IT STOOD OUT",
+          "headline": "A serious warning inside a Saturday-morning cartoon",
+          "detail": "The point was caution, not a new cartoon formula.",
+          "prop": "paper",
+          "narration": "The segment is a cautionary story about alcohol and the dangers of reckless decisions. We do not need to replay or sensationalise its imagery to understand why it stood out. Its unusual choice was to deliver a serious warning in a way that felt startlingly different from the series' normal jokes and bright pacing."
+        },
+        {
+          "kicker": "WHAT HAPPENED NEXT",
+          "headline": "The episode became scarce in US reruns",
+          "detail": "It had aired; it was not an unaired production.",
+          "prop": "calendar",
+          "narration": "This is where the story is often simplified online. Elephant Issues had already aired in 1991. The episode then became largely absent from American reruns for a long period. That is not the same as being pulled before its first broadcast, and it is not accurate to call it an episode that had never aired."
+        },
+        {
+          "kicker": "THE AFTERLIFE",
+          "headline": "Later releases brought the segment back",
+          "detail": "Home video and later rerun circulation",
+          "prop": "vhs",
+          "narration": "The episode later appeared on a Tiny Toon Adventures DVD collection and was reported in later rerun circulation outside its original US schedule. So this is a story about a segment that was broadcast, then became unusually scarce in one market, and later resurfaced—not a cartoon that vanished from every format forever."
+        }
+      ]
+    },
+    {
+      "title": "CASE 03 — MAN'S BEST FRIEND",
+      "subtitle": "The Ren & Stimpy Show • 1992 to 2003",
+      "accent": "#B44749",
+      "prop": "folder",
+      "segments": [
+        {
+          "kicker": "A DIFFERENT KIND OF CARTOON",
+          "headline": "Ren & Stimpy was already pushing boundaries",
+          "detail": "A show whose humour often divided its audience.",
+          "prop": "film",
+          "narration": "By the early nineties, The Ren and Stimpy Show was already known for comedy that could be strange, crude and deliberately uncomfortable. But one second-season episode became especially controversial, and its broadcast history was different from the Dexter and Tiny Toons stories we have just examined."
+        },
+        {
+          "kicker": "THE PLANNED SLOT",
+          "headline": "Man's Best Friend was made for season two",
+          "detail": "Intended Nickelodeon date: August 22, 1992",
+          "prop": "calendar",
+          "narration": "Man's Best Friend was produced for the show's second season and was intended to air on Nickelodeon in August 1992. It did not make that original network broadcast. The episode's physical comedy and crude material were central to why it was considered unsuitable for the intended children's television slot."
+        },
+        {
+          "kicker": "THE WITHHOLDING",
+          "headline": "Nickelodeon's original run went on without it",
+          "detail": "The episode remained outside the normal Nick schedule.",
+          "prop": "redacted",
+          "narration": "The episode was withheld from Nickelodeon's original run. The wider production history was also complicated by missed deadlines and disagreements, so it would be too simplistic to blame every later conflict on one scene or one decision. What we can say clearly is that the planned Nickelodeon broadcast did not happen."
+        },
+        {
+          "kicker": "THE WAIT",
+          "headline": "The episode stayed shelved for years",
+          "detail": "1992 → 2003",
+          "prop": "timeline",
+          "narration": "For viewers following the series through its regular Nickelodeon broadcasts, the episode remained missing from the expected lineup. The gap stretched across the rest of the decade and into the next one. It became the clearest example in our trio of a completed episode that missed its original network window."
+        },
+        {
+          "kicker": "THE EVENTUAL BROADCAST",
+          "headline": "Spike TV finally aired it in June 2003",
+          "detail": "June 23, 2003 • Ren & Stimpy Adult Party Cartoon",
+          "prop": "broadcast",
+          "narration": "On June twenty-third, 2003, the episode finally aired on Spike TV during the launch period of Ren and Stimpy Adult Party Cartoon. That is about eleven years after its intended Nickelodeon slot. It did eventually reach television, but on a different network and in a very different programming context."
+        }
+      ]
+    },
+    {
+      "title": "WHAT 'BANNED' REALLY MEANS",
+      "subtitle": "Three different histories. One internet shorthand.",
+      "accent": "#D6A65F",
+      "prop": "timeline",
+      "segments": [
+        {
+          "kicker": "SIDE BY SIDE",
+          "headline": "Pulled before broadcast • Missing from reruns • Withheld from a network",
+          "detail": "Rude Removal • One Beer • Man's Best Friend",
+          "prop": "timeline",
+          "narration": "Put the stories beside each other and the differences become obvious. Rude Removal was pulled from its planned broadcast and later appeared online in censored form. One Beer aired, then became scarce in American reruns. Man's Best Friend missed Nickelodeon's original run and eventually aired elsewhere."
+        },
+        {
+          "kicker": "THE BIGGER PICTURE",
+          "headline": "A controversy can change a cartoon's afterlife",
+          "detail": "The episode may survive, even when its normal route disappears.",
+          "prop": "folder",
+          "narration": "That is why these stories are more interesting than a simple banned list. A network decision can change where an episode appears, when audiences can find it, and how fans remember the show. Sometimes the controversy becomes more famous than the episode itself."
+        },
+        {
+          "kicker": "THE TAKEAWAY",
+          "headline": "Not erased. Not all banned in the same way.",
+          "detail": "Three episodes • Three very different paths to viewers",
+          "prop": "tv",
+          "narration": "The truth is stranger than the headline. These cartoons were not all erased, and they were not all permanently unavailable. They were delayed, withdrawn, or moved into a different release path. The timelines tell a better story than the rumour."
+        }
+      ]
+    },
+    {
+      "title": "THE FILES CLOSE",
+      "subtitle": "Which cartoon story surprised you most?",
+      "accent": "#D6A65F",
+      "prop": "tv",
+      "segments": [
+        {
+          "kicker": "YOUR TURN",
+          "headline": "Which episode changed how you see its show?",
+          "detail": "Share your answer • More animation history ahead",
+          "prop": "film",
+          "narration": "So which story surprised you most: Dexter's rude duplicates, Tiny Toons' sudden tone shift, or Ren and Stimpy's eleven-year wait? Tell us in the comments. Subscribe for more animation history, strange production decisions and stories hidden behind familiar cartoons."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Cartoon Brew — Dexter's Laboratory: Rude Removal",
+      "url": "https://www.cartoonbrew.com/tv/dexters-laboratory-rude-removal-76742.html",
+      "supports": "1998 production, pulled planned late-night broadcast, censored online upload on January 22, 2013"
+    },
+    {
+      "label": "Big Cartoon Database — Elephant Issues",
+      "url": "https://www.bcdb.com/cartoon/7653-elephant-issues",
+      "supports": "September 18, 1991 broadcast, three segments, later DVD and Hub rerun notes"
+    },
+    {
+      "label": "TheTVDB — Man's Best Friend / Big House Blues",
+      "url": "https://thetvdb.com/series/ren-and-stimpy-adult-party-cartoon/episodes/315499",
+      "supports": "June 23, 2003 Spike TV broadcast"
+    },
+    {
+      "label": "Internet Animation Database — Man's Best Friend",
+      "url": "https://www.intanibase.com/iad_entries/entry?shortID=14552",
+      "supports": "Originally made for Nickelodeon second season; held back and later aired on TNN/Spike"
+    },
+    {
+      "label": "YouTube Help — Measure key moments for audience retention",
+      "url": "https://support.google.com/youtube/answer/9314415",
+      "supports": "First 30-second introduction, top moments, spikes and dips"
+    },
+    {
+      "label": "YourEverydayTheorist — The Banned Animations Iceberg",
+      "url": "https://www.youtube.com/watch?v=hciWCzgobbk",
+      "supports": "Competitive benchmark for broad banned-animation compilation format"
+    }
+  ]
+}
