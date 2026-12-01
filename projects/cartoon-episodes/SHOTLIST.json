@@ -1,0 +1,278 @@
+{
+  "project": "3 Cartoon Episodes That Went Too Far",
+  "engine": "FrameForge V2",
+  "format": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "aspect_ratio": "16:9",
+    "target_duration_seconds": 370,
+    "codec": "H.264",
+    "audio": "AAC stereo"
+  },
+  "style": {
+    "palette": [
+      "#071321",
+      "#E9E0CF",
+      "#E94B43",
+      "#7DAEAC",
+      "#F1BD72"
+    ],
+    "typography": "DejaVu Sans Bold headlines; DejaVu Sans body; archival serif accent only",
+    "title_alignment": "center",
+    "title_max_lines": 2,
+    "safe_area_percent": 80,
+    "visual_language": [
+      "archival collage",
+      "CRT texture",
+      "floating transparent PNG props",
+      "2.5D parallax",
+      "kinetic typography",
+      "evidence-board motion graphics"
+    ]
+  },
+  "audio": {
+    "primary_music_candidate": {
+      "title": "Lonerism",
+      "creator": "Alejandro Magaña (A. M.)",
+      "source": "Mixkit Synthwave catalogue",
+      "license": "Mixkit Stock Music Free License — recheck item page at download"
+    },
+    "secondary_music_candidate": {
+      "title": "Feedback Dreams",
+      "creator": "Eugenio Mininni",
+      "source": "Mixkit atmospheric/documentary catalogue",
+      "license": "Mixkit Stock Music Free License — recheck item page at download"
+    },
+    "sfx_categories": [
+      "TV static",
+      "tape rewind",
+      "glitch pulse",
+      "scan beep",
+      "projector click",
+      "short whoosh",
+      "low cinematic impact"
+    ],
+    "mix": {
+      "narration_priority": true,
+      "music_ducking": true,
+      "sfx_must_not_mask_voice": true,
+      "silence_before_reveals": true
+    }
+  },
+  "assets": {
+    "original_transparent_png_props": [
+      "crt-television",
+      "vhs-cassette",
+      "manila-case-file",
+      "episode-slate",
+      "redaction-strip",
+      "film-reel",
+      "broadcast-schedule",
+      "paper-clipping",
+      "date-stamp"
+    ],
+    "cartoon_stills_or_clips": "Not supplied; use only source-cleared extracts, and only where directly needed for criticism/review.",
+    "stock_footage": "Use licensed contextual footage only when it advances the story; no generic filler montage."
+  },
+  "chapters": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 20,
+      "title_card": false,
+      "narration_focus": "Three different network decisions; tease the three time gaps.",
+      "visual_beats": [
+        {
+          "t": 0,
+          "length": 1,
+          "visual": "CRT powers on; abrupt snap zoom; headline fragments enter separately."
+        },
+        {
+          "t": 1,
+          "length": 2,
+          "visual": "Three fast file folders slam onto an evidence table; floating PNGs have depth and soft shadows."
+        },
+        {
+          "t": 3,
+          "length": 2,
+          "visual": "Three date stamps animate: 1998 → 2013; 1991 → later rerun gap; 1992 → 2003."
+        },
+        {
+          "t": 5,
+          "length": 7,
+          "visual": "Three 1–2 second teaser glimpses, only from cleared footage; otherwise use distinct evidence graphics."
+        },
+        {
+          "t": 12,
+          "length": 8,
+          "visual": "Redaction strip wipes across frame; title resolves cleanly."
+        }
+      ],
+      "sound": [
+        "TV power click",
+        "short static burst",
+        "three low impacts",
+        "tape rewind"
+      ]
+    },
+    {
+      "id": "main-title",
+      "start": 20,
+      "end": 26,
+      "title_card": true,
+      "card_text": "3 CARTOON EPISODES\\nTHAT WENT TOO FAR",
+      "alignment": "center",
+      "background": "blurred dark CRT/evidence texture; no floating assets over text",
+      "animation": "film-gate snap, 1.02x settle, clean cut"
+    },
+    {
+      "id": "rude-removal",
+      "start": 26,
+      "end": 115,
+      "title_card": false,
+      "chapter_card": {
+        "at": 26,
+        "duration": 4,
+        "text": "DEXTER'S LABORATORY\\nRUDE REMOVAL",
+        "alignment": "center",
+        "max_lines": 2
+      },
+      "narrative_beats": [
+        "1998 production date as an animated archive stamp",
+        "Dexter invention diagram; split-frame duplicate motif",
+        "Censor bars used as a visual metaphor; do not spell or play explicit language",
+        "Timeline: 1998 production → January 2013 online release",
+        "Fact-check card: limited screenings / no normal TV episode / censored online version"
+      ],
+      "vfx": [
+        "split-screen duplication",
+        "animated scanline",
+        "censor-strip wipe",
+        "freeze-frame annotation",
+        "parallax lab-file PNGs"
+      ],
+      "sfx": [
+        "mechanical click",
+        "short glitch",
+        "censor beep",
+        "tape rewind"
+      ]
+    },
+    {
+      "id": "one-beer",
+      "start": 115,
+      "end": 210,
+      "title_card": false,
+      "chapter_card": {
+        "at": 115,
+        "duration": 5,
+        "text": "TINY TOON ADVENTURES\\nONE BEER",
+        "alignment": "center",
+        "max_lines": 2
+      },
+      "narrative_beats": [
+        "Episode slate: Elephant Issues — 18 September 1991",
+        "Frame the segment as a dark PSA/parody; keep description non-graphic",
+        "Use a broadcast timeline to show original airing and long rerun absence",
+        "Show the later-return fact so the audience does not believe it vanished forever"
+      ],
+      "vfx": [
+        "paper-clipping parallax",
+        "warm 1990s broadcast texture",
+        "timeline sweep",
+        "pulled-from-reruns stamp",
+        "brief freeze-frame callout"
+      ],
+      "sfx": [
+        "projector click",
+        "paper snap",
+        "low impact",
+        "brief room-tone drop"
+      ]
+    },
+    {
+      "id": "mans-best-friend",
+      "start": 210,
+      "end": 302,
+      "title_card": false,
+      "chapter_card": {
+        "at": 210,
+        "duration": 5,
+        "text": "THE REN & STIMPY SHOW\\nMAN'S BEST FRIEND",
+        "alignment": "center",
+        "max_lines": 2
+      },
+      "narrative_beats": [
+        "1992 intended Nickelodeon run",
+        "George Liquor pet-training premise",
+        "Explain the violent confrontation at a high level; no graphic replay",
+        "Timeline lands on 23 June 2003 / TNN-Spike adult-oriented broadcast",
+        "Attribute John Kricfalusi's explanation as his personal account"
+      ],
+      "vfx": [
+        "case-file drawer reveal",
+        "1992→2003 animated timeline",
+        "broadcast-rating slate",
+        "paper cut-out props",
+        "brief analog distortion"
+      ],
+      "sfx": [
+        "file drawer",
+        "tape stop",
+        "low impact",
+        "short whoosh"
+      ]
+    },
+    {
+      "id": "comparison",
+      "start": 302,
+      "end": 308,
+      "title_card": true,
+      "card_text": "THREE DIFFERENT\\nNETWORK DECISIONS",
+      "alignment": "center",
+      "no_overlap": true
+    },
+    {
+      "id": "fact-check",
+      "start": 308,
+      "end": 352,
+      "title_card": false,
+      "narrative_focus": "Correct the claim that all three were banned forever.",
+      "visual_beats": [
+        "Three-column comparison: language / rerun withdrawal / withheld premiere",
+        "Each item gets one clear outcome and date",
+        "Final stamp: NOT ALL 'BANNED FOREVER'"
+      ],
+      "vfx": [
+        "three-card parallax",
+        "line-draw connectors",
+        "clean red stamp"
+      ]
+    },
+    {
+      "id": "cta",
+      "start": 352,
+      "end": 370,
+      "title_card": false,
+      "narrative_focus": "Ask which episode changed the viewer's perception and invite the next subject.",
+      "visual": "single centred question, subtle CRT glow, then clean end card",
+      "sound": [
+        "music resolves",
+        "one soft tape click"
+      ]
+    }
+  ],
+  "qa": {
+    "center_align_all_title_cards": true,
+    "max_title_lines": 2,
+    "no_text_overlap": true,
+    "no_repeated_phrases": true,
+    "verify_all_title_card_bounds": true,
+    "inspect_all_chapter_transitions": true,
+    "verify_audio_ducking": true,
+    "verify_full_decode": true,
+    "report_file_size_mb": true,
+    "verify_every_music_and_sfx_license": true
+  }
+}
