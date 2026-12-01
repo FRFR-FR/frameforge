@@ -269,7 +269,7 @@ def scene_card(chapter: dict, segment: dict, number: int, index: int,
     return dest
 
 def render_clip(background: Path, prop: Path, duration: float, output: Path,
-                prop_scale: int = 300, variant: int = 0) -> int:
+                prop_scale: int = 300, variant: int = 0, chapter: bool = False) -> int:
     frames = max(1, int(math.ceil(duration * FPS)))
     seconds = frames / FPS
     fade_out = max(0.08, seconds - 0.18)
@@ -283,8 +283,13 @@ def render_clip(background: Path, prop: Path, duration: float, output: Path,
         "130+16*sin(t*0.76)",
         "104+14*cos(t*0.83)",
     ]
-    x = x_variants[variant % len(x_variants)]
-    y = y_variants[variant % len(y_variants)]
+    if chapter:
+        # Keep the small floating prop in the top-right safe zone, away from centred chapter text.
+        x = "W-w-34+4*sin(t*0.72)"
+        y = "32+4*cos(t*0.74)"
+    else:
+        x = x_variants[variant % len(x_variants)]
+        y = y_variants[variant % len(y_variants)]
     filt = (
         "[0:v]zoompan=z='min(1.0+0.00015*on,1.07)':"
         "x='iw/2-(iw/zoom/2)+8*sin(on/43)':"
@@ -541,7 +546,7 @@ def main() -> int:
                            out / "floating_pngs" / f"chapter-prop-{ci:02d}.png")
         title_frames = int(round(2.15 * FPS))
         title_mp4 = out / "segments" / f"chapter-{ci:02d}.mp4"
-        render_clip(title_png, p_title, title_frames / FPS, title_mp4, 270, ci)
+        render_clip(title_png, p_title, title_frames / FPS, title_mp4, 150, ci, chapter=True)
         clip_paths.append(title_mp4)
         chapter_starts.append(cursor)
         timeline.append({
