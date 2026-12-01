@@ -191,3 +191,27 @@ Repository review found:
 
 ---
 **Editorial/legal note:** these are copyrighted television episodes, not public-domain footage. Any extracts used should be limited, necessary, and directly tied to genuine commentary or criticism, with a jurisdiction-specific rights review before publication. Free-to-view is not the same as free-to-reuse. This production brief does not guarantee that any particular use is lawful.
+
+## Exact colour system for cards and transitions
+
+**Global card foundation (use across all three cases):**
+- Base background: Midnight Archive Navy `#101722`
+- Secondary panel: Deep Charcoal `#1A202B`
+- Main title text: Warm Archive Cream `#F3EBDD`
+- Supporting text: Soft Grey `#C7C5BF`
+- Primary archival accent: Aged Amber `#D6A65F`
+- Warning / withheld stamp: Signal Red `#C74743`
+- Fine borders and separators: Muted Brass `#8F7148`
+
+**Case-specific accent colours (the background system stays consistent):**
+- **Rude Removal / Dexter:** Electric Cyan `#55C8D8` and Machine Orange `#E89545`. Use cyan for machine diagrams, scan lines and timeline ticks; orange for warning indicators and small labels.
+- **One Beer / Tiny Toons:** Faded Mustard `#D8B35B` and Dusty Teal `#668F8C`. Use sparingly for dated broadcast cards, archival tabs and chapter identifiers. Keep the overall card calm and avoid a cheerful treatment that trivialises the segment's subject.
+- **Man's Best Friend / Ren & Stimpy:** Muted Crimson `#B44749` and Bruised Plum `#59465D`. Use crimson for stamps and key dates; plum only in transition shadows or restrained gradient edges.
+
+**Main title card:** midnight navy / charcoal background, cream centred title, aged-amber kicker and divider, with a small red “ARCHIVE / WITHHELD” stamp only when factually appropriate. No full-card red backgrounds.
+
+**Chapter transition card:** same navy foundation and cream text, plus that episode's accent colour as a side rule, short animated underline or corner marker. Use a different transition animation per chapter (tape-stop for Dexter, paper-file flip for Tiny Toons, broadcast cut for Ren & Stimpy), but retain the same typography and safe-area grid.
+
+**Colour balance:** approximately 70% dark neutral, 20% cream / light text, 10% accent. Never use all case accents simultaneously. Maintain contrast and keep text legible over footage.
+
+**Implementation status:** These are the approved design specifications for the documentary, not evidence that a title-card render has already been produced.
