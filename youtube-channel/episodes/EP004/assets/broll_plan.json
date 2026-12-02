@@ -1,11 +1,37 @@
 [
   {
     "id": "section_01",
+    "title": "The suitcase disappears",
+    "query": "airport baggage conveyor in motion",
+    "queries": [
+      "airport baggage handling hall",
+      "checked luggage conveyor airport",
+      "baggage hall machinery"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "conveyor",
+        "airport",
+        "luggage",
+        "handling"
+      ],
+      [
+        "belt",
+        "sorting",
+        "checkin",
+        "terminal",
+        "bag"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "conveyor",
+      "airport",
+      "luggage",
+      "handling"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -22,16 +48,55 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_02",
+    "title": "The tag gives the bag an identity",
+    "query": "airport baggage tag check in bag drop",
+    "queries": [
+      "airport self service bag drop",
+      "airline baggage tag printer",
+      "airport check in luggage weighing"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "tag",
+        "bagdrop",
+        "checkin",
+        "barcode",
+        "airport"
+      ],
+      [
+        "label",
+        "printer",
+        "scale",
+        "counter",
+        "scanner",
+        "luggage"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "tag",
+      "bagdrop",
+      "checkin",
+      "barcode",
+      "airport"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -48,16 +113,55 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_03",
+    "title": "Security is part of the route",
+    "query": "airport checked baggage screening conveyor",
+    "queries": [
+      "airport baggage scanner conveyor",
+      "luggage screening system airport",
+      "baggage inspection conveyor"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "screening",
+        "scanner",
+        "security",
+        "xray",
+        "airport"
+      ],
+      [
+        "conveyor",
+        "luggage",
+        "inspection",
+        "checked",
+        "screening",
+        "terminal"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "screening",
+      "scanner",
+      "security",
+      "xray",
+      "airport"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -74,16 +178,53 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_04",
+    "title": "A conveyor city behind the terminal",
+    "query": "airport baggage handling conveyor system",
+    "queries": [
+      "luggage conveyor merge airport",
+      "baggage belt diverter airport",
+      "airport baggage hall conveyor"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "conveyor",
+        "airport",
+        "luggage",
+        "handling"
+      ],
+      [
+        "belt",
+        "merge",
+        "diverter",
+        "sorting",
+        "terminal",
+        "conveyor"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "conveyor",
+      "airport",
+      "luggage",
+      "handling"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -100,16 +241,55 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_05",
+    "title": "The sorter makes the decision",
+    "query": "airport baggage sorter cross belt",
+    "queries": [
+      "airport baggage tray sorter",
+      "luggage sorting machine airport",
+      "individual carrier baggage system"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "sorter",
+        "sortation",
+        "crossbelt",
+        "airport",
+        "luggage"
+      ],
+      [
+        "tray",
+        "carrier",
+        "diverter",
+        "conveyor",
+        "belt",
+        "sorting"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "sorter",
+      "sortation",
+      "crossbelt",
+      "airport",
+      "luggage"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -126,16 +306,53 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_06",
+    "title": "The waiting room for early bags",
+    "query": "airport early baggage storage system",
+    "queries": [
+      "automated baggage storage conveyor",
+      "airport luggage storage racks",
+      "baggage retrieval system airport"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "storage",
+        "airport",
+        "luggage",
+        "retrieval"
+      ],
+      [
+        "conveyor",
+        "rack",
+        "buffer",
+        "sorting",
+        "terminal",
+        "automated"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "storage",
+      "airport",
+      "luggage",
+      "retrieval"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -152,16 +369,55 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_07",
+    "title": "Building the flight's luggage load",
+    "query": "airport baggage make up area loading containers",
+    "queries": [
+      "airport luggage cart loading",
+      "baggage handling staff sorting bags",
+      "airport ULD baggage containers"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "airport",
+        "loading",
+        "makeup",
+        "container",
+        "luggage"
+      ],
+      [
+        "cart",
+        "uld",
+        "ramp",
+        "ground",
+        "handling",
+        "flight"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "airport",
+      "loading",
+      "makeup",
+      "container",
+      "luggage"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -178,16 +434,55 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_08",
+    "title": "The final handover to the aircraft",
+    "query": "airport baggage loader aircraft hold",
+    "queries": [
+      "airport baggage carts apron",
+      "aircraft cargo hold luggage loading",
+      "ground handling baggage loader"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "aircraft",
+        "airport",
+        "loader",
+        "luggage",
+        "loading"
+      ],
+      [
+        "apron",
+        "ground",
+        "handling",
+        "hold",
+        "cart",
+        "flight"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "aircraft",
+      "airport",
+      "loader",
+      "luggage",
+      "loading"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -204,16 +499,55 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_09",
+    "title": "The carousel is only the end",
+    "query": "airport baggage reclaim carousel moving",
+    "queries": [
+      "airport transfer baggage conveyor",
+      "luggage carousel airport",
+      "airport baggage reclaim hall"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "reclaim",
+        "carousel",
+        "airport",
+        "luggage",
+        "transfer"
+      ],
+      [
+        "arrival",
+        "belt",
+        "conveyor",
+        "terminal",
+        "passenger",
+        "sorting"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "reclaim",
+      "carousel",
+      "airport",
+      "luggage",
+      "transfer"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -230,16 +564,55 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   },
   {
     "id": "section_10",
+    "title": "Four checkpoints, one long journey",
+    "query": "airport baggage tracking operations",
+    "queries": [
+      "airline baggage tracking system",
+      "airport baggage control room",
+      "baggage barcode scanning conveyor"
+    ],
     "count": 5,
     "cutaway_seconds": 12,
     "match_groups": [
-      null,
-      null
+      [
+        "baggage",
+        "tracking",
+        "airport",
+        "airline",
+        "operations",
+        "barcode"
+      ],
+      [
+        "control",
+        "scanner",
+        "handover",
+        "arrival",
+        "loading",
+        "transfer"
+      ]
+    ],
+    "strong_subject_terms": [
+      "baggage",
+      "tracking",
+      "airport",
+      "airline",
+      "operations",
+      "barcode"
     ],
     "min_strong_subject_matches": 2,
     "min_context_matches": 2,
@@ -256,7 +629,17 @@
       "shopping",
       "parcel sorting",
       "postal mail",
-      "warehouse packages"
+      "warehouse packages",
+      "wind farm",
+      "wind turbine",
+      "chainsaw",
+      "woodcutting",
+      "library",
+      "bookshelf",
+      "cocktail",
+      "drink",
+      "ocean",
+      "waterfall"
     ]
   }
 ]
