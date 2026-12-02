@@ -1,0 +1,14 @@
+{
+  "reviewer": "",
+  "reviewed_at": "",
+  "decisions": [
+    {
+      "filename": "",
+      "status": "APPROVED",
+      "reason": "Describe the visible subject, why it matches the intended beat, and any limitations. Use at least 20 characters.",
+      "usage_class": "subject_specific",
+      "ai_generated_status": "REAL_FOOTAGE",
+      "motion_verified": true
+    }
+  ]
+}

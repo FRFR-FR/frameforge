@@ -1,0 +1,262 @@
+[
+  {
+    "id": "section_01",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_02",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_03",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_04",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_05",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_06",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_07",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_08",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_09",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  },
+  {
+    "id": "section_10",
+    "count": 5,
+    "cutaway_seconds": 12,
+    "match_groups": [
+      null,
+      null
+    ],
+    "min_strong_subject_matches": 2,
+    "min_context_matches": 2,
+    "context_only_allowed": false,
+    "context_only_subject_terms": [],
+    "exclude_terms": [
+      "beach",
+      "vacation",
+      "hotel",
+      "packing",
+      "fashion",
+      "closet",
+      "wardrobe",
+      "shopping",
+      "parcel sorting",
+      "postal mail",
+      "warehouse packages"
+    ]
+  }
+]

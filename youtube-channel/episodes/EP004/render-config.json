@@ -1,0 +1,29 @@
+{
+  "episode": "EP004",
+  "title": "The Hidden Machine That Sorts Millions of Airport Bags",
+  "target_resolution": "1280x720",
+  "aspect_ratio": "16:9",
+  "video_codec": "H.264",
+  "audio_codec": "AAC",
+  "target_fps": 24,
+  "runtime_target_minutes": [
+    8,
+    12
+  ],
+  "broll_target_percent": [
+    75,
+    85
+  ],
+  "broll_release_minimum_percent": 70,
+  "graphics_target_percent": [
+    15,
+    25
+  ],
+  "max_source_uses": 1,
+  "narration_provider": "Kokoro-82M",
+  "narration_pipeline": "English",
+  "narration_voice_id": "am_echo",
+  "human_visual_review_required": true,
+  "human_rights_review_required": true,
+  "auto_publish": false
+}

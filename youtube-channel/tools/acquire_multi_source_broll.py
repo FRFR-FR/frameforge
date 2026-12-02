@@ -282,7 +282,11 @@ def relevance(item, section, query):
     minimum_context = int(section.get("min_context_matches", 2))
 
     # Broad tags alone (such as "technology", "chip" or "semiconductor") are not proof.
-    if len(strong_matches) >= minimum_strong and len(context_matches) >= 1:
+    exclude_terms = pix.token_set(" ".join(section.get("exclude_terms", [])))
+    if tokens.intersection(exclude_terms):
+        return None
+
+    if len(strong_matches) >= minimum_strong and len(context_matches) >= minimum_context:
         score = 10000 * len(strong_matches) + 5000 * len(context_matches) + overlap * 250
         return (score + min(int(item["duration"]), 90), "subject-specific", True, True)
 
