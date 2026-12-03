@@ -1,10 +1,13 @@
 # Three Cartoon Episodes That Went Too Far for TV
 ## FrameForge V2 — documentary production brief (research cut)
 
-**Status:** Research and edit blueprint prepared. Not a rendered video.
-**Format target:** 16:9 landscape, 1280×720 minimum preview, 1920×1080 master if the render runner and source quality permit; 24 fps; H.264 MP4; stereo AAC.
-**Target runtime:** 7:30–8:30.
-**Editorial premise:** Three different broadcast histories—not three permanently banned or public-domain episodes.
+> **REBUILD REQUIRED — 3 December 2026:** The previous 7:54 card-led export is rejected as a final documentary because it does not meet the footage-first visual standard. Do not reuse the existing card-led render as the final cut. The new authoritative requirements are in [FF_V2_FOOTAGE_FIRST_EDITING_RULES.md](FF_V2_FOOTAGE_FIRST_EDITING_RULES.md): at least 90% relevant moving footage, no more than 10% static cards/transitions, a high-impact opening in the first 8 seconds, and no source clip reused more than twice.
+>
+> **Rights gate:** This subject uses copyrighted cartoon episodes. Do not build an episode-footage-dominant edit unless the actual intended use is covered by documented written permission/licensing and the rights review is approved. Owning or finding a copy, crediting the studio, or describing the video as commentary is not blanket permission. If the episode footage is not cleared, mark the rebuild **BLOCKED**; do not quietly fall back to static slides or fabricated episode imagery.
+>
+> **Opening direction:** Begin in the first frame with the most surprising cleared scene and a fast sequence of specific visual reveals. The first line must create an accurate curiosity gap; no logo intro, greeting, slow logo sting or monotone setup. The hook must not claim that all three episodes were permanently banned.
+>
+> **Current status:** Research and narration notes remain useful, but a new footage-first shot list, source/rights manifest, clip reuse ledger and coverage report are required before a replacement render can be approved.
 
 ## Working title and packaging
 
