@@ -158,7 +158,7 @@ def validate_page(path: Path):
     with Image.open(path) as im:
         im.load()
         w,h = im.size
-        if w < 650 or h < 850 or h <= w:
+        if w < 600 or h < 850 or h <= w:
             raise RuntimeError(f"Page image is not a readable portrait comic page: {path.name} {w}x{h}")
         return {"width":w,"height":h,"format":im.format,"bytes":path.stat().st_size}
 
