@@ -307,12 +307,13 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
             "id":rec["asset_id"],"uri":"sources/"+Path(rec["path"]).name,
             "media_type":"image","label":f"{source['story']} — page {page_no}",
             "metadata":{"width":rec["technical"]["width"],"height":rec["technical"]["height"],
-                        "size_bytes":rec["technical"]["bytes"],"mime_type":"image/jpeg"},
+                        "size_bytes":rec["technical"]["bytes"]},
             "provenance":{"source_type":"public_domain","source_url":rec["source_url"],
                           "source_title":source["book"],"creator":source["creator"],
                           "provider":"ComicBookPlus public reader","acquired_at":now,
                           "notes":source["source_note"]},
             "rights":{"status":"approved","attribution_required":True,
+                      "attribution_text":f"{source['book']} — {source['story']}, by {source['creator']}; scan source: ComicBookPlus public reader ({source['issue_url']}).",
                       "review_basis":rights_basis,"reviewed_by":"FrameForge source research",
                       "reviewed_at":now,"restrictions":[
                           "Original Golden Age page only; no modern redesigns, reprints, recolouring or adaptations.",
@@ -330,7 +331,7 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
         p=out/name
         assets.append({"id":aid,"uri":name,"media_type":"audio","label":label,
             "metadata":{"size_bytes":p.stat().st_size,"sample_rate":48000,"channels":2,
-                        "mime_type":"audio/wav" if p.suffix==".wav" else "audio/flac"},
+                        "codec":"pcm_s16le" if p.suffix==".wav" else "flac"},
             "provenance":{"source_type":"procedural","creator":"FrameForge V2","provider":"FrameForge V2",
                           "acquired_at":now,"notes":"Original narration or soundtrack synthesized for this documentary."},
             "rights":{"status":"approved","attribution_required":False,
@@ -392,7 +393,7 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
                             "No source page reused more than twice.","No modern adaptations, character redesigns or franchise artwork."]},
         "research":{"sources":[{"id":s["key"],"url":s["issue_url"],"title":s["book"],
                    "publisher":"Centaur / Comics Magazine Company","retrieved_at":now,
-                   "source_type":"comic_scan","access_status":"public_reader","confidence":"high",
+                   "source_type":"primary","access_status":"public","confidence":"high",
                    "notes":s["source_note"]} for s in sources],
                    "claims":[],"researched_at":now}
     }
@@ -406,11 +407,7 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
     manifest={
         "manifest_format":"frameforge-media-manifest","schema_version":1,
         "project_id":"ffv2-"+project["slug"]+"-5min","generated_at":now,
-        "coverage":{"total_runtime_seconds":300,"moving_page_seconds":300,
-                    "static_card_seconds":0,"moving_coverage_percent":100.0,
-                    "static_card_percent":0.0},
-        "source_page_usage":ledger,
-        "max_source_page_uses":max(ledger.values()),
+        "notes":"All 300 seconds use moving original comic-page footage; no static card timeline segments. Page-level reuse is audited in clip-use-ledger.json. Attribution and territorial limits are recorded on every external page asset.",
         "assets":assets
     }
     (out/"media_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
