@@ -1,51 +1,42 @@
-# Golden Age superhero documentary research and rights dossier
-**Projects:** The Clock (5 min); Amazing-Man (5 min)
-**Prepared:** 2026-12-03
-**Status:** Research / narration package only — not a rendered or cleared final video.
+# Amazing-Man — source research and rights record
 
-## The Clock — verified story sources
-1. Digital Comic Museum, Funny Picture Stories v1 #1 (Nov. 1936), scan listing and story contents. It lists “Alias the Clock,” a seven-page story, and states its comics are individually researched by staff/community for public-domain status:
-   https://digitalcomicmuseum.com/index.php?dlid=34736
-   https://digitalcomicmuseum.com/
-2. Grand Comics Database issue record for Funny Picture Stories v1 #1; credits George Brenner for script, pencils and inks on “The Clock”; synopsis: The Clock captures a night-watchman involved in a jewel heist:
-   https://www.comics.org/issue/141/
-3. Grand Comics Database, Feature Funnies #3 (1937); seven-page Clock story credited to George Brenner; synopsis describes the Orchid asking for help against a protection racket:
-   https://www.comics.org/issue/242/
-4. Cosmic Teams character history: first appearances, Brian O’Brien identity, early publication history, discussion of the “first masked hero” claim, Brenner and later revival:
-   https://www.cosmicteams.com/quality/profiles/Clock.html
-5. DCU Guide, Feature Funnies #3 contents and credits:
-   https://dcuguide.com/Feature_Funnies_3
+**Character:** John Aman / Amazing-Man
+**Planned runtime:** 5:00
+**Research status:** Original ten-page origin story identified; renderer will validate every retrieved page image.
 
-## Amazing-Man — verified story sources
-1. ComicBook Experience exhibition: Amazing-Man Comics launched in 1939 from Centaur; creator Bill Everett; John Aman trained by a secretive order in Tibet; powers and character context:
-   https://comicbookexperience.com/exhibition/artifact/amazing-man
-2. Wikimedia Commons, Amazing Man Comics #5 complete 70-page scan. The page identifies Internet Archive identifier AmazingManComics005A and labels the US work public domain due to non-renewal:
-   https://commons.wikimedia.org/wiki/File:Amazing_Man_5.djvu
-3. Wikimedia Commons, Amazing man.png, public-domain determination by non-renewal:
-   https://commons.wikimedia.org/wiki/File:Amazing_man.png
-4. Digital Comic Museum, Amazing-Man Comics #10, March 1940, 68-page scan. The museum describes its public-domain verification process:
-   https://digitalcomicmuseum.com/index.php?dlid=3517
-5. Grand Comics Database, Amazing-Man Comics #11 issue record, including Bill Everett cover credit:
-   https://www.comics.org/issue/720/
+## Primary source selected for the video
+**Amazing-Man Comics #5**, September 1939, Centaur Publications.
+- ComicBookPlus issue: https://comicbookplus.com/?dlid=13624
+- Wikimedia Commons complete issue scan and U.S. copyright status: https://commons.wikimedia.org/wiki/File:Amazing_Man_5.djvu
+- Internet Archive identifier referenced by the scan: AmazingManComics005A
+- First story: “Origin of Amazing-Man,” ten pages.
+- Creator credit: Bill Everett — script, pencils, inks and lettering.
+- Story details: John Aman is raised by the Council of Seven in Tibet; Nika gives him an invisibility formula; the original story associates his disappearance with a visible green mist. Later stories further develop the transformation motif.
+- Reader page image base: `https://box01.comicbookplus.com/viewer/41/4112cb87b7f1c109b02630a9d0def67c/{page}.jpg`
+- Reader page indices: 2–11 (zero-based), each used twice in a separate pass to create moving, vertical page browsing.
 
-## Rights / territory cautions
-- Digital Comic Museum states that its staff/community research the individual Golden Age comic books it lists as public domain. This is useful evidence, not a substitute for preserving each exact issue record and rights rationale.
-- Wikimedia Commons labels the complete Amazing Man #5 scan public domain in the United States because copyright was not renewed. The page itself warns that some countries use author-life terms and may still protect works.
-- South African term calculations must be done for each relevant contribution and publication. Do not claim worldwide public domain solely from a US non-renewal label. For a work of joint authorship, investigate the last surviving relevant author; identify writers, pencillers, inkers, colourists and letterers where possible.
-- Do not use later revivals, modern character designs, modern collected editions, logos, covers, or adaptations unless separately cleared.
-- Public-domain status of an underlying comic does not automatically clear a modern scan, restoration, recolouring, translation, or reprint. Prefer scans whose own licence/status and provenance are documented.
-- Avoid reproducing long dialogue or extensive verbatim text. Use short critical excerpts only where justified; narrate in original words.
+## Further research, not used as source footage
+- Amazing-Man Comics #6 (October 1939), “Aman the Amazing-Man,” includes a continuation credited to Bill Everett: https://comicbookplus.com/?dlid=36326
+- Amazing-Man Comics #7 (November 1939) includes a later Green Mist story with additional creators: https://comicbookplus.com/?dlid=58186
+These are listed only as research leads; neither issue is included in the present video's source manifest. This avoids implying that one creator's life+50 date clears every contribution.
 
-## Recommended visual/source acquisition
-- Clock: prioritize the exact 1936 Funny Picture Stories v1 #1 scan (Digital Comic Museum); use Feature Funnies #3 (1937) only after finding and documenting a matching scan with an independently verified rights record. GCD records support factual story descriptions, not reuse rights for scans.
-- Amazing-Man: use the Wikimedia Commons full issue #5 scan and Digital Comic Museum issue #10 scan. Keep exact page-level attribution and rights notes.
-- Supplement with original non-infringing animated city/noir scenes, 1930s print-shop and newsstand recreations, abstract green-mist transformations, and animated timeline/issue-cover movement. Clearly label recreations; never pass them off as authentic archival footage.
-- No source comic page should be used more than twice. Track page IDs and timestamps in a clip ledger.
+## Creator / territory analysis
+Bill Everett died on 27 February 1973. Under South African Copyright Act 1978, section 3(2)(a), literary/artistic contributions generally receive life-plus-50 protection. The term for Everett's original contribution expired on 31 December 2023, so that original work is in the South African public domain from 1 January 2024, subject to the issue's recorded credits and the possibility of any additional later contributors in the specific reproduced material.
 
-## Production gates
-- 1280x720, 24fps, 5 minutes each, Kokoro Echo narration, no captions.
-- First 8 seconds: exciting, truthful cold open, topic-specific action, no logo-first opening.
-- Minimum 90% runtime relevant moving footage/full-motion scene work; maximum 10% static cards and transitions.
-- No source clip/page reused more than twice.
-- Centered topic transitions; one headline; no overlapping text.
-- Do not render or publish until the exact source files, rights manifests, reuse ledger, visual coverage report, and final technical/creative QA pass.
+Wikimedia Commons labels the original 1939 issue #5 public domain in the United States due to copyright non-renewal and explicitly warns that this result is territorial. That U.S. record is a useful, issue-specific source. It does not clear all scans, reprints, restorations, translations, later stories, modern designs or other territories.
+
+ComicBookPlus provides a public page reader and describes its archive as public-domain material. Public reading access alone is not a general commercial licence. Preserve the exact source URL, issue number, page index, creator credits and source-host metadata in the FrameForge manifest.
+
+## Production method
+- Download only the ten origin-story pages listed above.
+- Reject malformed, low-resolution, non-portrait or HTML/error responses.
+- Animate each page with top-to-bottom motion; do not create static cards in place of footage.
+- Use original Echo narration, synthesised music and original page-turn SFX. Do not sample original comic audio (none is used).
+- No page is allocated more than twice. The build emits a reuse ledger and a 100%-moving-coverage record.
+- The documentary is a motion-comic history video, not an animated TV episode.
+
+## Credits / references
+- ComicBookPlus Amazing-Man Comics #5: https://comicbookplus.com/?dlid=13624
+- Wikimedia Commons Amazing-Man Comics #5: https://commons.wikimedia.org/wiki/File:Amazing_Man_5.djvu
+- ComicBook Experience history: https://comicbookexperience.com/exhibition/artifact/amazing-man
+- South African Copyright Act 1978: https://www.gov.za/documents/copyright-act-12-1978
