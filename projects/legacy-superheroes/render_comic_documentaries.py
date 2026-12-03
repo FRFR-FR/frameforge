@@ -43,15 +43,15 @@ PROJECTS = {
              "source_note":"Two-page additional Clock story in the same November 1936 newsstand month; the issue contents credit George Brenner."}
         ],
         "main_plan":[
-            ("clock-fps1",2,1),
+            ("clock-fps1",2,1),("clock-fps1",2,2),
             ("clock-fps1",3,1),("clock-fps1",3,2),
             ("clock-fps1",4,1),("clock-fps1",4,2),
             ("clock-fps1",5,1),("clock-fps1",5,2),
             ("clock-fps1",6,1),("clock-fps1",6,2),
             ("clock-fps1",7,1),("clock-fps1",7,2),
-            ("clock-fps1",8,1),
-            ("clock-fp6",27,1),("clock-fp6",28,1),
-            ("clock-fp6",27,2),("clock-fp6",28,2)
+            ("clock-fps1",8,1),("clock-fps1",8,2),
+            ("clock-fp6",27,1),("clock-fp6",27,2),
+            ("clock-fp6",28,1),("clock-fp6",28,2)
         ],
         "hook_page":("clock-fps1",2),
         "outro_page":("clock-fp6",28),
