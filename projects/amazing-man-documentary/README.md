@@ -1,20 +1,32 @@
-# Amazing-Man — documentary production package
+# Amazing-Man — five-minute FrameForge V2 documentary
 
-**Target:** 5:00, 1280×720, 24fps, landscape, Kokoro Echo narration, no captions.
-**Current state:** Research and narration drafted. No MP4 has been rendered or approved.
+**Target:** 5:00 · 1280×720 · 24fps · H.264/AAC · Kokoro Echo · no captions.
+**Visual format:** Original comic pages animated as moving footage. Every page is browsed vertically from top to bottom. No static slideshow.
 
-## Story angle
-“The Forgotten Hero Who Could Become a Green Mist” — John Aman, the Council of Seven origin, Bill Everett’s early superhero work, the unusual green-mist power, and why this Golden Age character is worth rediscovering.
+## Story / hook
+**Title:** “The Forgotten Hero Who Left a Green Mist”
 
-## Primary comic material
-- Amazing-Man Comics #5 complete scan (70 pages), US public-domain non-renewal listing: https://commons.wikimedia.org/wiki/File:Amazing_Man_5.djvu
-- Internet Archive source identifier: AmazingManComics005A
-- Amazing-Man Comics #10 (March 1940), Digital Comic Museum listing: https://digitalcomicmuseum.com/index.php?dlid=3517
-- ComicBook Experience history: https://comicbookexperience.com/exhibition/artifact/amazing-man
-- GCD issue/cover record for #11: https://www.comics.org/issue/720/
+The opening eight seconds land directly on the original Amazing-Man comic art with centred title treatment. The story follows John Aman, the Council of Seven, Nika and the Great Question, the invisibility formula, the green mist, and Bill Everett's early superhero storytelling.
 
-## Visual plan
-Use page/panel animation from the exact original scans, original motion-led green-mist reconstructions, animated 1939 publication timeline, and period comic-print atmosphere. Label reconstructions. Do not use later redesigns, reprints, recolourings or adaptations unless separately cleared.
+## Exact comic material used
+**Amazing-Man Comics #5** (September 1939), “Origin of Amazing-Man,” ten pages, credited to Bill Everett for script, pencils, inks and lettering.
+- ComicBookPlus issue page: https://comicbookplus.com/?dlid=13624
+- Wikimedia Commons complete scan / US copyright non-renewal record: https://commons.wikimedia.org/wiki/File:Amazing_Man_5.djvu
+- Reader page image source: `https://box01.comicbookplus.com/viewer/41/4112cb87b7f1c109b02630a9d0def67c/{page}.jpg`
+- Reader page indices used: 2–11 (zero-based), each page appears no more than twice.
 
-## Rights
-The #5 Commons listing identifies US public-domain status due to non-renewal and explicitly warns that some territories may still protect works. Digital Comic Museum describes its listed Golden Age comics as individually researched. Preserve each scan’s exact metadata, source and page-level use ledger. South African term calculations must consider all relevant creators and any modern scan/restoration. No final render until a documented territory-specific rights assessment and all asset provenance records pass.
+The renderer does not use later character redesigns, modern reprints, adaptations, logos or cover art from later periods.
+
+## Rights assessment and limits
+Bill Everett died on 27 February 1973. Under South Africa's Copyright Act 1978, section 3(2)(a), the life-plus-50 term for his original literary/artistic contributions ended on 31 December 2023; his original contribution is in the South African public domain from 1 January 2024, subject to confirming the exact issue credit and no later contributors' protected work.
+
+Wikimedia Commons records the original #5 issue as public domain in the United States due to non-renewal, while warning that public-domain status can differ by country. The scan host/reproduction status is recorded separately; do not assume this grants global rights to all later scans, restorations or reprints. Keep publication territorial status attached to the project.
+
+## Editorial gates
+- 100% moving comic-page footage in this edit; no static title cards.
+- No source page used more than twice, proven by JSON ledger.
+- First eight seconds use an energetic factual cold open.
+- Vertical page browsing only; original page-turn SFX and original score.
+- Full-decode and 720p/24fps/AAC QA; editable FrameForge V2 project and attribution manifest delivered with the MP4.
+
+**Build status:** Production workflow and source package are being prepared. This file is not evidence of a completed render.
