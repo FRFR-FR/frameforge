@@ -111,10 +111,10 @@ jobs:
           from pathlib import Path
 
           jobs = [
-              ("the-clock", "the-clock-before-batman-5min-720p.mp4", 18),
-              ("amazing-man", "amazing-man-green-mist-5min-720p.mp4", 20),
+              ("the-clock", "the-clock-documentary", "the-clock-before-batman-5min-720p.mp4", 18),
+              ("amazing-man", "amazing-man-documentary", "amazing-man-green-mist-5min-720p.mp4", 20),
           ]
-          for folder, filename, expected_segments in jobs:
+          for folder, project_folder, filename, expected_segments in jobs:
               root = Path("build") / folder
               report = json.loads((root / "render-report.json").read_text(encoding="utf-8"))
               manifest = json.loads((root / "media_manifest.json").read_text(encoding="utf-8"))
@@ -142,9 +142,9 @@ jobs:
               assert a["codec_name"] == "aac" and a["sample_rate"] == "48000" and a["channels"] == 2, (folder,a)
               assert abs(float(probe["format"]["duration"]) - 300.0) <= .75, (folder,probe["format"])
               subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-i",str(video),"-f","null","-"],check=True)
-              (root/"README.md").write_text(Path("projects/"+folder+"/README.md").read_text(encoding="utf-8"),encoding="utf-8")
-              (root/"research-rights.md").write_text(Path("projects/"+folder+"/research-rights.md").read_text(encoding="utf-8"),encoding="utf-8")
-              (root/"narration.txt").write_text(Path("projects/"+folder+"/narration.txt").read_text(encoding="utf-8"),encoding="utf-8")
+              (root/"README.md").write_text(Path("projects/"+project_folder+"/README.md").read_text(encoding="utf-8"),encoding="utf-8")
+              (root/"research-rights.md").write_text(Path("projects/"+project_folder+"/research-rights.md").read_text(encoding="utf-8"),encoding="utf-8")
+              (root/"narration.txt").write_text(Path("projects/"+project_folder+"/narration.txt").read_text(encoding="utf-8"),encoding="utf-8")
               print(folder.upper()+" FINAL MP4 PASS")
               print("Duration: %.3fs | size: %.2f MB | page segments: %d | maximum page reuse: %d" % (
                   float(probe["format"]["duration"]), video.stat().st_size/1048576,
