@@ -15,11 +15,12 @@
 ## 2. Copyright and source-footage gate
 
 - A video found online, a public YouTube upload, a streaming subscription, a purchased episode, a source credit or a "no infringement intended" disclaimer does **not** by itself grant permission to reuse the footage.
-- For substantial or episode-dominant use of copyrighted cartoon footage, require a documented written licence or permission that covers the intended edit, excerpt quantity/duration, platform, territory, monetisation and publication period. Record the permission reference and restrictions in the asset manifest.
-- Limited criticism/review excerpts may be legally different from a compilation that substitutes for the original programme. Do not assume that a criticism/review purpose permits a 90%-episode-footage edit. Fair-dealing/fair-use decisions are fact-specific; rights review must be performed for the actual edit and applicable territory.
+- For substantial or episode-dominant use of copyrighted cartoon footage, require either (a) a documented written licence/permission covering the actual edit, excerpt quantity/duration, platform, territory, monetisation and publication period; or (b) a documented, project-specific legal review identifying the statutory exception relied on in each relevant jurisdiction and analysing the actual edit. Record the permission or exception basis, reviewer, territory and restrictions in the asset manifest.
+- Criticism, review, commentary and news reporting may be relevant to statutory exceptions, but they do not automatically clear any particular amount of footage. For example, US fair use is a fact-specific four-factor analysis, including the amount/substantiality used and the effect on the potential market; it has no universal safe percentage. A target of 90% episode footage is not automatically lawful or unlawful solely from that percentage.
+- Do not treat a proposed or unenacted amendment as current law. Check the current legislation and the applicable jurisdiction before relying on an exception.
 - Never rip streams, bypass DRM, evade access controls or use private/login-only material without authorisation.
 - Imported footage remains pending until a reviewer records its source, creator/rightsholder, rights basis, permitted use, restrictions, credit text, reviewer and review date. Unknown, pending, restricted or rejected media blocks the final render.
-- If the requested episode footage is not cleared, **stop and report the blocker**. Do not silently replace it with slides, generic footage, AI imagery or lookalike character art. Offer a re-scoped cut using cleared footage and original non-infringing visuals instead.
+- If neither a documented licence/permission nor a documented, applicable legal exception review clears the requested use, **stop and report the blocker**. Do not silently replace it with slides, generic footage, AI imagery or lookalike character art. Offer a re-scoped cut using cleared footage and original non-infringing visuals instead.
 - No percentage target overrides a licence restriction or a legal limit.
 
 ## 3. Clip reuse limit
