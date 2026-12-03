@@ -118,6 +118,7 @@ jobs:
               root = Path("build") / folder
               report = json.loads((root / "render-report.json").read_text(encoding="utf-8"))
               manifest = json.loads((root / "media_manifest.json").read_text(encoding="utf-8"))
+              ledger = json.loads((root / "clip-use-ledger.json").read_text(encoding="utf-8"))
               video = root / filename
               assert report["status"] == "PASS", (folder, report)
               assert report["duration_seconds"] >= 299.25 and report["duration_seconds"] <= 300.75, (folder, report)
@@ -127,9 +128,9 @@ jobs:
               assert report["static_card_percent"] == 0.0, (folder, report)
               assert report["page_segment_count"] == expected_segments, (folder, report)
               assert report["max_source_page_uses"] <= 2, (folder, report)
-              assert manifest["coverage"]["moving_coverage_percent"] >= 90.0, (folder, manifest["coverage"])
-              assert manifest["coverage"]["static_card_percent"] <= 10.0, (folder, manifest["coverage"])
-              assert manifest["max_source_page_uses"] <= 2, (folder, manifest)
+              assert report["moving_coverage_percent"] >= 90.0, (folder, report)
+              assert report["static_card_percent"] <= 10.0, (folder, report)
+              assert max(ledger.values()) <= 2, (folder, ledger)
               assert video.is_file() and video.stat().st_size > 1_000_000, (folder, str(video))
               probe = json.loads(subprocess.check_output([
                   "ffprobe", "-v", "error", "-show_entries",
