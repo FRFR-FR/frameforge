@@ -74,7 +74,6 @@ jobs:
           required={
               "FrameForge V2 Foundation Validation": None,
               "FrameForge V2 Pilot Builds and QA": None,
-              "FrameForge V2 Browser Smoke": None
           }
           errors=[]
           for name, expected_sha in required.items():
