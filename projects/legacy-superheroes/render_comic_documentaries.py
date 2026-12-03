@@ -102,38 +102,57 @@ def font(size):
     return ImageFont.load_default()
 
 def download_page(url: str, dest: Path, referer: str):
+    """Download and validate a full-resolution portrait page.
+
+    Do not use a fixed 30 KB threshold: some valid JPEG pages from the
+    ComicBookPlus reader are heavily compressed and can be smaller. The
+    decoded image dimensions and complete pixel decode are the quality gate.
+    """
     dest.parent.mkdir(parents=True,exist_ok=True)
-    if dest.is_file() and dest.stat().st_size > 30000:
+
+    # A cached file is reusable only if it is a decodable, full-size portrait.
+    if dest.is_file() and dest.stat().st_size >= 5000:
         try:
-            with Image.open(dest) as im:
-                im.verify()
+            validate_page(dest)
             return
         except Exception:
             dest.unlink(missing_ok=True)
+
     last = None
     for attempt in range(5):
+        temp = dest.with_suffix(".download")
         try:
             req = urllib.request.Request(url,headers={
-                "User-Agent":"Mozilla/5.0 (compatible; FrameForgeV2/1.0; documentary production)",
+                "User-Agent":"Mozilla/5.0 (compatible; FrameForgeV2/1.1; documentary production)",
                 "Referer":referer,
-                "Accept":"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
+                "Accept":"image/jpeg,image/png,image/webp,image/*;q=0.9,*/*;q=0.5"
             })
             with urllib.request.urlopen(req,timeout=90) as response:
-                content_type = response.headers.get("Content-Type","")
-                raw = response.read()
-            if "image" not in content_type.lower() or len(raw) < 30000:
-                raise RuntimeError(f"Unexpected reader response: {content_type}, {len(raw)} bytes")
-            temp = dest.with_suffix(".download")
+                content_type = (response.headers.get("Content-Type","").split(";",1)[0].strip().lower())
+                raw = response.read(25_000_001)
+
+            if len(raw) < 5000:
+                raise RuntimeError(f"Reader response is too small to be a full comic page: {content_type or 'unknown MIME'}, {len(raw)} bytes")
+            if len(raw) > 25_000_000:
+                raise RuntimeError(f"Comic page exceeds the 25 MB safety limit: {len(raw)} bytes")
+
+            # MIME headers can be misleading, so Pillow decoding and portrait
+            # dimensions are authoritative. Reject HTML/error pages even when
+            # the server labels them as JPEG.
             temp.write_bytes(raw)
-            with Image.open(temp) as im:
-                im.verify()
+            technical = validate_page(temp)
+            if technical["format"] != "JPEG":
+                raise RuntimeError(f"Expected a JPEG page from the .jpg reader URL, received {technical['format']} ({content_type or 'unknown MIME'})")
             temp.replace(dest)
+            print(f"Validated source page: {technical['width']}x{technical['height']} JPEG, {technical['bytes']} bytes (HTTP {content_type or 'MIME unavailable'})",flush=True)
             return
         except Exception as exc:
             last = exc
+            temp.unlink(missing_ok=True)
             dest.unlink(missing_ok=True)
-            time.sleep(min(20,2*(attempt+1)))
-    raise RuntimeError(f"Could not retrieve source page {url}: {last}")
+            if attempt < 4:
+                time.sleep(min(20,2*(attempt+1)))
+    raise RuntimeError(f"Could not retrieve a full-resolution source page {url}: {last}")
 
 def validate_page(path: Path):
     with Image.open(path) as im:
@@ -216,6 +235,10 @@ def render_page(page_path: Path, dest: Path, frames: int, zoom=1.0, title_lines=
 def make_page_plan(project, page_assets):
     n = len(project["main_plan"])
     total = project["story_frames"]
+    if n <= 0:
+        raise RuntimeError("Documentary page plan is empty; refusing a blank render.")
+    if total != TOTAL_FRAMES:
+        raise RuntimeError(f"Expected exactly {TOTAL_FRAMES} story frames, found {total}")
     base = total//n
     extra = total% n
     clips = []
@@ -402,8 +425,8 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
     for item in clips:
         rec=page_assets[(item["source_key"],item["page_no"])]
         ledger[rec["asset_id"]]=ledger.get(rec["asset_id"],0)+1
-    ledger[hook_rec["asset_id"]]=ledger.get(hook_rec["asset_id"],0)+1
-    ledger[outro_rec["asset_id"]]=ledger.get(outro_rec["asset_id"],0)+1
+    # The hook and outro are overlays on the first/last timeline clips.
+    # They do not create additional source-page uses.
     manifest={
         "manifest_format":"frameforge-media-manifest","schema_version":1,
         "project_id":"ffv2-"+project["slug"]+"-5min","generated_at":now,
