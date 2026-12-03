@@ -17,8 +17,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Retired legacy renderer: it creates a card-led video and cannot meet the new
+  # footage-first standard. Keep disabled until the scene-footage compositor,
+  # rights manifest, clip-reuse ledger and 90/10 coverage QA are implemented.
   render-documentary:
-    name: Narrate, animate, mix and validate the documentary
+    if: ${{ false }}
+    name: DISABLED — legacy card-led renderer does not meet footage-first rules
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
