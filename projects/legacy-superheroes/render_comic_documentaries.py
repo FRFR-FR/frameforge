@@ -33,18 +33,30 @@ PROJECTS = {
              "creator":"George Brenner","role":"script, pencils and inks",
              "creator_death":"1952-09-13","territory_term_end":"2002-12-31",
              "story":"Alias the Clock / The Clock","story_pages":[2,3,4,5,6,7,8],
-             "source_note":"Seven-page first Clock story; page order checked against issue contents and story index."}
+             "source_note":"Seven-page first Clock story; page order checked against issue contents and story index."},
+            {"key":"clock-fp6","book":"Funny Pages v1 #6","date":"November 1936",
+             "base":"https://box01.comicbookplus.com/viewer/b0/b085aeb78ed9284b41a7e0c7e184758f/",
+             "issue_url":"https://comicbookplus.com/?dlid=20225","first_page":27,"last_page":28,
+             "creator":"George Brenner","role":"script, pencils and inks",
+             "creator_death":"1952-09-13","territory_term_end":"2002-12-31",
+             "story":"The Clock","story_pages":[27,28],
+             "source_note":"Two-page additional Clock story in the same November 1936 newsstand month; the issue contents credit George Brenner."}
         ],
         "main_plan":[
-            ("clock-fps1",2,1),("clock-fps1",3,1),("clock-fps1",3,2),
-            ("clock-fps1",4,1),("clock-fps1",4,2),("clock-fps1",5,1),
-            ("clock-fps1",5,2),("clock-fps1",6,1),("clock-fps1",6,2),
-            ("clock-fps1",7,1),("clock-fps1",7,2),("clock-fps1",8,1)
+            ("clock-fps1",2,1),
+            ("clock-fps1",3,1),("clock-fps1",3,2),
+            ("clock-fps1",4,1),("clock-fps1",4,2),
+            ("clock-fps1",5,1),("clock-fps1",5,2),
+            ("clock-fps1",6,1),("clock-fps1",6,2),
+            ("clock-fps1",7,1),("clock-fps1",7,2),
+            ("clock-fps1",8,1),
+            ("clock-fp6",27,1),("clock-fp6",28,1),
+            ("clock-fp6",27,2),("clock-fp6",28,2)
         ],
         "hook_page":("clock-fps1",2),
-        "outro_page":("clock-fps1",8),
-        "hook_frames":192,"outro_frames":288,
-        "story_frames":6720
+        "outro_page":("clock-fp6",28),
+        "hook_seconds":8,"outro_seconds":12,
+        "story_frames":7200
     },
     "amazing-man": {
         "slug": "amazing-man",
@@ -66,8 +78,8 @@ PROJECTS = {
         "main_plan":[],
         "hook_page":("amazing5",2),
         "outro_page":("amazing5",11),
-        "hook_frames":192,"outro_frames":288,
-        "story_frames":6720
+        "hook_seconds":8,"outro_seconds":12,
+        "story_frames":7200
     }
 }
 
@@ -139,7 +151,7 @@ def prepare_sources(project, out):
         record = dict(source)
         record["pages"] = {}
         wanted = set(source["story_pages"])
-        if project["slug"] == "the-clock":
+        if project["slug"] == "the-clock" and source["key"] == "clock-fps1":
             wanted.update([2,3,4,5,6,7,8])
         for page_no in sorted(wanted):
             key = f"{source['key']}-page-{page_no:02d}"
@@ -156,7 +168,7 @@ def prepare_sources(project, out):
         records.append(record)
     return records,page_assets
 
-def frame_filter(frames:int, zoom:float, title_lines=None, title_seconds=None):
+def frame_filter(frames:int, zoom:float, title_lines=None, title_mode=None):
     progress = f"min(1,on/{max(1,frames-1)})"
     z = f"{zoom:.4f}"
     y_expr = f"(ih-oh/zoom)*{progress}"
@@ -170,26 +182,31 @@ def frame_filter(frames:int, zoom:float, title_lines=None, title_seconds=None):
     ]
     if title_lines:
         first, second = title_lines
+        duration = frames/FPS
+        if title_mode == "hook":
+            start, end = 0.55, min(8.0,duration-0.3)
+        else:
+            start, end = max(0.4,duration-12.0), max(0.8,duration-0.35)
         chain.append(
             "drawtext=fontfile="+FONT+":text='"+first.replace("'","")+"':"
             "fontcolor=white:fontsize=55:x=(w-text_w)/2:y=h*0.37:"
             "box=1:boxcolor=black@0.62:boxborderw=20:"
-            "enable='between(t,0.7,%.3f)'" % max(1.0,title_seconds-0.7)
+            "enable='between(t,%.3f,%.3f)'" % (start,end)
         )
         chain.append(
             "drawtext=fontfile="+FONT+":text='"+second.replace("'","")+"':"
             "fontcolor=0xffe6b8:fontsize=24:x=(w-text_w)/2:y=h*0.53:"
             "box=1:boxcolor=black@0.50:boxborderw=12:"
-            "enable='between(t,1.0,%.3f)'" % max(1.2,title_seconds-0.8)
+            "enable='between(t,%.3f,%.3f)'" % (start,end)
         )
     chain += [f"fade=t=in:st=0:d=0.18",
               f"fade=t=out:st={max(0.0,frames/FPS-0.24):.3f}:d=0.22",
               "format=yuv420p"]
     return ",".join(chain)
 
-def render_page(page_path: Path, dest: Path, frames: int, zoom=1.0, title_lines=None):
+def render_page(page_path: Path, dest: Path, frames: int, zoom=1.0, title_lines=None, title_mode=None):
     seconds = frames/FPS
-    vf = frame_filter(frames,zoom,title_lines,seconds if title_lines else None)
+    vf = frame_filter(frames,zoom,title_lines,title_mode)
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",
          "-loop","1","-framerate",str(FPS),"-t",f"{seconds:.6f}","-i",str(page_path),
          "-vf",vf,"-frames:v",str(frames),"-r",str(FPS),
@@ -197,10 +214,6 @@ def render_page(page_path: Path, dest: Path, frames: int, zoom=1.0, title_lines=
          "-pix_fmt","yuv420p","-movflags","+faststart",str(dest)])
 
 def make_page_plan(project, page_assets):
-    cover = project["hook_page"]
-    outro = project["outro_page"]
-    hook_rec = page_assets[cover]
-    outro_rec = page_assets[outro]
     n = len(project["main_plan"])
     total = project["story_frames"]
     base = total//n
@@ -215,12 +228,11 @@ def make_page_plan(project, page_assets):
         clips.append({
             "kind":"page","asset_id":rec["asset_id"],"path":rec["path"],
             "source_key":source_key,"page_no":page_no,"pass":pass_no,
-            "frames":frames,"start_frame":project["hook_frames"]+cursor,
-            "zoom":1.0 if pass_no == 1 else 1.075
+            "frames":frames,"start_frame":cursor,
+            "zoom":1.0 if pass_no == 1 else 1.075,
+            "hook":i==0,"outro":i==n-1
         })
         cursor += frames
-    usage[hook_rec["asset_id"]] += 1
-    usage[outro_rec["asset_id"]] += 1
     if cursor != total:
         raise RuntimeError(f"Page plan is {cursor} frames, expected {total}")
     if max(usage.values()) > 2:
@@ -338,19 +350,15 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
             ],
             "notes":notes
         }
-    hook_key=project["hook_page"]
-    hook_rec=page_assets[hook_key]
-    visual_clips.append(make_clip(hook_rec,0,project["hook_frames"],1.0,"clip-hook",
-        "Eight-second cold open over original comic page; vertical page pan, centred headline overlay."))
     for i,item in enumerate(clips):
         rec=page_assets[(item["source_key"],item["page_no"])]
+        note="Original full comic page with top-to-bottom vertical browsing motion."
+        if item["hook"]:
+            note="First moving comic page carries an eight-second centred high-impact hook."
+        if item["outro"]:
+            note="Final moving comic page carries a twelve-second centred closing title."
         visual_clips.append(make_clip(rec,item["start_frame"],item["frames"],item["zoom"],
-            f"clip-page-{i+1:03d}","Original full comic page with top-to-bottom vertical browsing motion."))
-    outro_key=project["outro_page"]
-    outro_rec=page_assets[outro_key]
-    visual_clips.append(make_clip(outro_rec,TOTAL_FRAMES-project["outro_frames"],
-        project["outro_frames"],1.04,"clip-outro",
-        "Moving final comic page with a single centred closing title; no static slide."))
+            f"clip-page-{i+1:03d}",note))
     def audio_clip(ident,gain):
         return {"id":"clip-"+ident,"kind":"asset","asset_id":ident,"start_frame":0,
                 "duration_frames":TOTAL_FRAMES,"enabled":True,
@@ -449,29 +457,18 @@ def render(project, out):
     out.mkdir(parents=True,exist_ok=True)
     sources,page_assets=prepare_sources(project,out)
     clips,usage=make_page_plan(project,page_assets)
-    if project["slug"]=="the-clock":
-        # Page 2 and page 8 are each used once in the main sequence plus once in hook/outro.
-        if len(clips)!=12 or max(usage.values())>2:
-            raise RuntimeError(f"Clock page plan failed: {len(clips)} segments, usage {dict(usage)}")
-    else:
-        if len(clips)!=18 or max(usage.values())>2:
-            raise RuntimeError(f"Amazing-Man page plan failed: {len(clips)} segments, usage {dict(usage)}")
+    expected = 18 if project["slug"]=="the-clock" else 20
+    if len(clips)!=expected or max(usage.values())>2:
+        raise RuntimeError(f"Page plan failed: {len(clips)} segments, usage {dict(usage)}")
     segdir=out/"segments"; segdir.mkdir(exist_ok=True)
     ordered=[]
-    hook_rec=page_assets[project["hook_page"]]
-    hook=segdir/"000-hook.mp4"
-    render_page(Path(hook_rec["path"]),hook,project["hook_frames"],1.0,project["hook"])
-    ordered.append(hook)
-    # The opening and ending run on moving original comic art, not static title slides.
     for i,item in enumerate(clips,1):
         target=segdir/f"{i:03d}-page-{item['source_key']}-{item['page_no']:02d}-pass-{item['pass']}.mp4"
-        render_page(Path(item["path"]),target,item["frames"],item["zoom"])
+        lines=project["hook"] if item["hook"] else (project["outro"] if item["outro"] else None)
+        mode="hook" if item["hook"] else ("outro" if item["outro"] else None)
+        render_page(Path(item["path"]),target,item["frames"],item["zoom"],lines,mode)
         ordered.append(target)
         print(f"Rendered page segment {i}/{len(clips)}: {item['source_key']} page {item['page_no']} pass {item['pass']}",flush=True)
-    outro_rec=page_assets[project["outro_page"]]
-    outro=segdir/"999-outro.mp4"
-    render_page(Path(outro_rec["path"]),outro,project["outro_frames"],1.04,project["outro"])
-    ordered.append(outro)
     concat=out/"concat-list.txt"
     with concat.open("w",encoding="utf-8") as f:
         for p in ordered:
@@ -483,7 +480,7 @@ def render(project, out):
     music=out/"original-music-bed.wav"
     sfx=out/"original-page-turn-sfx.wav"
     make_music(music,project["accent"])
-    starts=[0.0]+[x["start_frame"]/FPS for x in clips]
+    starts=[x["start_frame"]/FPS for x in clips]
     make_sfx(sfx,starts)
     voice=out/"narration-master-48k-stereo.flac"
     if not voice.is_file():
@@ -521,8 +518,8 @@ def render(project, out):
     project_json,manifest,ledger=project_and_manifest(project,sources,page_assets,clips,usage,timing,out,final)
     (out/"timeline.json").write_text(json.dumps({
         "duration_seconds":300,"fps":FPS,"width":W,"height":H,
-        "hook_frames":project["hook_frames"],"outro_frames":project["outro_frames"],
-        "page_clips":[{k:x[k] for k in ("asset_id","source_key","page_no","pass","frames","start_frame","zoom")} for x in clips],
+        "hook_overlay_seconds":project["hook_seconds"],"outro_overlay_seconds":project["outro_seconds"],
+        "page_clips":[{k:x[k] for k in ("asset_id","source_key","page_no","pass","frames","start_frame","zoom","hook","outro")} for x in clips],
         "page_use_counts":dict(ledger)
     },indent=2),encoding="utf-8")
     make_contact_sheet(page_assets,out)
@@ -550,15 +547,11 @@ def main():
     args=ap.parse_args()
     project=dict(PROJECTS[args.project])
     if args.project=="amazing-man":
-        # Ten-page origin story, each page browsed vertically; first/last page double as hook/outro.
+        # Browse all ten original origin-story pages twice; first/last page carry moving hook/outro overlays.
         plan=[]
-        for page_no in range(2,12):
-            if page_no==2:
-                plan.append(("amazing5",page_no,1))
-            elif page_no==11:
-                plan.append(("amazing5",page_no,1))
-            else:
-                plan.extend([("amazing5",page_no,1),("amazing5",page_no,2)])
+        for pass_no in (1,2):
+            for page_no in range(2,12):
+                plan.append(("amazing5",page_no,pass_no))
         project["main_plan"]=plan
     render(project,args.out_dir)
 
