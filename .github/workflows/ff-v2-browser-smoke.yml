@@ -40,6 +40,8 @@ concurrency:
 
 jobs:
   chromium-smoke:
+    if: ${{ false }} # Disabled by project instruction: no smoke-test workflows.
+    name: DISABLED — smoke tests intentionally off
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
