@@ -1,0 +1,112 @@
+name: FrameForge V2 — Cartoon Documentary 360p Compression
+run-name: Create compressed 360p copy of the approved cartoon documentary
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cartoon-episodes-360p.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  compress-360p:
+    name: Compress original 720p documentary to 360p
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download the already-approved original render
+        uses: actions/download-artifact@v4
+        with:
+          name: FFV2-Cartoon-Episodes-Documentary
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 46690237157
+          path: source
+
+      - name: Install FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -o Acquire::Retries=2 -o Acquire::http::Timeout=30
+          sudo apt-get install --yes ffmpeg
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Encode a separate, heavily compressed 360p MP4
+        run: |
+          set -euo pipefail
+          SOURCE_VIDEO="$(find source -type f -name 'cartoon-episodes-too-far-for-tv.mp4' -print -quit)"
+          test -n "$SOURCE_VIDEO"
+          mkdir -p build/cartoon-episodes-documentary-360p
+          OUTPUT_VIDEO="build/cartoon-episodes-documentary-360p/cartoon-episodes-too-far-for-tv-360p.mp4"
+          ffmpeg -hide_banner -y -i "$SOURCE_VIDEO" \
+            -map 0:v:0 -map 0:a:0 \
+            -vf "scale=640:360:flags=lanczos,format=yuv420p" \
+            -c:v libx264 -preset slow -profile:v main -level 3.0 \
+            -crf 31 -maxrate 420k -bufsize 840k \
+            -r 24 -fps_mode cfr \
+            -c:a aac -b:a 64k -ac 2 -ar 48000 \
+            -movflags +faststart -map_metadata -1 \
+            "$OUTPUT_VIDEO"
+          ffmpeg -v error -xerror -i "$OUTPUT_VIDEO" -f null -
+
+      - name: Verify resolution, runtime, audio and compression
+        run: |
+          set -euo pipefail
+          SOURCE_VIDEO="$(find source -type f -name 'cartoon-episodes-too-far-for-tv.mp4' -print -quit)"
+          OUTPUT_VIDEO="build/cartoon-episodes-documentary-360p/cartoon-episodes-too-far-for-tv-360p.mp4"
+          python - "$SOURCE_VIDEO" "$OUTPUT_VIDEO" <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+
+          source, output = map(Path, sys.argv[1:])
+          def probe(path):
+              raw = subprocess.check_output([
+                  "ffprobe", "-v", "error", "-show_streams",
+                  "-show_format", "-of", "json", str(path)
+              ], text=True)
+              return json.loads(raw)
+
+          src = probe(source)
+          dst = probe(output)
+          video = next(s for s in dst["streams"] if s["codec_type"] == "video")
+          audio = next((s for s in dst["streams"] if s["codec_type"] == "audio"), None)
+          duration = float(dst["format"]["duration"])
+          source_duration = float(src["format"]["duration"])
+          fps = eval(video["avg_frame_rate"])
+          assert video["width"] == 640 and video["height"] == 360, video
+          assert abs(fps - 24) < 0.01, fps
+          assert audio is not None, "Audio stream missing"
+          assert abs(duration - source_duration) < 0.15, (duration, source_duration)
+          assert output.stat().st_size < source.stat().st_size, "360p file is not smaller than original"
+          report = {
+              "status": "PASS",
+              "source_preserved": True,
+              "source_resolution": "1280x720",
+              "output_resolution": "640x360",
+              "fps": fps,
+              "duration_seconds": duration,
+              "source_size_mib": round(source.stat().st_size / 1048576, 2),
+              "output_size_mib": round(output.stat().st_size / 1048576, 2),
+              "reduction_percent": round((1 - output.stat().st_size / source.stat().st_size) * 100, 1),
+              "video_codec": video["codec_name"],
+              "audio_codec": audio["codec_name"],
+              "audio_bitrate": audio.get("bit_rate"),
+          }
+          Path("build/cartoon-episodes-documentary-360p/compression-report.json").write_text(
+              json.dumps(report, indent=2) + "\n"
+          )
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload the 360p copy without replacing the original artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FFV2-Cartoon-Episodes-Documentary-360p
+          path: build/cartoon-episodes-documentary-360p/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
