@@ -1,0 +1,73 @@
+name: Blue Beetle voice auditions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/blue-beetle-documentary/voice_auditions_kokoro.py"
+      - "projects/blue-beetle-documentary/voice_auditions_qwen.py"
+      - ".github/workflows/blue-beetle-voice-auditions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kokoro-auditions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and Kokoro
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg espeak-ng
+          python -m pip install --upgrade pip
+          python -m pip install numpy==1.26.4 soundfile kokoro==0.9.4
+      - name: Generate identical-hook Kokoro samples
+        run: python projects/blue-beetle-documentary/voice_auditions_kokoro.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blue-Beetle-Kokoro-Voice-Auditions
+          path: build/voice-auditions/kokoro/*.mp3
+          if-no-files-found: error
+          retention-days: 30
+
+  qwen3-auditions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: blue-beetle-qwen3-tts-1.7b-cpu-v1
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Install CPU PyTorch and Qwen3-TTS
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile
+      - name: Generate expressive English Qwen samples
+        run: python projects/blue-beetle-documentary/voice_auditions_qwen.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blue-Beetle-Qwen3-TTS-Voice-Auditions
+          path: build/voice-auditions/qwen3/*.mp3
+          if-no-files-found: error
+          retention-days: 30
