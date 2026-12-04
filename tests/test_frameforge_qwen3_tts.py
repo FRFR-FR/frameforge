@@ -36,5 +36,12 @@ class FrameForgeQwen3TTSTests(unittest.TestCase):
         source = "This is sentence one. This is sentence two with additional words."
         self.assertEqual(" ".join(chunk_text(source)), source)
 
+    def test_long_sentences_are_chunked_without_losing_text(self):
+        source = " ".join([f"word{i}" for i in range(160)]) + "."
+        chunks = chunk_text(source, max_characters=100)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len(part) <= 100 for part in chunks))
+        self.assertEqual(" ".join(chunks), source)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
