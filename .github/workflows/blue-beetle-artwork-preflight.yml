@@ -1,0 +1,60 @@
+name: "Blue Beetle artwork asset preflight"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/blue-beetle-artwork-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-approved-editorial-candidates:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Fetch official DC article artwork candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/blue-beetle-art-candidates
+          fetch() {
+            local name="$1"
+            local url="$2"
+            curl --fail --location --retry 3 --retry-delay 2 \
+              --user-agent "Mozilla/5.0 FrameForge editorial preview fetch" \
+              "$url" -o "build/blue-beetle-art-candidates/$name.jpg"
+            test "$(wc -c < "build/blue-beetle-art-candidates/$name.jpg")" -gt 8000
+          }
+          fetch dan_garret_original "https://static.dc.com/sites/default/files/imce/2017/05-MAY/DanGarretBB_5926458f4db482.46112212.jpg"
+          fetch dan_garrett_scarab "https://static.dc.com/sites/default/files/imce/2017/05-MAY/DanGarret2_592645ba46df93.18807372.jpg"
+          fetch ted_kord_bug "https://static.dc.com/sites/default/files/imce/2017/05-MAY/TheBug_592646038b3b79.55798506.jpg"
+          fetch jaime_reyes "https://static.dc.com/sites/default/files/imce/2017/05-MAY/JaimeReyes_5926464c375d86.85161189.jpg"
+          fetch jaime_blue_beetle_cover "https://static.dc.com/sites/default/files/imce/2017/05-MAY/BlueBeetleReb1Cover_59264621790884.88872116.jpg"
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+          root = Path("build/blue-beetle-art-candidates")
+          rows = []
+          for path in sorted(root.glob("*.jpg")):
+              with Image.open(path) as im:
+                  im.verify()
+              with Image.open(path) as im:
+                  rows.append({"file": path.name, "width": im.width, "height": im.height, "bytes": path.stat().st_size, "format": im.format})
+          (root / "asset-inventory.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
+          print(json.dumps(rows, indent=2))
+          PY
+
+      - name: Upload candidate pack for visual screening
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blue-Beetle-Comic-Art-Candidates
+          path: build/blue-beetle-art-candidates/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
