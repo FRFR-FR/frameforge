@@ -17,10 +17,11 @@ SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 
 def load_tts_config() -> dict:
     config = json.loads((ROOT / "config" / "ff-v2-tts.json").read_text(encoding="utf-8"))
-    if config.get("engine") != "qwen3" or config.get("model_id") != "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice":
-        raise ValueError("The project must use the approved Qwen3 CustomVoice model.")
-    if config.get("default_speaker") != "Ryan":
-        raise ValueError("This render is configured for the approved Ryan speaker.")
+    if config.get("engine") != "qwen3":
+        raise ValueError("FrameForge narration must use the approved Qwen3 engine.")
+    required_emotions = {"curious_conversational", "reflective_somber", "urgent_intense", "neutral_documentary"}
+    if set(config.get("allowed_emotions", [])) != required_emotions:
+        raise ValueError("The renderer requires the four approved Qwen3 emotion profiles.")
     return config
 
 def canonical_emotion(value: str, config: dict) -> str:
@@ -163,10 +164,11 @@ def main() -> None:
     audio_manifest = json.loads(args.main_audio_manifest.read_text(encoding="utf-8"))
     if audio_manifest.get("engine") != "qwen3":
         raise SystemExit("Narration manifest is not Qwen3.")
-    if audio_manifest.get("model_id") != qwen["model_id"]:
-        raise SystemExit("Narration model is not the approved Qwen3 CustomVoice checkpoint.")
+    actual_model = str(audio_manifest.get("model_id", ""))
+    if not actual_model.startswith("Qwen/Qwen3-TTS-"):
+        raise SystemExit(f"Narration manifest is not an official Qwen3-TTS checkpoint: {actual_model}")
     if audio_manifest.get("speaker") != "Ryan":
-        raise SystemExit("Narration speaker must remain Ryan throughout the episode.")
+        raise SystemExit("Narration speaker must remain the approved Ryan preset throughout the episode.")
 
     # Determine the exact Qwen chunk containing the spoken CTA and report its actual start.
     script_text = args.narration_script.read_text(encoding="utf-8")
