@@ -71,6 +71,24 @@ jobs:
           python -m py_compile projects/legacy-superheroes/render_comic_only.py
           python -m py_compile tools/validate_media_manifest.py
 
+      - name: Preflight comic artwork content review
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("projects/legacy-superheroes").resolve()))
+          import render_comic_only
+          for name, project in render_comic_only.PROJECTS.items():
+              pending = [s["id"] for s in project["sources"] if s.get("content_review") != "approved"]
+              if pending:
+                  raise SystemExit(
+                      f"{name}: {len(pending)} source image(s) have not passed content review; "
+                      "render blocked before image download."
+                  )
+          print("All comic sources passed content review.")
+          PY
+
       - name: Generate The Clock narration with Kokoro Echo
         run: |
           python projects/legacy-superheroes/generate_echo.py \
