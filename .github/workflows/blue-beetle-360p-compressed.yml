@@ -1,0 +1,94 @@
+name: FrameForge V2 — Blue Beetle Compressed 360p Copy
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed workflow run containing the original 720p master"
+        required: true
+        default: "47382832119"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/blue-beetle-360p-compressed.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ff-v2-blue-beetle-360p-compress
+  cancel-in-progress: false
+
+jobs:
+  compress-360p:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_RUN_ID: ${{ github.event.inputs.source_run_id || '47382832119' }}
+    steps:
+      - name: Download original 720p master without modifying it
+        uses: actions/download-artifact@v4
+        with:
+          name: Blue-Beetle-Panel-Only-12min-720p-MP4
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: source-720p
+
+      - name: Verify original master and encode compressed 360p copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          INPUT="source-720p/blue-beetle-before-the-scarab-panel-only-12min-720p.mp4"
+          test -s "$INPUT"
+          mkdir -p build/blue-beetle-360p
+          OUTPUT="build/blue-beetle-360p/blue-beetle-before-the-scarab-panel-only-12min-360p-compressed.mp4"
+
+          echo "Original 720p file:"
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json "$INPUT"
+          sha256sum "$INPUT" | tee build/blue-beetle-360p/source-720p-sha256.txt
+
+          ffmpeg -hide_banner -y -i "$INPUT" \
+            -vf "scale=640:360:flags=lanczos,fps=24,format=yuv420p" \
+            -c:v libx264 -preset slow -crf 29 -profile:v high -level:v 3.0 \
+            -c:a aac -b:a 96k -ar 48000 -ac 2 \
+            -movflags +faststart -map_metadata 0 "$OUTPUT"
+
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          p=Path("build/blue-beetle-360p/blue-beetle-before-the-scarab-panel-only-12min-360p-compressed.mp4")
+          probe=json.loads(subprocess.check_output([
+              "ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",str(p)
+          ],text=True))
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          a=next(s for s in probe["streams"] if s["codec_type"]=="audio")
+          duration=float(probe["format"]["duration"])
+          frames=int(v.get("nb_read_frames") or 0)
+          assert (v["codec_name"],int(v["width"]),int(v["height"]),v["r_frame_rate"]) == ("h264",640,360,"24/1"), v
+          assert frames==17280 and abs(duration-720.0)<=0.75, (frames,duration)
+          assert a["codec_name"]=="aac" and a["sample_rate"]=="48000" and int(a["channels"])==2, a
+          assert p.stat().st_size>100_000, p.stat().st_size
+          subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-i",str(p),"-f","null","-"],check=True)
+          report={
+            "status":"PASS","source_run_id":__import__("os").environ["SOURCE_RUN_ID"],
+            "resolution":"640x360","fps":24,"duration_seconds":round(duration,3),
+            "frames":frames,"video_codec":v["codec_name"],"audio_codec":a["codec_name"],
+            "file_size_bytes":p.stat().st_size,"full_decode":"PASS",
+            "original_720p_preserved":True
+          }
+          Path("build/blue-beetle-360p/360p-qa-report.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+          sha256sum "$OUTPUT" | tee build/blue-beetle-360p/360p-sha256.txt
+
+      - name: Upload separate compressed 360p copy
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blue-Beetle-Panel-Only-12min-360p-Compressed
+          path: build/blue-beetle-360p/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
