@@ -1,5 +1,6 @@
 {
   "engine": "qwen3",
   "speaker": "Ryan",
-  "instruction": "Speak like a cinematic documentary storyteller. Build suspense naturally, use energetic emphasis and expressive pitch changes, keep a strong rhythmic drive and clear diction, and pause naturally before surprising reveals. Sound curious and confident, never shout or become theatrical."
+  "default_emotion": "neutral_documentary",
+  "language": "English"
 }
