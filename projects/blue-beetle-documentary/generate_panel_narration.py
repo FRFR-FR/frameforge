@@ -85,7 +85,7 @@ def main():
     master=args.out_dir/"narration-master-48k-stereo.flac"
     preview=args.out_dir/"narration-preview-192k.mp3"
     fade=TARGET-1.3
-    filt=f"atempo={tempo:.7f},apad=whole_dur={TARGET:.3f},atrim=duration={TARGET:.3f},afade=t=in:st=0:d=.10,afade=t=out:st={fade:.3f}:d=1.2"
+    filt=f"atempo={tempo:.7f},apad=whole_dur={TARGET:.3f},atrim=duration={TARGET:.3f},afade=t=in:st=0:d=0.10,afade=t=out:st={fade:.3f}:d=1.2"
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(raw),"-af",filt,
                     "-ar","48000","-ac","2","-c:a","flac",str(master)],check=True)
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(master),
