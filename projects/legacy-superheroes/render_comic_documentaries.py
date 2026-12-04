@@ -328,7 +328,7 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
         )
         assets.append({
             "id":rec["asset_id"],"uri":"sources/"+Path(rec["path"]).name,
-            "media_type":"image","label":f"{source['story']} — page {page_no}",
+            "media_type":"image",
             "metadata":{"width":rec["technical"]["width"],"height":rec["technical"]["height"],
                         "size_bytes":rec["technical"]["bytes"]},
             "provenance":{"source_type":"public_domain","source_url":rec["source_url"],
@@ -352,7 +352,7 @@ def project_and_manifest(project, sources, page_assets, clips, usage, timing, ou
     ]
     for aid,name,label,gain in audio_specs:
         p=out/name
-        assets.append({"id":aid,"uri":name,"media_type":"audio","label":label,
+        assets.append({"id":aid,"uri":name,"media_type":"audio",
             "metadata":{"size_bytes":p.stat().st_size,"sample_rate":48000,"channels":2,
                         "codec":"pcm_s16le" if p.suffix==".wav" else "flac"},
             "provenance":{"source_type":"procedural","creator":"FrameForge V2","provider":"FrameForge V2",
