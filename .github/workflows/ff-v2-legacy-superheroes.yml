@@ -1,11 +1,12 @@
-name: FrameForge V2 — The Clock Safe Cut (Five-Minute 720p)
-run-name: Render The Clock safe cut — real comic art and original motion graphics
+name: FrameForge V2 — The Clock and Amazing-Man (Comic Pages Only)
+run-name: Render The Clock and Amazing-Man — original comic pages and panel crops only
 
 on:
   push:
     branches: [main]
     paths:
       - "projects/the-clock-documentary/**"
+      - "projects/amazing-man-documentary/**"
       - "projects/legacy-superheroes/**"
       - "tools/validate_media_manifest.py"
       - ".github/workflows/ff-v2-legacy-superheroes.yml"
@@ -16,15 +17,15 @@ permissions:
 
 concurrency:
   group: ff-v2-the-clock-safe
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  render-the-clock:
-    name: Curate real Clock art, generate Echo narration, render, validate and package
+  render-comic-only:
+    name: Generate Echo narration, render both comic-only cuts, validate and package
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
-      HF_HOME: \${{ github.workspace }}/.cache/huggingface
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
       PYTHONUNBUFFERED: "1"
@@ -44,7 +45,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/huggingface
-          key: frameforge-kokoro-82m-echo-clock-safe-v1
+          key: frameforge-kokoro-82m-echo-comic-only-v2
 
       - name: Install FFmpeg, eSpeak NG and fonts
         run: |
@@ -67,7 +68,7 @@ jobs:
           set -euo pipefail
           python -m py_compile projects/legacy-superheroes/generate_echo.py
           python -m py_compile projects/legacy-superheroes/render_comic_documentaries.py
-          python -m py_compile projects/legacy-superheroes/render_clock_safe.py
+          python -m py_compile projects/legacy-superheroes/render_comic_only.py
           python -m py_compile tools/validate_media_manifest.py
 
       - name: Generate The Clock narration with Kokoro Echo
@@ -76,72 +77,87 @@ jobs:
             --input projects/the-clock-documentary/narration.txt \
             --out-dir build/the-clock
 
-      - name: Render The Clock safe cut using curated real comic artwork
+      - name: Generate Amazing-Man narration with Kokoro Echo
         run: |
-          set -euo pipefail
-          python projects/legacy-superheroes/render_clock_safe.py --out-dir build/the-clock
+          python projects/legacy-superheroes/generate_echo.py \
+            --input projects/amazing-man-documentary/narration.txt \
+            --out-dir build/amazing-man
 
-      - name: Validate media manifest and final MP4
+      - name: Render The Clock — cover first, then comic pages and panel crops only
         run: |
           set -euo pipefail
-          python tools/validate_media_manifest.py build/the-clock/media_manifest.json
+          python projects/legacy-superheroes/render_comic_only.py \
+            --project the-clock --out-dir build/the-clock
+
+      - name: Render Amazing-Man — comic pages and panel crops only
+        run: |
+          set -euo pipefail
+          python projects/legacy-superheroes/render_comic_only.py \
+            --project amazing-man --out-dir build/amazing-man
+
+      - name: Validate both manifests, timelines and final MP4s
+        run: |
+          set -euo pipefail
+          for title in the-clock amazing-man; do
+            python tools/validate_media_manifest.py "build/$title/media_manifest.json"
+          done
           python - <<'PY'
           import json, subprocess
           from pathlib import Path
-          root = Path("build/the-clock")
-          report = json.loads((root / "render-report.json").read_text(encoding="utf-8"))
-          video = root / "the-clock-safe-cut-5min-720p.mp4"
-          assert report["status"] == "PASS", report
-          assert report["resolution"] == "1280x720" and report["fps"] == 24, report
-          assert report["frames"] == 7200 and abs(report["duration_seconds"] - 300.0) <= .75, report
-          assert report["moving_coverage_percent"] == 100.0 and report["static_card_percent"] == 0.0, report
-          assert report["max_visual_asset_uses"] <= 2, report
-          assert video.is_file() and video.stat().st_size > 1_000_000, str(video)
-          probe = json.loads(subprocess.check_output([
-              "ffprobe", "-v", "error", "-show_entries",
-              "stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels",
-              "-show_entries", "format=duration,size", "-of", "json", str(video)
-          ], text=True))
-          v = next(s for s in probe["streams"] if s["codec_type"] == "video")
-          a = next(s for s in probe["streams"] if s["codec_type"] == "audio")
-          assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"]) == ("h264",1280,720,"24/1"), v
-          assert a["codec_name"] == "aac" and a["sample_rate"] == "48000" and a["channels"] == 2, a
-          assert abs(float(probe["format"]["duration"]) - 300.0) <= .75, probe["format"]
-          subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-i",str(video),"-f","null","-"],check=True)
-          print("THE CLOCK SAFE CUT FINAL MP4 PASS")
-          print("Duration: %.3fs | size: %.2f MB | scenes: %d | max asset reuse: %d" % (
-              float(probe["format"]["duration"]), video.stat().st_size/1048576,
-              report["page_segment_count"], report["max_visual_asset_uses"]))
+
+          jobs = [
+              ("the-clock", "the-clock-comic-only-5min-720p.mp4"),
+              ("amazing-man", "amazing-man-comic-only-5min-720p.mp4"),
+          ]
+          for folder, filename in jobs:
+              root = Path("build") / folder
+              report = json.loads((root / "render-report.json").read_text(encoding="utf-8"))
+              timeline = json.loads((root / "timeline.json").read_text(encoding="utf-8"))
+              video = root / filename
+              assert report["status"] == "PASS", (folder, report)
+              assert report["resolution"] == "1280x720" and report["fps"] == 24, (folder, report)
+              assert report["frames"] == 7200 and abs(report["duration_seconds"] - 300.0) <= .75, (folder, report)
+              assert report["moving_coverage_percent"] == 100.0 and report["static_card_percent"] == 0.0, (folder, report)
+              assert report["custom_slides"] == 0 and report["caption_overlays"] == 0 and report["text_overlays"] == 0, (folder, report)
+              assert timeline["custom_slides"] == 0 and timeline["caption_overlays"] == 0 and timeline["text_overlays"] == 0, (folder, timeline)
+              assert len(timeline["picture_track"]) == 20, (folder, timeline)
+              assert timeline["picture_track"][0]["kind"] == "original-comic-cover", (folder, timeline["picture_track"][0])
+              assert report["max_visual_asset_uses"] <= 1, (folder, report)
+              assert video.is_file() and video.stat().st_size > 1_000_000, (folder, str(video))
+              probe = json.loads(subprocess.check_output([
+                  "ffprobe", "-v", "error", "-show_entries",
+                  "stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels",
+                  "-show_entries", "format=duration,size", "-of", "json", str(video)
+              ], text=True))
+              v = next(s for s in probe["streams"] if s["codec_type"] == "video")
+              a = next(s for s in probe["streams"] if s["codec_type"] == "audio")
+              assert (v["codec_name"], v["width"], v["height"], v["r_frame_rate"]) == ("h264", 1280, 720, "24/1"), (folder, v)
+              assert a["codec_name"] == "aac" and a["sample_rate"] == "48000" and a["channels"] == 2, (folder, a)
+              assert abs(float(probe["format"]["duration"]) - 300.0) <= .75, (folder, probe["format"])
+              subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(video), "-f", "null", "-"], check=True)
+              print(f"{folder.upper()} COMIC-ONLY FINAL MP4 PASS")
+              print("Duration: %.3fs | size: %.2f MB | comic visuals: %d | custom slides: 0" % (
+                  float(probe["format"]["duration"]), video.stat().st_size / 1048576,
+                  report["comic_visual_count"]))
           PY
           cp projects/the-clock-documentary/narration.txt build/the-clock/narration.txt
-          cat > build/the-clock/README.md <<'EOF'
-          # The Clock — Safe Cut
-          Five-minute FrameForge V2 motion-comic documentary. The edit uses the 1936 Alias the Clock title artwork, a 1940 The Clock Strikes comic page and one distinct crop of its lower conversational panels, with original animated clock graphics, Kokoro Echo narration, original score and page-turn sound.
+          cp projects/amazing-man-documentary/narration.txt build/amazing-man/narration.txt
 
-          The source images are visually checked for distinctness. The promotional reader-image endpoint that caused the previous faulty export is not used by this build.
-          EOF
-          cat > build/the-clock/research-rights.md <<'EOF'
-          # Source and rights notes
-          The original art is credited to George Brenner. The 1936 title artwork is hosted by the cited Medium article; the 1940 page is hosted by Pappy's Golden Age Comics Blogzine. Both are attributed in media_manifest.json.
-
-          The underlying-work term research and the hosted scan-image reuse question are separate. The exact reuse terms for those two scan files are marked pending in the media manifest. Confirm the host terms before public distribution, and check territorial copyright terms separately outside South Africa.
-
-          The safe cut uses the title artwork and reviewed conversational comic panels only. All motion graphics, narration, music and sound effects were created for this production.
-          EOF
-
-      - name: Upload The Clock direct MP4
+      - name: Upload both direct MP4 renders
         uses: actions/upload-artifact@v4
         with:
-          name: FFV2-The-Clock-Safe-5min-720p
-          path: build/the-clock/the-clock-safe-cut-5min-720p.mp4
+          name: FFV2-Clock-AmazingMan-ComicOnly-5min-720p
+          path: |
+            build/the-clock/the-clock-comic-only-5min-720p.mp4
+            build/amazing-man/amazing-man-comic-only-5min-720p.mp4
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
 
-      - name: Upload The Clock editable project, sources and review pack
+      - name: Upload both comic-only production packs
         uses: actions/upload-artifact@v4
         with:
-          name: FFV2-The-Clock-Safe-Production-Pack
+          name: FFV2-Clock-AmazingMan-ComicOnly-Production-Packs
           path: |
             build/the-clock/media_manifest.json
             build/the-clock/render-report.json
@@ -149,7 +165,6 @@ jobs:
             build/the-clock/clip-use-ledger.json
             build/the-clock/CREDITS.txt
             build/the-clock/README.md
-            build/the-clock/research-rights.md
             build/the-clock/narration.txt
             build/the-clock/narration-master-48k-stereo.flac
             build/the-clock/narration-preview-192k.mp3
@@ -157,6 +172,19 @@ jobs:
             build/the-clock/original-music-bed.wav
             build/the-clock/original-page-turn-sfx.wav
             build/the-clock/sources/**
+            build/amazing-man/media_manifest.json
+            build/amazing-man/render-report.json
+            build/amazing-man/timeline.json
+            build/amazing-man/clip-use-ledger.json
+            build/amazing-man/CREDITS.txt
+            build/amazing-man/README.md
+            build/amazing-man/narration.txt
+            build/amazing-man/narration-master-48k-stereo.flac
+            build/amazing-man/narration-preview-192k.mp3
+            build/amazing-man/narration-timing.json
+            build/amazing-man/original-music-bed.wav
+            build/amazing-man/original-page-turn-sfx.wav
+            build/amazing-man/sources/**
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
