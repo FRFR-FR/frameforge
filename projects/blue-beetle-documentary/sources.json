@@ -42,8 +42,8 @@
       "work": "Blue Beetle #1 (1939), page 3, 'I Won't Cry Daddy' panel",
       "creator": "Lou Fine (attributed by the Wikimedia Commons source record)",
       "credit": "Blue Beetle #1 (1939), page 3 panel, attributed to Lou Fine; Wikimedia Commons scan",
-      "use_limit": 2,
-      "editorial_context": "Discusses Dan Garret's early life and the story's quieter character moments."
+      "editorial_context": "Discusses Dan Garret's early life and the story's quieter character moments.",
+      "max_uses_per_panel_crop": 2
     },
     {
       "id": "ted_jaime_meeting",
@@ -54,8 +54,8 @@
       "work": "Blue Beetle legacy meeting comic-art excerpt reproduced in DC.com's 'Connecting the Kords' feature",
       "creator": "DC Comics; individual page artist not named in the feature caption",
       "credit": "DC.com, 'Connecting the Kords: How Jaime Reyes Picked Up the Blue Beetle Legacy' (22 August 2023), comic-art excerpt",
-      "use_limit": 2,
-      "editorial_context": "Compares Ted Kord's mentorship and Jaime Reyes's distinct approach to the legacy."
+      "editorial_context": "Compares Ted Kord's mentorship and Jaime Reyes's distinct approach to the legacy.",
+      "max_uses_per_panel_crop": 2
     },
     {
       "id": "kord_industries",
@@ -66,8 +66,8 @@
       "work": "Kord Industries comic-art excerpt reproduced in DC.com's 'Rounding Up the Easter Eggs in Blue Beetle' feature",
       "creator": "DC Comics; individual page artist not named in the feature caption",
       "credit": "DC.com, 'Rounding Up the Easter Eggs in Blue Beetle' (18 August 2023), comic-art excerpt",
-      "use_limit": 2,
-      "editorial_context": "Illustrates Ted Kord's identity as an inventor and the corporate side of his legacy."
+      "editorial_context": "Illustrates Ted Kord's identity as an inventor and the corporate side of his legacy.",
+      "max_uses_per_panel_crop": 2
     },
     {
       "id": "jaime_family",
@@ -78,8 +78,8 @@
       "work": "Blue Beetle #2 (2006), family scene from 'Can't Go Home Again'",
       "creator": "Cully Hamner (pencils, inks and colors); Keith Giffen and John Rogers (writers)",
       "credit": "Blue Beetle #2 (2006), 'Can't Go Home Again'; art by Cully Hamner; source image via Ragnell's Mama-Thon post",
-      "use_limit": 2,
-      "editorial_context": "Reviews Jaime's family relationships and the community context around his hero identity."
+      "editorial_context": "Reviews Jaime's family relationships and the community context around his hero identity.",
+      "max_uses_per_panel_crop": 2
     },
     {
       "id": "jaime_scarab_discovery",
@@ -90,8 +90,8 @@
       "work": "Jaime Reyes scarab-discovery comic-art excerpt reproduced in Critical Hit's Blue Beetle feature",
       "creator": "DC Comics; individual artist not identified by the article",
       "credit": "Critical Hit, Blue Beetle feature image showing Jaime Reyes and the scarab; original comic-art rights remain with DC Comics",
-      "use_limit": 2,
-      "editorial_context": "Explains the moment Jaime's story begins and how his origin differs from earlier Beetles."
+      "editorial_context": "Explains the moment Jaime's story begins and how his origin differs from earlier Beetles.",
+      "max_uses_per_panel_crop": 2
     }
   ],
   "visual_assets": {
@@ -103,7 +103,8 @@
     "scene_count": 42,
     "unique_panel_crops": 21,
     "max_uses_per_panel_crop": 2,
-    "editorial_screening": "Use only the five visually inspected dialogue, family, character and scarab panel sources in the manifest."
+    "editorial_screening": "Use only the five visually inspected dialogue, family, character and scarab panel sources in the manifest.",
+    "source_reuse_policy": "The same selected page may yield different individually cropped panels; no individual panel crop is reused more than twice."
   },
   "rights_and_use": {
     "purpose": "criticism, review and historical commentary",
