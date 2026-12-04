@@ -3,8 +3,14 @@
 from __future__ import annotations
 import argparse,json,re,subprocess
 from pathlib import Path
+import sys
 import numpy as np
 import soundfile as sf
+
+ROOT=Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0,str(ROOT))
+from tools.frameforge_qwen3_tts import Qwen3Narrator
 
 RATE=24000
 TARGET=720.0
@@ -40,50 +46,36 @@ def main():
     ap.add_argument("--out-dir",type=Path,required=True)
     args=ap.parse_args()
     choice=json.loads(args.choice.read_text(encoding="utf-8"))
-    engine=choice.get("engine");speaker=choice.get("speaker")
-    if engine not in {"kokoro","qwen3"} or not speaker:
-        raise RuntimeError("voice-choice.json must select engine and speaker")
+    if choice.get("engine") != "qwen3":
+        raise RuntimeError("FrameForge V2 is Qwen3-only. Kokoro and other TTS backends are disabled.")
+    speaker=choice.get("speaker","Ryan")
+    default_emotion=choice.get("default_emotion","neutral_documentary")
+    narrator=Qwen3Narrator(speaker=speaker)
     args.out_dir.mkdir(parents=True,exist_ok=True)
     rows=chapters(args.input); chunks=[]; timing=[]; cursor=0
-    if engine=="kokoro":
-        from kokoro import KPipeline
-        pipe=KPipeline(lang_code="a")
-    else:
-        import torch
-        from qwen_tts import Qwen3TTSModel
-        torch.set_num_threads(4)
-        model_id="Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
-        device="cuda:0" if torch.cuda.is_available() else "cpu"
-        dtype=torch.bfloat16 if device.startswith("cuda") else torch.float32
-        model=Qwen3TTSModel.from_pretrained(model_id,device_map=device,dtype=dtype)
+    emotions_used=set()
     gap=int(.42*RATE)
     for idx,row in enumerate(rows,1):
-        speech=[]
-        for part in sentences(row["text"]):
-            if engine=="kokoro":
-                for _g,_p,audio in pipe(part,voice=speaker,speed=1.0,
-                                        split_pattern=r"(?<=[.!?])\s+"):
-                    if audio is not None:
-                        if hasattr(audio,"detach"):audio=audio.detach().cpu().numpy()
-                        arr=np.asarray(audio,dtype=np.float32).reshape(-1)
-                        if arr.size and np.isfinite(arr).all():speech.append(arr)
-            else:
-                audio_list,sr=model.generate_custom_voice(
-                    text=part,language="English",speaker=speaker,
-                    instruct=choice["instruction"])
-                if not audio_list:raise RuntimeError(f"Qwen returned no audio in {row['title']}")
-                arr=np.asarray(audio_list[0],dtype=np.float32).reshape(-1)
-                if int(sr)!=RATE:
-                    raise RuntimeError(f"Expected {RATE}Hz Qwen audio, received {sr}; add resampling before mixing")
-                if arr.size and np.isfinite(arr).all():speech.append(arr)
-        if not speech:raise RuntimeError(f"No speech generated for {row['title']}")
-        audio=np.concatenate(speech)
-        start=cursor/RATE;chunks.append(audio);cursor+=len(audio)
+        print(f"[Qwen3 {idx}/{len(rows)}] {row['title']}",flush=True)
+        audio,sr,emotion_report=narrator.synthesize_markup(
+            row["text"],default_emotion=default_emotion)
+        if int(sr)!=RATE:
+            raise RuntimeError(f"Expected {RATE}Hz Qwen3 audio, received {sr}Hz")
+        arr=np.asarray(audio,dtype=np.float32).reshape(-1)
+        if not arr.size or not np.isfinite(arr).all():
+            raise RuntimeError(f"Invalid Qwen3 audio in chapter: {row['title']}")
+        start=cursor/RATE;chunks.append(arr);cursor+=len(arr)
         end=cursor/RATE
-        timing.append({"chapter":row["title"],"word_count":len(re.findall(r"\b[\w’'-]+\b",row["text"])),
-                       "source_start_seconds":round(start,3),"source_end_seconds":round(end,3)})
+        for item in emotion_report:
+            emotion=str(item["emotion"]);emotions_used.add(emotion)
+            timing.append({
+                "chapter":row["title"],"emotion":emotion,
+                "start_seconds":round(start+float(item["start_seconds"]),3),
+                "end_seconds":round(start+float(item["end_seconds"]),3),
+                "characters":int(item["characters"])
+            })
         chunks.append(np.zeros(gap,dtype=np.float32));cursor+=gap
-        print(f"Created narration chapter {idx}/{len(rows)}: {row['title']}",flush=True)
+        print(f"Created chapter {idx}/{len(rows)} with {', '.join(sorted({x['emotion'] for x in emotion_report}))}",flush=True)
     raw=args.out_dir/"narration-source-24k-mono.wav"
     sf.write(raw,np.concatenate(chunks),RATE,subtype="PCM_16")
     source_seconds=cursor/RATE
@@ -99,13 +91,15 @@ def main():
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(master),
                     "-c:a","libmp3lame","-b:a","192k",str(preview)],check=True)
     raw.unlink(missing_ok=True)
-    word_count=sum(x["word_count"] for x in timing)
-    report={"status":"PASS","engine":engine,"speaker":speaker,"voice":f"{engine}:{speaker}",
-            "target_duration_seconds":TARGET,"source_duration_seconds":round(source_seconds,2),
-            "tempo_ratio":round(tempo,5),"word_count":word_count,"chapter_count":len(timing),
-            "sample_rate_hz":48000,"channels":2,"chapters":timing,
-            "files":{"master":master.name,"preview":preview.name}}
+    word_count=sum(len(re.findall(r"\b[\w’'-]+\b",x["text"])) for x in rows)
     if word_count<1450:raise RuntimeError(f"Narration too short: {word_count} words")
+    report={"status":"PASS","engine":"qwen3","model_id":narrator.config["model_id"],
+            "speaker":narrator.speaker,"language":narrator.config["language"],
+            "emotions_used":sorted(emotions_used),"target_duration_seconds":TARGET,
+            "source_duration_seconds":round(source_seconds,2),"tempo_ratio":round(tempo,5),
+            "word_count":word_count,"chapter_count":len(rows),"sample_rate_hz":48000,
+            "channels":2,"emotion_timing":timing,
+            "files":{"master":master.name,"preview":preview.name}}
     (args.out_dir/"narration-timing.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2),flush=True)
 
