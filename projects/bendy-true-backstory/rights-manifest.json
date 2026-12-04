@@ -1,0 +1,136 @@
+{
+  "project_id": "bendy-true-backstory",
+  "status": "preproduction_blocked",
+  "review_date": "2026-12-04",
+  "reviewer": "not yet assigned",
+  "intended_use": {
+    "platform": "YouTube",
+    "format": "critical lore documentary",
+    "target_resolution": "1280x720",
+    "target_fps": 24,
+    "target_duration_minutes": "12-13",
+    "monetization": "not approved; request written clarification because the format is a lore documentary and the policy's limited monetization list names Let's Plays, streams, reviews, critiques and roleplay"
+  },
+  "policy": {
+    "source": "https://joeydrewstudios.com/fancontent",
+    "publisher": "Joey Drew Studios Inc.",
+    "last_updated": "2025-07-15",
+    "permitted_material_summary": "Policy says publicly available screenshots, clips or elements from games may be used in videos subject to the policy.",
+    "conditions": [
+      "Credit Joey Drew Studios as original creator.",
+      "Prominently identify the work as unofficial fan content and not endorsed by the studio.",
+      "For monetization, the policy limits ad revenue or platform donations/subscriptions to content like Let's Plays, streams, reviews, critiques or roleplay featuring the games, with unique commentary or experience rather than reposted assets.",
+      "Do not use official logos or trademarks in a way that suggests affiliation.",
+      "Do not use extracted game files, models, textures, music, sounds, custom audio, dialogue or voices.",
+      "No guarantee against platform Content ID claims or other rights-holder action."
+    ]
+  },
+  "assets": [
+    {
+      "id": "jds-fan-content-policy",
+      "type": "rights-policy",
+      "source_url": "https://joeydrewstudios.com/fancontent",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "rights_state": "documented-policy; exact use still requires asset-level review",
+      "notes": "Official policy retrieved 2026-12-04; last updated 2025-07-15."
+    },
+    {
+      "id": "batim-official-game-page",
+      "type": "research-source",
+      "source_url": "https://joeydrewstudios.com/batim",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "rights_state": "research-reference-only",
+      "notes": "Use for official high-level synopsis; this page is not itself a media licence."
+    },
+    {
+      "id": "batdr-official-game-page",
+      "type": "research-source",
+      "source_url": "https://joeydrewstudios.com/batdr",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "rights_state": "research-reference-only",
+      "notes": "Use for official high-level synopsis; this page is not itself a media licence."
+    },
+    {
+      "id": "blw-official-game-page",
+      "type": "research-source",
+      "source_url": "https://joeydrewstudios.com/blw",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "rights_state": "research-reference-only",
+      "notes": "Official spin-off description; not used as proof of mainline plot events."
+    },
+    {
+      "id": "bendy-the-cage-official-page",
+      "type": "research-source",
+      "source_url": "https://joeydrewstudios.com/cage",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "rights_state": "research-reference-only",
+      "notes": "Announced title only; future plot material must not be described as released canon."
+    },
+    {
+      "id": "community-timeline",
+      "type": "secondary-research",
+      "source_url": "https://bendy.wiki.gg/wiki/Timeline",
+      "rightsholder": "Community-maintained wiki contributors",
+      "rights_state": "research-reference-only",
+      "notes": "Secondary cross-check; detailed dates must be verified against in-game evidence."
+    },
+    {
+      "id": "community-ink-realm",
+      "type": "secondary-research",
+      "source_url": "https://bendy.wiki.gg/wiki/Ink_realm",
+      "rightsholder": "Community-maintained wiki contributors",
+      "rights_state": "research-reference-only",
+      "notes": "Secondary cross-check; do not use as a substitute for primary game evidence."
+    }
+  ],
+  "pending_media": [
+    {
+      "id": "batim-public-game-clips",
+      "type": "video",
+      "source": "Publicly available clips from Bendy and the Ink Machine",
+      "policy_basis": "Joey Drew Studios Fan Content Policy",
+      "rights_state": "pending",
+      "blockers": [
+        "No actual file has been imported into FrameForge.",
+        "Exact original source URLs and in/out timecodes have not yet been recorded.",
+        "Each excerpt must be checked for clip-reuse count and commentary relevance."
+      ]
+    },
+    {
+      "id": "batdr-public-game-clips",
+      "type": "video",
+      "source": "Publicly available clips from Bendy and the Dark Revival",
+      "policy_basis": "Joey Drew Studios Fan Content Policy",
+      "rights_state": "pending",
+      "blockers": [
+        "No actual file has been imported into FrameForge.",
+        "Exact original source URLs and in/out timecodes have not yet been recorded.",
+        "Each excerpt must be checked for clip-reuse count and commentary relevance."
+      ]
+    },
+    {
+      "id": "original-3d-scene-work",
+      "type": "original-video",
+      "source": "To be created for this project",
+      "creator": "FrameForge V2 production",
+      "rights_state": "pending_creation",
+      "restrictions": [
+        "Use original environment geometry and props only.",
+        "Do not extract or recreate game models/textures.",
+        "Label reconstructions as illustrative; never present them as real gameplay footage."
+      ]
+    }
+  ],
+  "required_credit": "Bendy franchise created by Joey Drew Studios Inc. Official game clips/screenshots are used in accordance with the Joey Drew Studios Fan Content Policy. All commentary, narration, editing, original scene work and sound design in this video are original.",
+  "required_disclaimer": "Unofficial fan-made documentary. Bendy and its characters are the property of Joey Drew Studios Inc. This video is not affiliated with, endorsed by, or sponsored by Joey Drew Studios. Inspired by Joey Drew Studios' Bendy franchise.",
+  "render_gate": {
+    "moving_visual_coverage_minimum": 0.9,
+    "static_cards_maximum": 0.1,
+    "max_uses_per_source_clip": 2,
+    "rights_review_required": true,
+    "local_v2_render_queue_required": true,
+    "ffmpeg_finish_and_qa_required": true,
+    "final_approval": false,
+    "status": "BLOCKED — do not call this a rendered or completed video"
+  }
+}
