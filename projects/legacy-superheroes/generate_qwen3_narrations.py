@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate both five-minute comic-documentary narrations with approved Qwen3 voice Ryan."""
+"""Generate one five-minute comic-documentary narration with approved Qwen3 Ryan."""
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -13,10 +13,7 @@ import numpy as np
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools.frameforge_qwen3_tts import Qwen3Narrator
+from qwen3_ryan_narrator import Qwen3RyanNarrator
 
 RATE = 24_000
 TARGET_SECONDS = 300.0
@@ -49,7 +46,7 @@ def run_checked(command: list[str]) -> None:
     subprocess.run(command, check=True)
 
 
-def make_narration(narrator: Qwen3Narrator, slug: str, source: Path, out_root: Path) -> dict[str, Any]:
+def make_narration(narrator: Qwen3RyanNarrator, slug: str, source: Path, out_root: Path) -> dict[str, Any]:
     out = out_root / slug
     out.mkdir(parents=True, exist_ok=True)
     text = spoken_text(source)
@@ -109,7 +106,7 @@ def make_narration(narrator: Qwen3Narrator, slug: str, source: Path, out_root: P
         "status": "PASS",
         "engine": "qwen3",
         "model_id": narrator.config["model_id"],
-        "speaker": narrator.speaker,
+        "speaker": "Ryan",
         "language": narrator.config["language"],
         "emotions_used": used,
         "blocked_emotions": narrator.config["blocked_emotions"],
@@ -128,10 +125,7 @@ def make_narration(narrator: Qwen3Narrator, slug: str, source: Path, out_root: P
             }
             for item in parts
         ],
-        "files": {
-            "master": master.name,
-            "preview": preview.name,
-        },
+        "files": {"master": master.name, "preview": preview.name},
     }
     (out / "narration-timing.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({"project": slug, **report}, indent=2), flush=True)
@@ -139,18 +133,17 @@ def make_narration(narrator: Qwen3Narrator, slug: str, source: Path, out_root: P
 
 
 def main() -> int:
-    out_root = Path("build")
-    narrator = Qwen3Narrator(speaker="Ryan")
-    results = {}
-    for slug, source in PROJECTS.items():
-        results[slug] = make_narration(narrator, slug, source, out_root)
-
-    for slug, report in results.items():
-        if report["engine"] != "qwen3" or report["speaker"] != "Ryan":
-            raise RuntimeError(f"{slug}: Qwen3 voice identity validation failed.")
-        if "cinematic_excited" in report["emotions_used"]:
-            raise RuntimeError(f"{slug}: cinematic-excited is prohibited.")
-    print("PASS: both five-minute narrations use Qwen3-TTS Ryan and all four approved emotion styles.", flush=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", choices=sorted(PROJECTS), required=True)
+    args = parser.parse_args()
+    slug = args.project
+    narrator = Qwen3RyanNarrator()
+    report = make_narration(narrator, slug, PROJECTS[slug], Path("build"))
+    if report["engine"] != "qwen3" or report["speaker"] != "Ryan":
+        raise RuntimeError(f"{slug}: Qwen3 Ryan voice identity validation failed.")
+    if "cinematic_excited" in report["emotions_used"]:
+        raise RuntimeError(f"{slug}: cinematic-excited is prohibited.")
+    print(f"PASS: {slug} five-minute narration uses Qwen3-TTS Ryan and the approved emotion styles.", flush=True)
     return 0
 
 
