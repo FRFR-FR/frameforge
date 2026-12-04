@@ -13,14 +13,14 @@ VOICE = "am_echo"
 
 def get_chapters(path: Path):
     raw = path.read_text(encoding="utf-8")
-    chunks = re.split(r"(?m)^##\\s+", raw)
+    chunks = re.split(r"(?m)^##\s+", raw)
     rows = []
     for chunk in chunks[1:]:
         lines = chunk.strip().splitlines()
         if not lines:
             continue
         title = lines[0].strip()
-        body = re.sub(r"\\s+", " ", " ".join(x.strip() for x in lines[1:] if x.strip())).strip()
+        body = re.sub(r"\s+", " ", " ".join(x.strip() for x in lines[1:] if x.strip())).strip()
         if body:
             rows.append({"title": title, "text": body})
     if not rows:
@@ -29,7 +29,7 @@ def get_chapters(path: Path):
 
 def synthesize(pipe, text):
     chunks = []
-    for _graphemes, _phonemes, audio in pipe(text, voice=VOICE, speed=1.04, split_pattern=r"(?<=[.!?])\\s+"):
+    for _graphemes, _phonemes, audio in pipe(text, voice=VOICE, speed=1.04, split_pattern=r"(?<=[.!?])\s+"):
         if audio is not None:
             if hasattr(audio, "detach"):
                 audio = audio.detach().cpu().numpy()
@@ -52,7 +52,7 @@ def main():
         if not shutil.which(exe):
             raise RuntimeError(f"{exe} is required.")
     chapters = get_chapters(args.input)
-    total_words = sum(len(re.findall(r"\\b[\\w’'-]+\\b", c["text"])) for c in chapters)
+    total_words = sum(len(re.findall(r"\b[\w’'-]+\b", c["text"])) for c in chapters)
     if total_words < 1050:
         raise RuntimeError(f"Narration is too short for a 10–15 minute documentary ({total_words} words).")
     torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
@@ -68,7 +68,7 @@ def main():
         end = cursor / SAMPLE_RATE
         timing.append({
             "chapter": item["title"],
-            "word_count": len(re.findall(r"\\b[\\w’'-]+\\b", item["text"])),
+            "word_count": len(re.findall(r"\b[\w’'-]+\b", item["text"])),
             "source_start_seconds": round(start, 3),
             "source_end_seconds": round(end, 3)
         })
