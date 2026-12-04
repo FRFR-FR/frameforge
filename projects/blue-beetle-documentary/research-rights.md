@@ -10,17 +10,15 @@
 
 ## Editorial approach
 
-The script is written as historical criticism and commentary. It distinguishes sourced facts from the closing editorial proposal for a possible modern Dan Garret story. It does not reproduce the comic's plot or offer the full comic as a substitute for purchase or access.
+The script is written as historical criticism and commentary. It distinguishes sourced facts from the closing editorial proposal for a possible modern Dan Garret story. The documentary uses original motion graphics rather than reproducing comic pages or panels.
 
-## Rights limitations — read before publication
+## Rights notes
 
-- The DC artwork listed in sources.json is hosted on DC's official domain. Hosting does **not** grant a reuse licence. All rights remain with the respective copyright holders unless a separate permission or licence says otherwise.
-- The original Mystery Men Comics artwork is not labeled public domain in this production pack. Age alone does not establish public-domain status in South Africa or elsewhere. Creator attribution, publication history, applicable national terms and any publisher/reproduction rights require separate verification.
-- The current edit uses brief, contextualized image references to support criticism and historical discussion, with original graphics carrying the remainder of the visual runtime. This is a review-oriented editorial approach, not a guarantee that every use is lawful in every territory or on every platform.
-- South African fair dealing for criticism/review may be relevant, but application depends on the circumstances, amount, purpose, acknowledgement and market effect. No fixed safe number of seconds or images is asserted here. Obtain legal advice or written permission before relying on an exception for a monetized release.
-- The workflow records provenance, attribution, image dimensions and checksums. A successful technical download is not a rights clearance.
-- If any source URL fails or an image cannot be validated, the workflow must fail closed rather than substitute a random image.
+- This production pack does not download or reproduce original comic pages, comic covers, character model sheets or third-party character artwork.
+- Comic character names, designs, logos and trademarks remain with their respective rights holders. The documentary is commentary and historical analysis, not a claim of ownership, affiliation or endorsement.
+- The workflow records the text sources used and produces original graphic assets. No visual asset is described as public domain or cleared on behalf of a rights holder.
+- South African fair dealing may be relevant to commentary and review in other contexts, but this graphics-only cut does not rely on that exception for reproduced comic artwork. Obtain permission or legal review before adding third-party comic imagery to a later release.
 
-## On-screen / description attribution
+## Description attribution
 
-“Character-history information: DC.com and CGC. Selected character artwork: DC.com official retrospective image assets; © DC / respective rights holders. Used here for critical and historical commentary; no ownership or endorsement implied.”
+“Character-history information: DC.com official Blue Beetle character page; DC.com, ‘Meet the Beetles!’; CGC, ‘Mystery Men Comics #1.’ No affiliation with or endorsement by DC or Warner Bros. is implied.”
