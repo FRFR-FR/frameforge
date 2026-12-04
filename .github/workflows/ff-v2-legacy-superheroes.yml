@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ff-v2-the-clock-safe
+  group: ff-v2-clock-amazingman-bounded-install-v2
   cancel-in-progress: true
 
 jobs:
