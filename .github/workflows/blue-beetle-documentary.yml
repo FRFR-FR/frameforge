@@ -35,7 +35,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
 
       - name: Cache Kokoro model weights
         uses: actions/cache@v4
@@ -81,7 +80,7 @@ jobs:
             --out-dir build/blue-beetle \
             --target-seconds 720
 
-      - name: Verify official artwork sources, render all scenes and assemble final MP4
+      - name: Render original motion graphics and assemble final MP4
         run: |
           set -euo pipefail
           python projects/blue-beetle-documentary/render_blue_beetle.py \
