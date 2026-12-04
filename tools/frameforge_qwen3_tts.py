@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Qwen3-only narration engine for FrameForge V2.
-
-Use inline markers such as [[emotion:curious]] to change delivery while keeping
-one selected CustomVoice speaker throughout the narration.
-"""
+"""Qwen3-only narration engine with a designed, consistent documentary voice."""
 from __future__ import annotations
 
 import argparse
@@ -17,8 +13,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "config" / "ff-v2-tts.json"
-MARKER_RE = re.compile(r"\[\[\s*emotion\s*:\s*([a-z0-9_-]+)\s*\]\]", re.IGNORECASE)
-SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+MARKER_RE = re.compile(r"\\[\\[\\s*emotion\\s*:\\s*([a-z0-9_-]+)\\s*\\]\\]", re.IGNORECASE)
+SENTENCE_RE = re.compile(r"(?<=[.!?])\\s+")
 
 
 @dataclass(frozen=True)
@@ -31,6 +27,10 @@ def load_tts_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("engine") != "qwen3":
         raise ValueError("FrameForge V2 narration is Qwen3-only; no alternate TTS engine is permitted.")
+    if not config.get("model_id", "").endswith("-VoiceDesign"):
+        raise ValueError("The active Qwen3 narration model must be the VoiceDesign checkpoint.")
+    if not config.get("voice_profile") or not config.get("voice_identity_instruction"):
+        raise ValueError("A stable voice profile and identity instruction are required.")
     allowed = config.get("allowed_emotions", [])
     instructions = config.get("emotion_instructions", {})
     blocked = {str(x).casefold() for x in config.get("blocked_emotions", [])}
@@ -40,8 +40,6 @@ def load_tts_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         raise ValueError("A blocked emotion cannot be included in the allowed emotion list.")
     if config.get("default_emotion") not in allowed:
         raise ValueError("The default emotion must be one of the allowed emotions.")
-    if not config.get("model_id", "").startswith("Qwen/Qwen3-TTS-"):
-        raise ValueError("The configured TTS model must be an official Qwen3-TTS checkpoint.")
     return config
 
 
@@ -98,15 +96,25 @@ def chunk_text(text: str, max_characters: int = 420) -> list[str]:
     if current:
         chunks.append(current)
     return chunks
-class Qwen3Narrator:
-    """One preset Qwen3 voice with instruction-controlled emotional delivery."""
 
-    def __init__(self, speaker: str | None = None, config_path: Path = DEFAULT_CONFIG, model: Any | None = None) -> None:
+
+class Qwen3Narrator:
+    """One Qwen3 VoiceDesign identity, with expressive delivery per narration segment."""
+
+    def __init__(
+        self,
+        voice_profile: str | None = None,
+        config_path: Path = DEFAULT_CONFIG,
+        model: Any | None = None,
+    ) -> None:
         self.config = load_tts_config(config_path)
-        self.speaker = speaker or self.config["default_speaker"]
-        allowed = {x.casefold() for x in self.config["allowed_speakers"]}
-        if self.speaker.casefold() not in allowed:
-            raise ValueError(f"Unsupported FrameForge speaker '{self.speaker}'. Allowed English speakers: {', '.join(self.config['allowed_speakers'])}.")
+        self.voice_profile = voice_profile or self.config["voice_profile"]
+        allowed_profiles = {str(x).casefold() for x in self.config.get("allowed_voice_profiles", [])}
+        if self.voice_profile.casefold() not in allowed_profiles:
+            raise ValueError(
+                f"Unsupported voice profile '{self.voice_profile}'. "
+                f"Allowed profiles: {', '.join(self.config.get('allowed_voice_profiles', []))}."
+            )
         if model is None:
             import torch
             from qwen_tts import Qwen3TTSModel
@@ -115,16 +123,25 @@ class Qwen3Narrator:
             device = "cuda:0" if torch.cuda.is_available() else "cpu"
             dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
             print(f"Loading {self.config['model_id']} on {device}", flush=True)
-            model = Qwen3TTSModel.from_pretrained(self.config["model_id"], device_map=device, dtype=dtype)
+            model = Qwen3TTSModel.from_pretrained(
+                self.config["model_id"], device_map=device, dtype=dtype
+            )
+        if getattr(getattr(model, "model", None), "tts_model_type", "voice_design") != "voice_design":
+            raise RuntimeError("The selected Qwen3 checkpoint does not support VoiceDesign.")
         self.model = model
-        supported = self.model.get_supported_speakers()
-        if supported is not None and self.speaker.casefold() not in {str(x).casefold() for x in supported}:
-            raise RuntimeError(f"Qwen3 model does not list '{self.speaker}' as a supported speaker: {supported}")
 
     def _generate_one(self, text: str, emotion: str) -> tuple[np.ndarray, int]:
-        instruction = self.config["voice_identity_instruction"] + " " + self.config["emotion_instructions"][emotion]
-        wavs, sample_rate = self.model.generate_custom_voice(
-            text=text, language=self.config["language"], speaker=self.speaker, instruct=instruction
+        instruction = (
+            self.config["voice_identity_instruction"].strip()
+            + " "
+            + self.config["emotion_instructions"][emotion].strip()
+        )
+        wavs, sample_rate = self.model.generate_voice_design(
+            text=text,
+            language=self.config["language"],
+            instruct=instruction,
+            non_streaming_mode=True,
+            max_new_tokens=int(self.config.get("max_new_tokens", 2048)),
         )
         if not wavs:
             raise RuntimeError(f"Qwen3 returned no speech for emotion '{emotion}'.")
@@ -136,13 +153,20 @@ class Qwen3Narrator:
             raise RuntimeError(f"Qwen3 returned invalid audio for emotion '{emotion}'.")
         expected, actual = int(self.config["sample_rate_hz"]), int(sample_rate)
         if actual != expected:
-            raise RuntimeError(f"Qwen3 returned {actual} Hz audio; FrameForge V2 expected {expected} Hz.")
+            raise RuntimeError(
+                f"Qwen3 returned {actual} Hz audio; FrameForge V2 expected {expected} Hz."
+            )
         return array, actual
 
-    def synthesize_markup(self, text: str, default_emotion: str | None = None) -> tuple[np.ndarray, int, list[dict[str, Any]]]:
+    def synthesize_markup(
+        self, text: str, default_emotion: str | None = None
+    ) -> tuple[np.ndarray, int, list[dict[str, Any]]]:
         segments = split_emotion_segments(text, default_emotion, self.config)
         rate = int(self.config["sample_rate_hz"])
-        silence = np.zeros(int(round(rate * float(self.config["inter_segment_silence_seconds"]))), dtype=np.float32)
+        silence = np.zeros(
+            int(round(rate * float(self.config["inter_segment_silence_seconds"]))),
+            dtype=np.float32,
+        )
         output: list[np.ndarray] = []
         report: list[dict[str, Any]] = []
         elapsed = 0
@@ -157,7 +181,14 @@ class Qwen3Narrator:
                 start = elapsed / rate
                 output.append(audio)
                 elapsed += len(audio)
-                report.append({"emotion": segment.emotion, "characters": len(part), "start_seconds": round(start, 3), "end_seconds": round(elapsed / rate, 3)})
+                report.append(
+                    {
+                        "emotion": segment.emotion,
+                        "characters": len(part),
+                        "start_seconds": round(start, 3),
+                        "end_seconds": round(elapsed / rate, 3),
+                    }
+                )
         if not output:
             raise RuntimeError("Qwen3 generated no narration audio.")
         return np.concatenate(output), rate, report
@@ -165,19 +196,28 @@ class Qwen3Narrator:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, required=True, help="UTF-8 narration; add [[emotion:name]] markers where needed.")
-    parser.add_argument("--output", type=Path, required=True, help="Output WAV path.")
-    parser.add_argument("--speaker", default=None, help="Ryan (default) or Aiden.")
-    parser.add_argument("--default-emotion", default=None, help="Default delivery style for unmarked text.")
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--voice-profile", default=None)
+    parser.add_argument("--default-emotion", default=None)
     args = parser.parse_args()
-    narrator = Qwen3Narrator(speaker=args.speaker)
-    audio, rate, report = narrator.synthesize_markup(args.input.read_text(encoding="utf-8"), args.default_emotion)
+    narrator = Qwen3Narrator(voice_profile=args.voice_profile)
+    audio, rate, report = narrator.synthesize_markup(
+        args.input.read_text(encoding="utf-8"), args.default_emotion
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     import soundfile as sf
     sf.write(args.output, audio, rate, subtype="PCM_16")
-    manifest = {"engine": "qwen3", "model_id": narrator.config["model_id"], "speaker": narrator.speaker,
-                "language": narrator.config["language"], "emotions_used": sorted({x["emotion"] for x in report}),
-                "segments": report, "output": str(args.output), "sample_rate_hz": rate}
+    manifest = {
+        "engine": "qwen3",
+        "model_id": narrator.config["model_id"],
+        "voice_profile": narrator.voice_profile,
+        "language": narrator.config["language"],
+        "emotions_used": sorted({x["emotion"] for x in report}),
+        "segments": report,
+        "output": str(args.output),
+        "sample_rate_hz": rate,
+    }
     args.output.with_suffix(".json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps(manifest, indent=2), flush=True)
     return 0
