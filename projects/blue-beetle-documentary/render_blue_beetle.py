@@ -166,14 +166,18 @@ def make_art_panel(source: Path, target: Path):
     panel.paste(view, (x,y), None)
     panel.save(target)
 
-def download_sources(project_dir: Path, out: Path):
-    """Record the research register; do not fetch third-party comic artwork."""
+def load_source_manifest(project_dir: Path):
+    """Validate the research register without downloading third-party artwork."""
     sources = json.loads((project_dir/"sources.json").read_text(encoding="utf-8"))
-    if sources.get("artwork"):
-        raise RuntimeError("This graphics-only edition must not download or reproduce third-party comic artwork.")
-    report = []
-    (out/"source-download-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
-    return {}, report, sources
+    if sources.get("artwork") != []:
+        raise RuntimeError("Graphics-only edition requires an empty artwork list; no external comic art is downloaded.")
+    primary = sources.get("primary_history_sources", [])
+    if len(primary) < 3 or any(not item.get("title") or not item.get("url") or not item.get("supports") for item in primary):
+        raise RuntimeError("Research register is incomplete; expected at least three attributed history sources.")
+    visual = sources.get("visual_assets", {})
+    if visual.get("external_comic_images") is not False:
+        raise RuntimeError("Source manifest must explicitly declare external_comic_images=false.")
+    return sources
 
 def make_music(path: Path, seconds: float):
     rate = 48000
@@ -293,42 +297,30 @@ def main():
         if not shutil.which(exe):
             raise RuntimeError(f"{exe} is required.")
     args.out_dir.mkdir(parents=True,exist_ok=True)
-    source_paths, source_records, source_index = download_sources(args.input_dir,args.out_dir)
+    source_manifest = load_source_manifest(args.input_dir)
+    if any(scene[3] is not None for scene in SCENES):
+        raise RuntimeError("Graphics-only documentary scenes must not reference external artwork.")
 
-    # Build twenty-four distinct, moving graphic scenes; six official source assets appear at most twice.
+    # Build twenty-four distinct motion-graphic scenes; no external images are fetched.
     scenes_dir = args.out_dir/"scenes"
-    panels_dir = args.out_dir/"art-panels"
-    scenes_dir.mkdir(exist_ok=True); panels_dir.mkdir(exist_ok=True)
-    panel_paths = {}
-    for asset_id,path in source_paths.items():
-        panel = panels_dir/(asset_id+".png")
-        make_art_panel(path,panel)
-        panel_paths[asset_id] = panel
+    scenes_dir.mkdir(exist_ok=True)
 
     use_counts = Counter()
     timeline = []
     for i,scene in enumerate(SCENES):
         title,strap,kicker,asset_id = scene
         plate = scenes_dir/f"plate-{i:02d}.png"
-        make_plate(plate,i,title,strap,kicker,asset_id is not None)
-        art_panel = None
-        if asset_id:
-            use_counts[asset_id] += 1
-            if use_counts[asset_id] > 2:
-                raise RuntimeError(f"Source artwork reused more than twice: {asset_id}")
-            art_panel = panel_paths[asset_id]
+        make_plate(plate,i,title,strap,kicker,False)
         clip = scenes_dir/f"scene-{i:02d}.mp4"
-        render_scene(i,scene,plate,art_panel,clip)
+        render_scene(i,scene,plate,None,clip)
         timeline.append({
             "scene":i+1,"title":title,"strap":strap,"kicker":kicker,
-            "source_asset":asset_id,"source_display_seconds":12 if asset_id else 0,
+            "source_asset":None,"source_display_seconds":0,
             "scene_seconds":SCENE_SECONDS,"transition_seconds":TRANSITION_SECONDS,
-            "visual_type":"editorial-art-insert" if asset_id else "original-motion-graphic"
+            "visual_type":"original-motion-graphic"
         })
         print(f"Rendered scene {i+1}/{TOTAL_SCENES}: {title}",flush=True)
 
-    if max(use_counts.values(),default=0) > 2:
-        raise RuntimeError(f"Artwork source use limit failed: {dict(use_counts)}")
     voice = args.out_dir/"narration-master-48k-stereo.flac"
     if not voice.is_file():
         raise RuntimeError("Echo narration master is missing. Refusing to render without narration.")
@@ -376,10 +368,8 @@ def main():
     timing = json.loads((args.out_dir/"narration-timing.json").read_text(encoding="utf-8"))
     if timing.get("status") != "PASS" or timing.get("word_count",0) < 1050:
         raise RuntimeError(f"Narration quality gate failed: {timing}")
-    rights_by_id = {a["id"]:a for a in source_records}
-    for asset_id,count in use_counts.items():
-        if count > rights_by_id[asset_id]["max_uses"]:
-            raise RuntimeError(f"Source use ledger exceeds source policy: {asset_id} {count}")
+    if source_manifest.get("artwork") != [] or use_counts:
+        raise RuntimeError("Graphics-only source policy failed: external comic art must remain unused.")
 
     credits = (
         "BLUE BEETLE: BEFORE THE SCARAB\n"
