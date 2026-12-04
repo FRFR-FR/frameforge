@@ -1,24 +1,35 @@
-# Research and rights notes
+# Blue Beetle: Before the Scarab — research and rights notes
 
 ## Verified character-history anchors
 
-1. **First appearance:** CGC identifies *Mystery Men Comics* #1, Fox Features Syndicate, August 1939, as the first appearance of Blue Beetle / Dan Garrett and credits Charles Nicholas Wojtkoski. Source: https://www.cgccomics.com/news/article/11935/featured-blue-beetle-mystery-men/
+1. **First appearance:** CGC identifies *Mystery Men Comics* #1, Fox Features Syndicate, August 1939, as the first appearance of Blue Beetle / Dan Garret and credits Charles Nicholas Wojtkoski. Source: https://www.cgccomics.com/news/article/11935/featured-blue-beetle-mystery-men/
 2. **Original identity and later redesign:** DC's retrospective distinguishes the early Dan Garret (one “t”) as a suit-wearing crimefighter associated with Vitamin 2X, then explains the mid-1960s reworking as archaeologist Dan Garrett (two “t”s) with an Egyptian scarab. Source: https://www.dc.com/blog/2023/07/11/meet-the-beetles
 3. **Ted Kord:** DC dates Ted's origin to 1966 and describes him as a brilliant inventor without Dan's powers, continuing the Blue Beetle legacy through his own ingenuity. Same DC retrospective.
 4. **Jaime Reyes:** DC identifies Jaime as the third Blue Beetle, from El Paso, and describes the scarab as alien technology. Source: https://www.dc.com/characters/blue-beetle
-5. **Jaime's first appearances:** CGC records Jaime's introduction in *Infinite Crisis* #3 and his adoption of the Blue Beetle identity in *Infinite Crisis* #5 in 2006. Source: CGC article above.
+5. **Jaime's first appearances:** CGC records Jaime's introduction in *Infinite Crisis* #3 and his adoption of the Blue Beetle identity in #5 in 2006. Source: CGC article above.
 
-## Editorial approach
+## Selected comic-art excerpts used in the edit
 
-The script is written as historical criticism and commentary. It distinguishes sourced facts from the closing editorial proposal for a possible modern Dan Garret story. The documentary uses original motion graphics rather than reproducing comic pages or panels.
+- **Dan Garret:** one panel from *Blue Beetle* #1 (1939), page 3, “I Won't Cry Daddy,” attributed to Lou Fine in the Wikimedia Commons record. Source page: https://commons.wikimedia.org/wiki/File:I_Won%27t_Cry_Daddy.jpg
+- **Ted Kord and Jaime Reyes:** a limited comic-art excerpt reproduced in DC.com's “Connecting the Kords: How Jaime Reyes Picked Up the Blue Beetle Legacy” (22 August 2023). Source: https://www.dc.com/blog/2023/08/22/connecting-the-kords-how-jaime-reyes-picked-up-the-blue-beetle-legacy
+- **Kord Industries:** a limited comic-art excerpt reproduced in DC.com's “Rounding Up the Easter Eggs in Blue Beetle” (18 August 2023). Source: https://www.dc.com/blog/2023/08/18/rounding-up-the-easter-eggs-in-blue-beetle
+- **Jaime's family:** *Blue Beetle* #2 (2006), “Can't Go Home Again,” art by Cully Hamner; source image published with Ragnell's Mama-Thon post. The issue's creative credits are listed by DC at https://www.dc.com/comics/blue-beetle-2006/blue-beetle-2-2006
+- **Jaime's reflection:** *Blue Beetle* #14 (2017), art by Thony Silas and story by Chris Sebela; source image reproduced in a DC Comics News review. DC issue credits: https://www.dc.com/comics/blue-beetle-2016/blue-beetle-14
+- **Jaime and the scarab:** comic-art excerpt reproduced in Critical Hit's Blue Beetle feature. Source: https://www.criticalhit.net/entertainment/dc-comics-blue-beetle-movie-finds-a-director-in-angel-manuel-soto/
 
-## Rights notes
+Only the selected panel excerpts listed in `sources.json` are imported. Each source is limited to two appearances in the timeline. The edit uses those excerpts at the points where the narration discusses the scene, character or era.
 
-- This production pack does not download or reproduce original comic pages, comic covers, character model sheets or third-party character artwork.
-- Comic character names, designs, logos and trademarks remain with their respective rights holders. The documentary is commentary and historical analysis, not a claim of ownership, affiliation or endorsement.
-- The workflow records the text sources used and produces original graphic assets. No visual asset is described as public domain or cleared on behalf of a rights holder.
-- South African fair dealing may be relevant to commentary and review in other contexts, but this graphics-only cut does not rely on that exception for reproduced comic artwork. Obtain permission or legal review before adding third-party comic imagery to a later release.
+## South African copyright considerations
+
+The project is structured as criticism, review and historical commentary, rather than a montage of comic art. South Africa's Copyright Act 1978, section 12(1)(b), provides a fair-dealing exception for criticism or review; section 15(4) applies the relevant section 12 exceptions to artistic works. Section 12 requires source acknowledgement and the author's name where it appears on the work.
+
+References:
+- Section 12: https://api.acts.co.za/copyright-act-1978/12_general_exceptions_from_protection_of_literary_and_musical_works.php
+- Section 15: https://api.acts.co.za/copyright-act-1978/15_general_exceptions_from_protection_of_artistic_works.php
+- Section 3 (duration): https://www.saflii.org/za/legis/consol_act/ca1978133.pdf#page=18
+
+This is a reasoned editorial approach, not a legal opinion or guarantee that every use will be found fair. Fairness depends on the actual purpose, amount used, context and effect of the dealing. The edit therefore uses selected excerpts rather than complete issues, keeps the narration critical and historical, and records source/creator credits in `CREDITS.txt`. The project does not claim that modern DC artwork is public domain or that DC has licensed, sponsored or endorsed the documentary.
 
 ## Description attribution
 
-“Character-history information: DC.com official Blue Beetle character page; DC.com, ‘Meet the Beetles!’; CGC, ‘Mystery Men Comics #1.’ No affiliation with or endorsement by DC or Warner Bros. is implied.”
+“Comic-art excerpts are shown for criticism, review and historical commentary. Sources and identified creators are listed in the video credits and production notes. Blue Beetle characters, artwork and trademarks remain the property of their respective rights holders. No affiliation with or endorsement by DC or Warner Bros. is implied.”
