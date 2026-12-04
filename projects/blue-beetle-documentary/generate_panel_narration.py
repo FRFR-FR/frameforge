@@ -11,19 +11,19 @@ TARGET=720.0
 
 def chapters(path):
     raw=path.read_text(encoding="utf-8")
-    parts=re.split(r"(?m)^##\\s+",raw)
+    parts=re.split(r"(?m)^##\s+",raw)
     result=[]
     for part in parts[1:]:
         lines=part.strip().splitlines()
         if len(lines)<2: continue
         title=lines[0].strip()
-        body=re.sub(r"\\s+"," "," ".join(x.strip() for x in lines[1:] if x.strip())).strip()
+        body=re.sub(r"\s+"," "," ".join(x.strip() for x in lines[1:] if x.strip())).strip()
         if body: result.append({"title":title,"text":body})
     if not result: raise RuntimeError("No narration chapters found")
     return result
 
 def sentences(text,limit=420):
-    bits=re.split(r"(?<=[.!?])\\s+",text)
+    bits=re.split(r"(?<=[.!?])\s+",text)
     out=[]; buf=""
     for bit in bits:
         if not bit: continue
@@ -62,7 +62,7 @@ def main():
         for part in sentences(row["text"]):
             if engine=="kokoro":
                 for _g,_p,audio in pipe(part,voice=speaker,speed=1.0,
-                                        split_pattern=r"(?<=[.!?])\\s+"):
+                                        split_pattern=r"(?<=[.!?])\s+"):
                     if audio is not None:
                         if hasattr(audio,"detach"):audio=audio.detach().cpu().numpy()
                         arr=np.asarray(audio,dtype=np.float32).reshape(-1)
@@ -80,7 +80,7 @@ def main():
         audio=np.concatenate(speech)
         start=cursor/RATE;chunks.append(audio);cursor+=len(audio)
         end=cursor/RATE
-        timing.append({"chapter":row["title"],"word_count":len(re.findall(r"\\b[\\w’'-]+\\b",row["text"])),
+        timing.append({"chapter":row["title"],"word_count":len(re.findall(r"\b[\w’'-]+\b",row["text"])),
                        "source_start_seconds":round(start,3),"source_end_seconds":round(end,3)})
         chunks.append(np.zeros(gap,dtype=np.float32));cursor+=gap
         print(f"Created narration chapter {idx}/{len(rows)}: {row['title']}",flush=True)
