@@ -133,7 +133,7 @@ def download_image(source, target):
     temp.write_bytes(raw)
     with Image.open(temp) as im:
         im.load()
-        if im.format not in ("JPEG", "PNG", "WEBP") or im.width < 420 or im.height < 320:
+        if im.format not in ("JPEG", "PNG", "WEBP") or im.width < 320 or im.height < 320:
             raise RuntimeError(f"Source is not a usable comic image: {source['id']} {im.format} {im.size}")
         if source.get("cover_crop"):
             x1, y1, x2, y2 = source["cover_crop"]
