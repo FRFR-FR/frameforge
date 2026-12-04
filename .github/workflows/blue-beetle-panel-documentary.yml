@@ -37,15 +37,17 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg espeak-ng fonts-dejavu-core
+          sudo apt-get install --yes ffmpeg fonts-dejavu-core
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          python -m pip install numpy==1.26.4 soundfile Pillow==11.1.0 kokoro==0.9.4 qwen-tts
+          python -m pip install numpy==1.26.4 soundfile Pillow==11.1.0 qwen-tts
       - name: Validate voice selection and scripts
         run: |
           set -euo pipefail
           test -f projects/blue-beetle-documentary/voice-choice.json
+          python -m py_compile tools/frameforge_qwen3_tts.py
           python -m py_compile projects/blue-beetle-documentary/generate_panel_narration.py
+          python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
           python -m py_compile projects/blue-beetle-documentary/render_blue_beetle_panels.py
       - name: Generate selected 12-minute narration
         run: |
@@ -66,6 +68,10 @@ jobs:
           from pathlib import Path
           root=Path("build/blue-beetle-panel")
           report=json.loads((root/"render-report.json").read_text())
+          voice=json.loads((root/"narration-timing.json").read_text())
+          assert voice["engine"]=="qwen3" and voice["speaker"]=="Ryan", voice
+          assert "cinematic_excited" not in voice["emotions_used"], voice
+          assert set(voice["emotions_used"]).issubset({"curious_conversational","reflective_somber","urgent_intense","neutral_documentary"}), voice
           video=root/"blue-beetle-before-the-scarab-panel-only-12min-720p.mp4"
           assert report["status"]=="PASS", report
           assert video.is_file() and video.stat().st_size>1_000_000
