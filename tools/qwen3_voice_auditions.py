@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate five 20-second English male Qwen3-TTS VoiceDesign auditions."""
+"""Generate four approved 20-second English male Qwen3-TTS emotion auditions."""
 from __future__ import annotations
 import json
 import subprocess
@@ -22,19 +22,7 @@ TEXT = (
 
 VOICES = [
     {
-        "id": "01_cinematic_excited",
-        "name": "Cinematic Baritone",
-        "emotion": "Excited",
-        "instruction": (
-            "Create an original adult English-speaking male voice with a deep, "
-            "warm cinematic baritone, natural chest resonance, subtle vocal texture "
-            "and clear American pronunciation. Deliver this with genuine excitement "
-            "and wonder, energetic pacing, expressive pitch movement and emphatic "
-            "phrasing. Sound like an engaging documentary storyteller, not an announcer."
-        ),
-    },
-    {
-        "id": "02_curious_conversational",
+        "id": "01_curious_conversational",
         "name": "Curious Storyteller",
         "emotion": "Curious",
         "instruction": (
@@ -45,7 +33,7 @@ VOICES = [
         ),
     },
     {
-        "id": "03_reflective_somber",
+        "id": "02_reflective_somber",
         "name": "Reflective Low Baritone",
         "emotion": "Sad / Reflective",
         "instruction": (
@@ -56,7 +44,7 @@ VOICES = [
         ),
     },
     {
-        "id": "04_urgent_intense",
+        "id": "03_urgent_intense",
         "name": "Urgent Raspy Midrange",
         "emotion": "Urgent / Intense",
         "instruction": (
@@ -67,7 +55,7 @@ VOICES = [
         ),
     },
     {
-        "id": "05_neutral_documentary",
+        "id": "04_neutral_documentary",
         "name": "Calm Documentary Voice",
         "emotion": "Neutral / Monotone",
         "instruction": (
@@ -164,7 +152,7 @@ def main() -> None:
     )
     (out / "README.txt").write_text(
         "FRAMEFORGE V2 — QWEN3-TTS VOICE AUDITIONS\n\n"
-        "Five original synthetic English male voice designs. Each clip uses the "
+        "Four approved original synthetic English male voice designs; cinematic excited is excluded. Each clip uses the "
         "same script and is delivered as a 20-second MP3 and WAV for comparison.\n"
         "These are generated voice designs, not recordings of real people.\n\n"
         + "\n".join(
@@ -173,7 +161,7 @@ def main() -> None:
         ) + "\n",
         encoding="utf-8",
     )
-    print("All five Qwen3-TTS voice auditions completed.", flush=True)
+    print("All four approved Qwen3-TTS emotion auditions completed.", flush=True)
 
 
 if __name__ == "__main__":
