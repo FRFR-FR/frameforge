@@ -10,3 +10,8 @@ For portrait effects, the production pipeline creates a genuine transparent subj
 ## Footage-first V2 production standard
 
 All V2 documentaries and video essays must follow the [FrameForge V2 Footage-First Editing Rules](docs/FF_V2_FOOTAGE_FIRST_EDITING_RULES.md) and repository [AGENTS.md](AGENTS.md). The standard requires at least 90% relevant moving footage, no more than 10% static cards/slides, a high-impact first-eight-second hook, no more than two uses of any source clip, and a completed rights/provenance review before a final render.
+
+
+## Qwen3-only narration
+
+All new FrameForge V2 narration uses the shared Qwen3-TTS engine, the approved emotion profiles, and a single consistent narrator identity. See [the Qwen3-only narration standard](docs/FF_V2_QWEN3_TTS.md).
