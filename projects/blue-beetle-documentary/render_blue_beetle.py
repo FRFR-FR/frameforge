@@ -18,27 +18,27 @@ FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 SCENES = [
-    ("THE HERO BEHIND THE NAME", "THREE HEROES • ONE LEGACY", "OPENING", "dc_dan_garret_intro"),
+    ("THE HERO BEHIND THE NAME", "THREE HEROES • ONE LEGACY", "OPENING", None),
     ("MYSTERY MEN COMICS #1", "AUGUST 1939 • FOX FEATURES SYNDICATE", "THE BEGINNING", None),
-    ("DAN GARRET", "THE FIRST BLUE BEETLE", "THE ORIGINAL", "dc_dan_garret_intro"),
-    ("ONE LETTER, A DIFFERENT ERA", "GARRET → GARRETT", "A REINVENTION", "dc_dan_garrett_rework"),
+    ("DAN GARRET", "THE FIRST BLUE BEETLE", "THE ORIGINAL", None),
+    ("ONE LETTER, A DIFFERENT ERA", "GARRET → GARRETT", "A REINVENTION", None),
     ("BEFORE THE SCARAB", "VITAMIN 2X • THE EARLY ORIGIN", "THE FIRST VERSION", None),
-    ("A CITY OF MYSTERIES", "IDENTITY • RESPONSIBILITY • COMMUNITY", "THE DETECTIVE IDEA", "dc_blue_beetle_14_cover"),
+    ("A CITY OF MYSTERIES", "IDENTITY • RESPONSIBILITY • COMMUNITY", "THE DETECTIVE IDEA", None),
     ("A NAME IN TRANSITION", "FOX → HOLYOKE → CHARLTON", "PUBLISHING HISTORY", None),
-    ("THE SCARAB REWRITE", "MID-1960s • A NEW ORIGIN", "THE REINVENTION", "dc_dan_garrett_rework"),
+    ("THE SCARAB REWRITE", "MID-1960s • A NEW ORIGIN", "THE REINVENTION", None),
     ("THE ARCHAEOLOGIST", "DAN GARRETT • A DIFFERENT MYTHOLOGY", "THE SILVER AGE", None),
-    ("ENTER TED KORD", "1966 • THE INVENTOR TAKES THE NAME", "THE SECOND BEETLE", "dc_ted_kord_bug"),
+    ("ENTER TED KORD", "1966 • THE INVENTOR TAKES THE NAME", "THE SECOND BEETLE", None),
     ("A DIFFERENT KIND OF HERO", "INTELLIGENCE • INGENUITY • HUMOUR", "TED KORD", None),
-    ("THE LEGACY CONTINUES", "THE NAME BECOMES A CHOICE", "THE HANDOFF", "dc_ted_kord_bug"),
-    ("JAIME REYES", "EL PASO, TEXAS • 2006", "THE THIRD BEETLE", "dc_jaime_reyes"),
+    ("THE LEGACY CONTINUES", "THE NAME BECOMES A CHOICE", "THE HANDOFF", None),
+    ("JAIME REYES", "EL PASO, TEXAS • 2006", "THE THIRD BEETLE", None),
     ("INFINITE CRISIS", "INTRODUCED IN #3 • BLUE BEETLE IN #5", "THE NEW GENERATION", None),
-    ("THE SCARAB, REIMAGINED", "FROM MYSTERY TO ALIEN TECHNOLOGY", "JAIME'S ORIGIN", "dc_blue_beetle_relaunch_cover"),
+    ("THE SCARAB, REIMAGINED", "FROM MYSTERY TO ALIEN TECHNOLOGY", "JAIME'S ORIGIN", None),
     ("THREE DISTINCT VOICES", "DAN • TED • JAIME", "THE FAMILY TREE", None),
-    ("WHAT EACH VERSION BRINGS", "DETECTIVE • INVENTOR • NEW GENERATION", "A LEGACY OF CHANGE", "dc_blue_beetle_14_cover"),
+    ("WHAT EACH VERSION BRINGS", "DETECTIVE • INVENTOR • NEW GENERATION", "A LEGACY OF CHANGE", None),
     ("THE FIRST BEETLE'S ADVANTAGE", "A GROUNDED MYSTERY HERO", "THE MISSED OPPORTUNITY", None),
-    ("A MODERN STORY POSSIBILITY", "PERIOD DETAIL • LOCAL MYSTERIES", "THE EDITORIAL QUESTION", "dc_blue_beetle_relaunch_cover"),
+    ("A MODERN STORY POSSIBILITY", "PERIOD DETAIL • LOCAL MYSTERIES", "THE EDITORIAL QUESTION", None),
     ("BUILDING A DISTINCT IDENTITY", "NOT A COPY OF TED OR JAIME", "THE REBOOT IDEA", None),
-    ("A LEGACY THAT KEEPS CHANGING", "REINVENTION IS THE THROUGH-LINE", "THE BIG PICTURE", "dc_jaime_reyes"),
+    ("A LEGACY THAT KEEPS CHANGING", "REINVENTION IS THE THROUGH-LINE", "THE BIG PICTURE", None),
     ("BEFORE THE SCARAB", "THE STORY STARTS WITH DAN GARRET", "THE ORIGINAL", None),
     ("THE ORIGINAL STILL MATTERS", "A HERO WITH HIS OWN STORY TO TELL", "THE CONCLUSION", None),
     ("THREE BEETLES, ONE LEGACY", "1939 → 1966 → 2006", "BLUE BEETLE", None),
@@ -425,10 +425,10 @@ def main():
         "BLUE BEETLE: BEFORE THE SCARAB\n"
         "Historical information: DC.com official Blue Beetle character page; DC.com, 'Meet the Beetles!' (2023); "
         "CGC, 'Mystery Men Comics #1' (2023).\n"
-        "Selected editorial artwork: DC.com official retrospective image assets, © DC / respective rights holders. "
-        "Used as brief contextual references for historical criticism. No ownership or endorsement implied.\n"
-        "Rights status: provenance verified; reuse licence not supplied. Review/fair-dealing assessment is context-specific "
-        "and is not a guarantee of clearance. Obtain permission or legal review before monetized publication.\n"
+        "Visuals: original FrameForge motion graphics and geometric character-era motifs; no third-party comic panels are reproduced.\n"
+        "Historical research: DC.com official Blue Beetle character page; DC.com, 'Meet the Beetles!' (2023); "
+        "CGC, 'Mystery Men Comics #1' (2023).\n"
+        "All comic characters and trademarks remain the property of their respective rights holders.\n"
     )
     (args.out_dir/"CREDITS.txt").write_text(credits,encoding="utf-8")
     (args.out_dir/"timeline.json").write_text(json.dumps({
@@ -442,11 +442,12 @@ def main():
         "duration_seconds":round(duration,3),"resolution":"1280x720","fps":FPS,
         "frames":frames,"video_codec":"h264","audio_codec":"aac",
         "audio_sample_rate":48000,"audio_channels":2,"captions":False,
-        "scene_count":TOTAL_SCENES,"art_insert_count":sum(use_counts.values()),
-        "unique_art_sources":len(source_records),"max_uses_per_art_source":max(use_counts.values(),default=0),
+        "scene_count":TOTAL_SCENES,"art_insert_count":0,
+        "unique_art_sources":0,"max_uses_per_art_source":0,
         "source_use_counts":dict(use_counts),"narration_words":timing["word_count"],
         "video_size_bytes":final.stat().st_size,"full_decode":"PASS",
-        "source_provenance":"source-download-report.json","rights_note":"technical verification is not copyright clearance"
+        "visual_method":"original motion graphics only; no original comic panels or external character art included",
+        "research_sources":"sources.json","rights_note":"historical facts attributed to cited sources; third-party character rights remain with owners"
     }
     (args.out_dir/"render-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     project = {
@@ -456,7 +457,7 @@ def main():
         "sequence":{"width":W,"height":H,"fps":FPS,"duration_frames":frames,"duration_seconds":duration},
         "audio":{"narration":"narration-master-48k-stereo.flac","voice":"am_echo",
                  "music":"original-music-bed.wav","sfx":"original-transition-sfx.wav"},
-        "timeline":timeline,"source_manifest":"source-download-report.json",
+        "timeline":timeline,"source_manifest":"sources.json",
         "rights_and_attribution":"CREDITS.txt"
     }
     (args.out_dir/"frameforge-v2-project.json").write_text(json.dumps(project,indent=2),encoding="utf-8")
