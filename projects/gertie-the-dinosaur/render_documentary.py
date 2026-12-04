@@ -1,13 +1,68 @@
 #!/usr/bin/env python3
 """Render the Gertie documentary from reviewed source intervals and Qwen3 audio."""
 from __future__ import annotations
-import argparse, csv, hashlib, json, subprocess, sys
+import argparse, csv, hashlib, json, re, subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
 
-from tools.frameforge_qwen3_tts import load_tts_config, split_emotion_segments, chunk_text
+@dataclass(frozen=True)
+class EmotionSegment:
+    emotion: str
+    text: str
+
+MARKER_RE = re.compile(r"\[\[\s*emotion\s*:\s*([a-z0-9_-]+)\s*\]\]", re.IGNORECASE)
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+
+def load_tts_config() -> dict:
+    config = json.loads((ROOT / "config" / "ff-v2-tts.json").read_text(encoding="utf-8"))
+    if config.get("engine") != "qwen3" or config.get("model_id") != "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice":
+        raise ValueError("The project must use the approved Qwen3 CustomVoice model.")
+    if config.get("default_speaker") != "Ryan":
+        raise ValueError("This render is configured for the approved Ryan speaker.")
+    return config
+
+def canonical_emotion(value: str, config: dict) -> str:
+    key = re.sub(r"[^a-z0-9]+", "_", value.strip().casefold()).strip("_")
+    if key in {str(x).casefold() for x in config.get("blocked_emotions", [])} or key == "cinematic_excited":
+        raise ValueError("The cinematic-excited delivery is disabled.")
+    key = config.get("emotion_aliases", {}).get(key, key)
+    if key not in config.get("allowed_emotions", []):
+        raise ValueError(f"Unsupported Qwen3 emotion marker: {value}")
+    return key
+
+def split_emotion_segments(text: str, config: dict) -> list[EmotionSegment]:
+    active = canonical_emotion(config["default_emotion"], config)
+    parts = []
+    cursor = 0
+    for match in MARKER_RE.finditer(text):
+        before = text[cursor:match.start()].strip()
+        if before:
+            parts.append(EmotionSegment(active, before))
+        active = canonical_emotion(match.group(1), config)
+        cursor = match.end()
+    tail = text[cursor:].strip()
+    if tail:
+        parts.append(EmotionSegment(active, tail))
+    if not parts:
+        raise ValueError("No spoken narration remained after parsing Qwen3 markers.")
+    return parts
+
+def chunk_text(text: str, max_characters: int = 420) -> list[str]:
+    sentences = [x.strip() for x in SENTENCE_RE.split(text) if x.strip()]
+    chunks, current = [], ""
+    for sentence in sentences:
+        for word in sentence.split():
+            candidate = f"{current} {word}".strip()
+            if current and len(candidate) > max_characters:
+                chunks.append(current)
+                current = word
+            else:
+                current = candidate
+    if current:
+        chunks.append(current)
+    return chunks
 
 SOURCE_SHA1 = "dc238d90908a7b096d32cb975fd5074a6b1ea09c"
 FPS = 24
