@@ -32,71 +32,12 @@
       ]
     }
   ],
-  "artwork": [
-    {
-      "id": "dc_dan_garret_intro",
-      "url": "https://static.dc.com/sites/default/files/imce/2017/05-MAY/DanGarretBB_5926458f4db482.46112212.jpg",
-      "page": "https://www.dc.com/blog/2023/07/11/meet-the-beetles",
-      "context": "Dan Garret / introductory editorial image",
-      "max_uses": 2,
-      "display_seconds_per_use": 12,
-      "rights": "DC-hosted copyrighted image; editorial review use only; no blanket licence implied"
-    },
-    {
-      "id": "dc_dan_garrett_rework",
-      "url": "https://static.dc.com/sites/default/files/imce/2017/05-MAY/DanGarrett2_592645ba46df93.18807372.jpg",
-      "page": "https://www.dc.com/blog/2023/07/11/meet-the-beetles",
-      "context": "Later Dan Garrett redesign",
-      "max_uses": 2,
-      "display_seconds_per_use": 12,
-      "rights": "DC-hosted copyrighted image; editorial review use only; no blanket licence implied"
-    },
-    {
-      "id": "dc_blue_beetle_14_cover",
-      "url": "https://static.dc.com/sites/default/files/imce/2017/05-MAY/BlueBeetle14Cov_592645d08e4898.38662498.jpg",
-      "page": "https://www.dc.com/blog/2023/07/11/meet-the-beetles",
-      "context": "Historical Blue Beetle cover image in DC retrospective",
-      "max_uses": 2,
-      "display_seconds_per_use": 12,
-      "rights": "DC-hosted copyrighted image; editorial review use only; no blanket licence implied"
-    },
-    {
-      "id": "dc_ted_kord_bug",
-      "url": "https://static.dc.com/sites/default/files/imce/2017/05-MAY/TheBug_592646038b3b79.55798506.jpg",
-      "page": "https://www.dc.com/blog/2023/07/11/meet-the-beetles",
-      "context": "Ted Kord's Bug, in the Ted Kord section",
-      "max_uses": 2,
-      "display_seconds_per_use": 12,
-      "rights": "DC-hosted copyrighted image; editorial review use only; no blanket licence implied"
-    },
-    {
-      "id": "dc_blue_beetle_relaunch_cover",
-      "url": "https://static.dc.com/sites/default/files/imce/2017/05-MAY/BlueBeetleReb1Cover_59264621790884.88872116.jpg",
-      "page": "https://www.dc.com/blog/2023/07/11/meet-the-beetles",
-      "context": "Blue Beetle relaunch cover shown in legacy retrospective",
-      "max_uses": 2,
-      "display_seconds_per_use": 12,
-      "rights": "DC-hosted copyrighted image; editorial review use only; no blanket licence implied"
-    },
-    {
-      "id": "dc_jaime_reyes",
-      "url": "https://static.dc.com/sites/default/files/imce/2017/05-MAY/JaimeReyes_5926464c375d86.85161189.jpg",
-      "page": "https://www.dc.com/blog/2023/07/11/meet-the-beetles",
-      "context": "Jaime Reyes character image",
-      "max_uses": 2,
-      "display_seconds_per_use": 12,
-      "rights": "DC-hosted copyrighted image; editorial review use only; no blanket licence implied"
-    }
-  ],
-  "technical_policy": {
-    "download_limit_bytes": 20000000,
-    "min_width": 500,
-    "min_height": 500,
-    "allow_formats": [
-      "JPEG",
-      "PNG",
-      "WEBP"
-    ],
-    "fail_closed": true
+  "artwork": [],
+  "visual_assets": {
+    "origin": "FrameForge V2 procedural Pillow and FFmpeg graphics",
+    "type": "original graphic plates",
+    "external_comic_images": false,
+    "character_art_reproduced": false,
+    "scene_count": 24
   }
 }
