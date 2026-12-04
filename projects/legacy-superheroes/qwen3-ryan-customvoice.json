@@ -1,0 +1,34 @@
+{
+  "engine": "qwen3",
+  "model_id": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "language": "English",
+  "default_speaker": "Ryan",
+  "allowed_speakers": ["Ryan"],
+  "default_emotion": "neutral_documentary",
+  "allowed_emotions": [
+    "curious_conversational",
+    "reflective_somber",
+    "urgent_intense",
+    "neutral_documentary"
+  ],
+  "blocked_emotions": ["cinematic_excited", "excited"],
+  "emotion_aliases": {
+    "curious": "curious_conversational",
+    "reflective": "reflective_somber",
+    "somber": "reflective_somber",
+    "urgent": "urgent_intense",
+    "intense": "urgent_intense",
+    "neutral": "neutral_documentary",
+    "documentary": "neutral_documentary"
+  },
+  "voice_identity_instruction": "Keep the selected Qwen3 preset speaker Ryan's natural vocal identity, accent, timbre and vocal age consistent. Use clear English diction and natural breaths. Do not imitate a real person.",
+  "emotion_instructions": {
+    "curious_conversational": "Sound genuinely curious and intrigued. Use thoughtful pauses, subtle rising intonation at discoveries, and engaged conversational pacing without overacting.",
+    "reflective_somber": "Use a reflective, subdued and somber delivery with measured pacing, restrained emotional weight and gentle emphasis. Keep it sincere rather than melodramatic.",
+    "urgent_intense": "Use an urgent, focused delivery with brisk purposeful pacing, firmer articulation and controlled intensity. Remain intelligible and believable; do not shout.",
+    "neutral_documentary": "Use a calm, confident documentary delivery with clear articulation, a steady rhythm, balanced pitch movement and restrained emphasis."
+  },
+  "sample_rate_hz": 24000,
+  "inter_segment_silence_seconds": 0.12,
+  "max_chunk_characters": 420
+}
