@@ -83,31 +83,21 @@ def split_emotion_segments(
 
 
 def chunk_text(text: str, max_characters: int = 420) -> list[str]:
-    """Split on sentence and word boundaries without dropping text."""
+    """Split at sentence and word boundaries without dropping text."""
     sentences = [x.strip() for x in SENTENCE_RE.split(text) if x.strip()]
     chunks: list[str] = []
     current = ""
     for sentence in sentences:
-        piece = ""
         for word in sentence.split():
-            candidate = f"{piece} {word}".strip()
-            if piece and len(candidate) > max_characters:
-                chunks.append(current) if current else None
-                current = ""
-                candidate = word
-            piece = candidate
-        if piece:
-            candidate = f"{current} {piece}".strip()
+            candidate = f"{current} {word}".strip()
             if current and len(candidate) > max_characters:
                 chunks.append(current)
-                current = piece
+                current = word
             else:
                 current = candidate
     if current:
         chunks.append(current)
     return chunks
-
-
 class Qwen3Narrator:
     """One preset Qwen3 voice with instruction-controlled emotional delivery."""
 
