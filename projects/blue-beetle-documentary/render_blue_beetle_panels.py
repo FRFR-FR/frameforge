@@ -63,15 +63,40 @@ def build_panel_still(source: Path, rect, dest: Path):
         frame=ImageOps.fit(crop,(W,H),method=Image.Resampling.LANCZOS,centering=(0.5,0.5))
         frame.save(dest,quality=96,subsampling=0)
 
-def render_shot(still: Path,dest: Path,variant: int):
+PAN_MOTIONS = [
+    "left-to-right",
+    "right-to-left",
+    "top-to-bottom",
+    "bottom-to-top",
+    "upper-left-to-lower-right",
+    "lower-right-to-upper-left",
+    "lower-left-to-upper-right",
+    "upper-right-to-lower-left",
+]
+
+def render_shot(still: Path,dest: Path,motion_id: int):
     frames=FRAMES_PER_SHOT
-    if variant==0:
-        xexpr=f"(iw-iw/zoom)*on/{frames}"
-        yexpr=f"(ih-ih/zoom)*0.42"
-    else:
-        xexpr=f"(iw-iw/zoom)*(1-on/{frames})"
-        yexpr=f"(ih-ih/zoom)*0.58"
-    vf=(f"zoompan=z='min(zoom+0.000145,1.060)':x='{xexpr}':y='{yexpr}':"
+    p=f"(on/{frames-1})"
+    ease=f"({p}*{p}*(3-2*{p}))"
+    reverse=f"(1-{ease})"
+    max_x="(iw-iw/zoom)"
+    max_y="(ih-ih/zoom)"
+    motions=[
+        (f"{max_x}*{ease}", f"{max_y}*0.25"),
+        (f"{max_x}*{reverse}", f"{max_y}*0.72"),
+        (f"{max_x}*0.20", f"{max_y}*{ease}"),
+        (f"{max_x}*0.76", f"{max_y}*{reverse}"),
+        (f"{max_x}*{ease}", f"{max_y}*{ease}"),
+        (f"{max_x}*{reverse}", f"{max_y}*{reverse}"),
+        (f"{max_x}*{ease}", f"{max_y}*{reverse}"),
+        (f"{max_x}*{reverse}", f"{max_y}*{ease}"),
+    ]
+    if motion_id < 0 or motion_id >= len(motions):
+        raise ValueError(f"Unknown camera motion id: {motion_id}")
+    xexpr,yexpr=motions[motion_id]
+    # Every 17-second panel shot has a real, smooth travel path plus a gentle push-in.
+    # 1.12x to 1.16x overscan keeps the panel legible while giving the camera room to move.
+    vf=(f"zoompan=z='1.12+0.04*on/{frames-1}':x='{xexpr}':y='{yexpr}':"
         f"d=1:s={W}x{H}:fps={FPS},setsar=1,format=yuv420p")
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",
          "-loop","1","-framerate",str(FPS),"-i",str(still),
@@ -148,18 +173,23 @@ def main():
     scene_dir=args.out_dir/"scenes"; scene_dir.mkdir(exist_ok=True)
     timeline=[]; crop_counts=Counter(); source_counts=Counter()
     shot_no=0
-    for panel in panels:
+    camera_modes_used=set()
+    for panel_index,panel in enumerate(panels):
         asset_id=panel["asset_id"]
         still=scene_dir/f"panel-{panel['id']}.jpg"
         build_panel_still(assets[asset_id],panel["crop"],still)
-        for variant in (0,1):
+        for repeat_index in (0,1):
+            motion_id=(panel_index*2+repeat_index)%len(PAN_MOTIONS)
+            motion_name=PAN_MOTIONS[motion_id]
             clip=scene_dir/f"shot-{shot_no:02d}.mp4"
-            render_shot(still,clip,variant)
+            render_shot(still,clip,motion_id)
             crop_counts[panel["id"]]+=1; source_counts[asset_id]+=1
+            camera_modes_used.add(motion_name)
             timeline.append({"shot":shot_no+1,"panel_id":panel["id"],"asset_id":asset_id,
-                             "variant":"left-to-right" if variant==0 else "right-to-left",
+                             "variant":"first-use" if repeat_index==0 else "second-use",
+                             "camera_motion":motion_name,
                              "duration_frames":FRAMES_PER_SHOT,"visual_source":"authentic-comic-panel"})
-            print(f"Rendered panel shot {shot_no+1}/{len(panels)*2}: {panel['id']}",flush=True)
+            print(f"Rendered panel shot {shot_no+1}/{len(panels)*2}: {panel['id']} [{motion_name}]",flush=True)
             shot_no+=1
     if len(crop_counts)<20 or max(crop_counts.values())>2:
         raise RuntimeError(f"Panel reuse gate failed: {dict(crop_counts)}")
@@ -174,9 +204,9 @@ def main():
     final=args.out_dir/"blue-beetle-before-the-scarab-panel-only-12min-720p.mp4"
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",
          "-i",str(silent),"-i",str(voice),"-i",str(music),"-i",str(whoosh),
-         "-filter_complex","[1:a]volume=1.0[n];[2:a]volume=0.14[m];[3:a]volume=0.12[s];"
+         "-filter_complex","[1:a]volume=1.0[n];[2:a]volume=0.10[m];[3:a]volume=0.08[s];"
          "[n][m][s]amix=inputs=3:duration=first:dropout_transition=0,"
-         "alimiter=limit=0.96[a]","-map","0:v","-map","[a]",
+         "alimiter=limit=0.94[a]","-map","0:v","-map","[a]",
          "-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-ac","2",
          "-t",str(TARGET),"-movflags","+faststart",str(final)])
     probe=json.loads(run(["ffprobe","-v","error","-count_frames","-show_streams",
@@ -211,6 +241,8 @@ def main():
             "on_screen_credits":False,"panel_shot_count":len(timeline),
             "unique_panel_count":len(crop_counts),"max_uses_per_panel":max(crop_counts.values()),
             "panel_use_counts":dict(crop_counts),"source_use_counts":dict(source_counts),
+            "camera_motion_modes":sorted(camera_modes_used),
+            "continuous_camera_motion":len(camera_modes_used)==len(PAN_MOTIONS),
             "video_size_bytes":final.stat().st_size,"full_decode":"PASS"}
     (args.out_dir/"render-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     timing=json.loads((args.out_dir/"narration-timing.json").read_text(encoding="utf-8"))
