@@ -234,7 +234,11 @@ def render_edition(project, out):
         raise RuntimeError("Kokoro Echo narration master/timing file is missing.")
     timing = json.loads(timing_path.read_text(encoding="utf-8"))
     if timing.get("status") != "PASS":
-        raise RuntimeError(f"Echo narration timing did not pass: {timing}")
+        raise RuntimeError(f"Qwen3 narration timing did not pass: {timing}")
+    if timing.get("engine") != "qwen3" or timing.get("speaker") != "Ryan":
+        raise RuntimeError(f"Expected the approved Qwen3 Ryan voice, received: {timing.get('engine')} / {timing.get('speaker')}")
+    if "cinematic_excited" in timing.get("emotions_used", []):
+        raise RuntimeError("The excluded cinematic-excited delivery was found in the narration.")
 
     source_records, visuals = build_visuals(project, out)
     segment_dir = out / "segments"
@@ -343,7 +347,7 @@ def render_edition(project, out):
         })
 
     for aid, name, label in [
-        ("asset-voiceover", "narration-master-48k-stereo.flac", "Kokoro Echo narration"),
+        ("asset-voiceover", "narration-master-48k-stereo.flac", "Qwen3-TTS Ryan narration"),
         ("asset-music", "original-music-bed.wav", "Original FrameForge score"),
         ("asset-sfx", "original-page-turn-sfx.wav", "Original page-turn sound effects")
     ]:
@@ -384,7 +388,7 @@ def render_edition(project, out):
     credits += ["", "Production constraints:",
                 "- Picture track uses only the original comic cover/page images listed above and crops from those images.",
                 "- No custom slides, title cards, infographics, captions, or added text overlays.",
-                "- Echo narration, original music, and page-turn sound effects are mixed under the comic artwork.",
+                "- Qwen3-TTS Ryan narration, original music, and page-turn sound effects are mixed under the comic artwork.",
                 "", "Rights notice:",
                 "The manifest records the hosted scan-image reuse status as pending. Confirm host permissions and territorial rights before public distribution."]
     (out / "CREDITS.txt").write_text("\n".join(credits) + "\n", encoding="utf-8")
@@ -406,6 +410,8 @@ def render_edition(project, out):
         "minimum_required_visuals": int(project.get("minimum_visuals", MIN_VISUALS)),
         "unique_source_pages": len(source_records),
         "max_visual_asset_uses": 1, "narration_words": timing.get("word_count", 0),
+        "narration_engine": timing.get("engine"), "narration_speaker": timing.get("speaker"),
+        "narration_emotions": timing.get("emotions_used", []),
         "video_size_bytes": final.stat().st_size, "full_decode": "PASS",
         "scan_reuse_status": "PENDING — verify host terms before public distribution"
     }

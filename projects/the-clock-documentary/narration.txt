@@ -1,10 +1,12 @@
 # The Clock — five-minute documentary
 ## Cold open
+[[emotion:curious]]
 Before Batman had a city to protect, a masked mystery man was already chasing criminals through comic-book pages. He had no superpowers, no famous sidekick and no giant franchise behind him. His name was The Clock — and he appeared in 1936, almost three years before Batman's first appearance.
 
 So why has this early hero become such a forgotten part of comic-book history?
 
 ## A hero from before the superhero boom
+[[emotion:neutral]]
 The Clock was created by George Brenner and appeared in Funny Picture Stories volume one, number one, published in November 1936. That issue contains a seven-page story titled Alias the Clock. It is an early crime adventure, built around a masked figure who arrives when a case looks impossible to solve.
 
 The story follows a night watchman involved in a jewel robbery. The Clock works out what is really happening and brings the scheme to an end. It is short, direct and full of the quick reversals that made early adventure comics so readable.
@@ -12,6 +14,7 @@ The story follows a night watchman involved in a jewel robbery. The Clock works 
 There is no enormous origin sequence and no complicated mythology. The reader is dropped into a mystery, the masked hero appears, and the story moves. That simplicity is part of the character's appeal.
 
 ## The person behind the mask
+[[emotion:reflective]]
 One detail is easy to miss when looking at the first appearance: the original story does not reveal the hero's civilian name. The character's identity develops in later stories. He is eventually identified as Brian O'Brien, a wealthy man who uses the Clock identity to fight crime.
 
 That secret identity gave the character two different lives. In public, he could move through society as an ordinary person. In the mystery stories, the mask gave him an entirely different presence. It was a simple idea, but it became one of the most durable ingredients in superhero fiction.
@@ -19,6 +22,7 @@ That secret identity gave the character two different lives. In public, he could
 And notice what makes him different from the heroes who came later. The Clock did not need a cosmic accident or a laboratory experiment to explain his abilities. His appeal came from planning, observation, nerve and the mystery of who was underneath the mask.
 
 ## The stories grow
+[[emotion:curious]]
 The character was not a one-appearance experiment. Another Clock story appeared in Funny Pages volume one, number six, also published in November 1936. That gives us a second snapshot from the same month: the same creator, the same masked detective, but another compact crime caper. The early comics were building a recognisable hero through short, energetic episodes rather than one huge origin story.
 
 That is part of the appeal. The Clock was a masked crimefighter for a world of crooked deals, robberies and people who thought nobody could challenge them. He was not saving the universe. He was trying to make sure that an ordinary criminal scheme did not get the last word.
@@ -26,6 +30,7 @@ That is part of the appeal. The Clock was a masked crimefighter for a world of c
 His early adventures also show how experimental the comic-book industry was. Publishers were still testing formats, titles and characters. Some stories were only a handful of pages long. Others mixed detective fiction with adventure and mystery. The superhero formula had not yet settled into the familiar shape that audiences recognise today.
 
 ## Was he really first?
+[[emotion:urgent]]
 The Clock is often described as one of the first masked superheroes created specifically for comic books. That label needs a little care because historians can disagree about which earlier characters qualify as superheroes. But the important point is clear: The Clock was an early masked comic-book crimefighter, appearing before Superman and Batman became the genre's defining names.
 
 He helped establish an idea that would become enormously popular: an ordinary person could take on a second identity and become a symbol criminals feared.
@@ -33,11 +38,13 @@ He helped establish an idea that would become enormously popular: an ordinary pe
 The name itself did a lot of work. A clock represents time running out. For a criminal who thinks the night belongs to them, the arrival of The Clock means their plan may already be ending.
 
 ## Why he faded from the spotlight
+[[emotion:reflective]]
 The Clock never became a household name. His early comic publishers did not build the kind of lasting film, television and merchandising presence that later heroes received. The character's original run belongs to a brief, inventive period when dozens of new ideas were competing for readers' attention.
 
 That does not make the stories unimportant. It makes them a snapshot of a genre being invented in real time. You can see the masked-hero concept taking shape before the industry had decided what a superhero universe should look like.
 
 ## Final thought
+[[emotion:neutral]]
 So, before the capes, cinematic universes and world-ending battles, there was a masked man following clues through the pages of a 1936 comic.
 
 The Clock was not the most powerful hero of his era. He was one of the early ones who helped make the idea work.
