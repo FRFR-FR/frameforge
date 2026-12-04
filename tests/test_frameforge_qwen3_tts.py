@@ -1,4 +1,7 @@
-"""Tests for the Qwen3-only FrameForge V2 narration policy."""
+"""Tests for the Qwen3-only FrameForge V2 narration policy.
+
+Keep this suite lightweight: it tests policy without downloading model weights.
+"""
 from __future__ import annotations
 import unittest
 from tools.frameforge_qwen3_tts import DEFAULT_CONFIG, canonical_emotion, chunk_text, load_tts_config, split_emotion_segments
