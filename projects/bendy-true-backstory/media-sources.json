@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "project_id": "bendy-true-backstory",
+  "retrieval_policy": "Download only public Steam CDN trailers listed as official game trailers; no login, tokens, scraping, DRM bypass, or private sources.",
+  "sources": [
+    {
+      "id": "batim-official-trailer",
+      "title": "Bendy and the Ink Machine — Official Trailer",
+      "game": "Bendy and the Ink Machine",
+      "official_store_page": "https://store.steampowered.com/app/622650/Bendy_and_the_Ink_Machine/",
+      "source_listing": "https://steamdb.info/app/622650/history/",
+      "source_video_url": "https://video.fastly.steamstatic.com/store_trailers/622650/775211/f3abf9251a399786a1455a173bcb9b4c74484a6c/1750563504/microtrailer.mp4",
+      "host": "video.fastly.steamstatic.com",
+      "source_type": "official Steam-hosted trailer",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "policy_basis": "Joey Drew Studios Fan Content Policy, section 2: public game clips/elements permitted for videos subject to policy conditions",
+      "usage_constraints": [
+        "mute all original audio",
+        "use only in a critical/review documentary with substantive original commentary",
+        "prominent unofficial-content disclaimer and studio credit",
+        "never imply affiliation",
+        "do not extract game assets"
+      ],
+      "status": "candidate-pending-download-and-visual-inspection"
+    },
+    {
+      "id": "batim-trailer-3",
+      "title": "Bendy and the Ink Machine — Trailer 3",
+      "game": "Bendy and the Ink Machine",
+      "official_store_page": "https://store.steampowered.com/app/622650/Bendy_and_the_Ink_Machine/",
+      "source_listing": "https://steamdb.info/app/622650/history/",
+      "source_video_url": "https://video.fastly.steamstatic.com/store_trailers/622650/567000514/b1ac45121f429341b8f0f0f9accd138570ec6d83/1750563536/microtrailer.mp4",
+      "host": "video.fastly.steamstatic.com",
+      "source_type": "official Steam-hosted trailer",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "policy_basis": "Joey Drew Studios Fan Content Policy, section 2: public game clips/elements permitted for videos subject to policy conditions",
+      "usage_constraints": [
+        "mute all original audio",
+        "use only in a critical/review documentary with substantive original commentary",
+        "prominent unofficial-content disclaimer and studio credit",
+        "never imply affiliation",
+        "do not extract game assets"
+      ],
+      "status": "candidate-pending-download-and-visual-inspection"
+    },
+    {
+      "id": "batdr-official-trailer",
+      "title": "Bendy and the Dark Revival — Official Trailer",
+      "game": "Bendy and the Dark Revival",
+      "official_store_page": "https://store.steampowered.com/app/1063660/Bendy_and_the_Dark_Revival/",
+      "source_listing": "https://steamdb.info/app/1063660/screenshots/",
+      "source_video_url": "https://video.fastly.steamstatic.com/store_trailers/1063660/775644/72d90d3d8df900de2d5e6475c0d3d0c92cc58221/1750611079/microtrailer.mp4",
+      "host": "video.fastly.steamstatic.com",
+      "source_type": "official Steam-hosted trailer",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "policy_basis": "Joey Drew Studios Fan Content Policy, section 2: public game clips/elements permitted for videos subject to policy conditions",
+      "usage_constraints": [
+        "mute all original audio",
+        "use only in a critical/review documentary with substantive original commentary",
+        "prominent unofficial-content disclaimer and studio credit",
+        "never imply affiliation",
+        "do not extract game assets"
+      ],
+      "status": "candidate-pending-download-and-visual-inspection"
+    },
+    {
+      "id": "batdr-gameplay-trailer",
+      "title": "Bendy and the Dark Revival — Gameplay Trailer",
+      "game": "Bendy and the Dark Revival",
+      "official_store_page": "https://store.steampowered.com/app/1063660/Bendy_and_the_Dark_Revival/",
+      "source_listing": "https://steamdb.info/app/1063660/screenshots/",
+      "source_video_url": "https://video.fastly.steamstatic.com/store_trailers/1063660/775645/bd19438d1934fe11eaa34cdf8b37913e043edbcd/1750611097/microtrailer.mp4",
+      "host": "video.fastly.steamstatic.com",
+      "source_type": "official Steam-hosted gameplay trailer",
+      "rightsholder": "Joey Drew Studios Inc.",
+      "policy_basis": "Joey Drew Studios Fan Content Policy, section 2: public game clips/elements permitted for videos subject to policy conditions",
+      "usage_constraints": [
+        "mute all original audio",
+        "use only in a critical/review documentary with substantive original commentary",
+        "prominent unofficial-content disclaimer and studio credit",
+        "never imply affiliation",
+        "do not extract game assets"
+      ],
+      "status": "candidate-pending-download-and-visual-inspection"
+    }
+  ]
+}
