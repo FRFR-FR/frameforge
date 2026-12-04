@@ -1,0 +1,44 @@
+name: FrameForge V2 — Qwen3 narration policy validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/ff-v2-tts.json"
+      - "tools/frameforge_qwen3_tts.py"
+      - "tests/test_frameforge_qwen3_tts.py"
+      - "projects/blue-beetle-documentary/narration.txt"
+      - "projects/blue-beetle-documentary/voice-choice.json"
+      - "projects/blue-beetle-documentary/generate_panel_narration.py"
+      - ".github/workflows/ff-v2-qwen3-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ff-v2-qwen3-policy-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install lightweight validation dependency
+        run: python -m pip install numpy==1.26.4
+      - name: Compile Qwen3 narration modules
+        run: |
+          python -m py_compile tools/frameforge_qwen3_tts.py
+          python -m py_compile projects/blue-beetle-documentary/generate_panel_narration.py
+      - name: Test Qwen3-only configuration and emotion policy
+        run: python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
+      - name: Confirm active production workflow contains no Kokoro runtime
+        run: |
+          ! grep -qi 'kokoro' .github/workflows/blue-beetle-panel-documentary.yml
+          ! grep -qi 'from kokoro\|KPipeline' projects/blue-beetle-documentary/generate_panel_narration.py
