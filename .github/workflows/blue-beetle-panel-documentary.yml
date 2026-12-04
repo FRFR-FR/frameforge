@@ -71,7 +71,7 @@ jobs:
           voice=json.loads((root/"narration-timing.json").read_text())
           assert voice["engine"]=="qwen3" and voice["speaker"]=="Ryan", voice
           assert "cinematic_excited" not in voice["emotions_used"], voice
-          assert set(voice["emotions_used"]).issubset({"curious_conversational","reflective_somber","urgent_intense","neutral_documentary"}), voice
+          assert set(voice["emotions_used"]) == {"curious_conversational","reflective_somber","urgent_intense","neutral_documentary"}, voice
           video=root/"blue-beetle-before-the-scarab-panel-only-12min-720p.mp4"
           assert report["status"]=="PASS", report
           assert video.is_file() and video.stat().st_size>1_000_000
