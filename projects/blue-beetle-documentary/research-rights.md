@@ -33,3 +33,10 @@ This is a reasoned editorial approach, not a legal opinion or guarantee that eve
 ## Description attribution
 
 “Comic-art excerpts are shown for criticism, review and historical commentary. Sources and identified creators are listed in the video credits and production notes. Blue Beetle characters, artwork and trademarks remain the property of their respective rights holders. No affiliation with or endorsement by DC or Warner Bros. is implied.”
+
+
+## Panel-only remake: visual policy and copyright caution
+
+The remake uses authentic comic artwork only as its visual material. The video contains full-bleed crops of the selected published panels, with camera movement applied directly to those crops. It does not composite generated backgrounds, custom graphics, title cards, captions, logos, borders or on-screen credits. Credits and source details are kept in the accompanying production pack and video description.
+
+The panel-only format necessarily gives the selected comic excerpts substantially more screen time than a conventional short-excerpt review. That can increase copyright risk. The project is intended as historical criticism and review, but this production note does not establish permission, public-domain status or a guaranteed fair-dealing outcome. The South African fair-dealing analysis remains fact-specific and should be reassessed against the final amount, context and market effect before publication. Obtain permission or replace any material whose use cannot be responsibly justified.

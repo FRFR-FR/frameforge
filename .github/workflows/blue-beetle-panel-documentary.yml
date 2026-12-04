@@ -1,0 +1,112 @@
+name: FrameForge V2 — Blue Beetle Panel-Only Documentary
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/blue-beetle-documentary/RENDER_PANEL_CUT"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ff-v2-blue-beetle-panel-only
+  cancel-in-progress: false
+
+jobs:
+  render-panel-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: frameforge-bluebeetle-panel-qwen3-2026-v1
+      - name: Install FFmpeg and rendering dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg espeak-ng fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install numpy==1.26.4 soundfile Pillow==11.1.0 kokoro==0.9.4 qwen-tts
+      - name: Validate voice selection and scripts
+        run: |
+          set -euo pipefail
+          test -f projects/blue-beetle-documentary/voice-choice.json
+          python -m py_compile projects/blue-beetle-documentary/generate_panel_narration.py
+          python -m py_compile projects/blue-beetle-documentary/render_blue_beetle_panels.py
+      - name: Generate selected 12-minute narration
+        run: |
+          python projects/blue-beetle-documentary/generate_panel_narration.py \
+            --input projects/blue-beetle-documentary/narration.txt \
+            --choice projects/blue-beetle-documentary/voice-choice.json \
+            --out-dir build/blue-beetle-panel
+      - name: Render all-real-comic-panel picture
+        run: |
+          python projects/blue-beetle-documentary/render_blue_beetle_panels.py \
+            --input-dir projects/blue-beetle-documentary \
+            --out-dir build/blue-beetle-panel
+      - name: Enforce panel-only visual and media QA
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("build/blue-beetle-panel")
+          report=json.loads((root/"render-report.json").read_text())
+          video=root/"blue-beetle-before-the-scarab-panel-only-12min-720p.mp4"
+          assert report["status"]=="PASS", report
+          assert video.is_file() and video.stat().st_size>1_000_000
+          assert report["resolution"]=="1280x720" and report["fps"]==24
+          assert 719.25<=report["duration_seconds"]<=720.75
+          assert report["panel_only"] is True
+          assert report["title_cards"]==0 and report["custom_graphics"]==0
+          assert report["overlay_elements"]==0 and report["captions"] is False
+          assert report["on_screen_credits"] is False
+          assert report["panel_shot_count"]>=40
+          assert report["unique_panel_count"]>=20
+          assert report["max_uses_per_panel"]<=2
+          assert report["full_decode"]=="PASS"
+          print("PANEL-ONLY BLUE BEETLE VIDEO PASS")
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blue-Beetle-Panel-Only-12min-720p-MP4
+          path: build/blue-beetle-panel/blue-beetle-before-the-scarab-panel-only-12min-720p.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blue-Beetle-Panel-Only-Production-Pack
+          path: |
+            build/blue-beetle-panel/README-panel-only.md
+            build/blue-beetle-panel/CREDITS.txt
+            build/blue-beetle-panel/research-rights.md
+            build/blue-beetle-panel/narration.txt
+            build/blue-beetle-panel/narration-master-48k-stereo.flac
+            build/blue-beetle-panel/narration-preview-192k.mp3
+            build/blue-beetle-panel/narration-timing.json
+            build/blue-beetle-panel/frameforge-v2-project.json
+            build/blue-beetle-panel/timeline.json
+            build/blue-beetle-panel/render-report.json
+            build/blue-beetle-panel/sources.json
+            build/blue-beetle-panel/panel-layout.json
+            build/blue-beetle-panel/asset-inventory.json
+            build/blue-beetle-panel/art-assets/**
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

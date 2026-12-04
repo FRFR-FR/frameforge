@@ -1,0 +1,234 @@
+{
+  "output": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_seconds": 720
+  },
+  "visual_rules": {
+    "every_frame_source": "authentic comic artwork only",
+    "title_cards": 0,
+    "custom_graphics": 0,
+    "overlays": 0,
+    "captions": false,
+    "on_screen_credits": false,
+    "background_blur": false,
+    "panel_repeat_limit": 2
+  },
+  "shot_variants": [
+    "slow left-to-right push-in",
+    "slow right-to-left push-in"
+  ],
+  "panels": [
+    {
+      "id": "dan-family-full",
+      "asset_id": "dan_1939_family",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ted-top-left-panel",
+      "asset_id": "ted_jaime_meeting",
+      "crop": [
+        0,
+        0,
+        0.31,
+        0.12
+      ]
+    },
+    {
+      "id": "ted-top-jaime-panel",
+      "asset_id": "ted_jaime_meeting",
+      "crop": [
+        0.3,
+        0,
+        0.75,
+        0.12
+      ]
+    },
+    {
+      "id": "ted-bug-wide-panel",
+      "asset_id": "ted_jaime_meeting",
+      "crop": [
+        0,
+        0.12,
+        1,
+        0.49
+      ]
+    },
+    {
+      "id": "ted-bug-detail-panel",
+      "asset_id": "ted_jaime_meeting",
+      "crop": [
+        0,
+        0.13,
+        0.46,
+        0.49
+      ]
+    },
+    {
+      "id": "ted-legacy-conversation-panel",
+      "asset_id": "ted_jaime_meeting",
+      "crop": [
+        0,
+        0.49,
+        1,
+        0.71
+      ]
+    },
+    {
+      "id": "ted-jaime-bottom-left-panel",
+      "asset_id": "ted_jaime_meeting",
+      "crop": [
+        0,
+        0.71,
+        0.38,
+        1
+      ]
+    },
+    {
+      "id": "ted-jaime-bottom-right-panel",
+      "asset_id": "ted_jaime_meeting",
+      "crop": [
+        0.68,
+        0.71,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "kord-building-panel",
+      "asset_id": "kord_industries",
+      "crop": [
+        0,
+        0,
+        0.39,
+        1
+      ]
+    },
+    {
+      "id": "kord-reception-panel",
+      "asset_id": "kord_industries",
+      "crop": [
+        0.39,
+        0,
+        1,
+        0.56
+      ]
+    },
+    {
+      "id": "kord-reception-detail-panel",
+      "asset_id": "kord_industries",
+      "crop": [
+        0.62,
+        0.12,
+        1,
+        0.56
+      ]
+    },
+    {
+      "id": "kord-office-character-panel",
+      "asset_id": "kord_industries",
+      "crop": [
+        0.39,
+        0.56,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "jaime-family-opening-panel",
+      "asset_id": "jaime_family",
+      "crop": [
+        0,
+        0,
+        1,
+        0.27
+      ]
+    },
+    {
+      "id": "jaime-family-upper-dialogue-panel",
+      "asset_id": "jaime_family",
+      "crop": [
+        0.28,
+        0,
+        1,
+        0.27
+      ]
+    },
+    {
+      "id": "jaime-family-argument-panel",
+      "asset_id": "jaime_family",
+      "crop": [
+        0,
+        0.27,
+        1,
+        0.56
+      ]
+    },
+    {
+      "id": "jaime-family-lower-left-panel",
+      "asset_id": "jaime_family",
+      "crop": [
+        0,
+        0.56,
+        0.4,
+        0.97
+      ]
+    },
+    {
+      "id": "jaime-family-lower-right-panel",
+      "asset_id": "jaime_family",
+      "crop": [
+        0.4,
+        0.56,
+        1,
+        0.97
+      ]
+    },
+    {
+      "id": "scarab-discovery-full-panel",
+      "asset_id": "jaime_scarab_discovery",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "scarab-discovery-left-detail",
+      "asset_id": "jaime_scarab_discovery",
+      "crop": [
+        0,
+        0,
+        0.4,
+        1
+      ]
+    },
+    {
+      "id": "scarab-discovery-centre-detail",
+      "asset_id": "jaime_scarab_discovery",
+      "crop": [
+        0.27,
+        0,
+        0.74,
+        1
+      ]
+    },
+    {
+      "id": "scarab-discovery-right-detail",
+      "asset_id": "jaime_scarab_discovery",
+      "crop": [
+        0.6,
+        0,
+        1,
+        1
+      ]
+    }
+  ]
+}
