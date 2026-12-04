@@ -43,3 +43,8 @@ The full V2 sequence-to-video render and automatic final mux are **not** complet
 ## Project and media portability
 
 Track/clip audio controls and event cues are serialized in V2 project JSON. Imported binary audio files remain in the originating browser's IndexedDB, just like other V2 imported media; keep the source audio files backed up separately when transferring a project to another device.
+
+
+## Qwen3-only narration
+
+All new FrameForge V2 voice generation uses the shared [Qwen3-only narration engine](FF_V2_QWEN3_TTS.md). It keeps one English preset speaker throughout the recording and supports the curious, reflective/somber, urgent/intense and neutral/documentary delivery profiles. The cinematic-excited profile is disabled. The browser audio timeline remains the non-destructive mixing/editing layer after narration synthesis.
