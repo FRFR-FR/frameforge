@@ -1,21 +1,37 @@
-# FrameForge V2 — Qwen3-TTS Voice Auditions
+# FrameForge V2 — Qwen3-TTS production integration
 
-This audition workflow uses the official Qwen3-TTS 1.7B VoiceDesign checkpoint to create five original synthetic English male voice profiles with distinct delivery styles.
+The active Blue Beetle panel-only production now uses the shared Qwen3-only narration engine at tools/frameforge_qwen3_tts.py and config/ff-v2-tts.json. Kokoro is not installed or accepted as a fallback in this production workflow.
 
-## Auditions
-1. Cinematic Baritone — excited
-2. Curious Storyteller — curious
-3. Reflective Low Baritone — sad / reflective
-4. Urgent Raspy Midrange — urgent / intense
-5. Calm Documentary Voice — neutral / nearly monotone
+## Voice identity
 
-Each uses the same script and is normalized to a 20-second clip. The workflow uploads both WAV and MP3 files as a GitHub Actions artifact.
+- Default speaker: Ryan (Qwen3 CustomVoice, English male preset)
+- Alternate speaker: Aiden (English male preset)
+- Model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+- Language: English
+- Keep one selected speaker throughout the narration. Emotional delivery is changed with Qwen3 instructions rather than swapping voices.
 
-## Run
-Use the GitHub Actions workflow named **FrameForge V2 — Qwen3-TTS Male Voice Auditions**. It can run automatically when this workflow or its generator changes, or manually with workflow_dispatch.
+## Approved delivery styles
 
-## Compute note
-The job runs on a standard CPU-only GitHub-hosted runner. The 1.7B VoiceDesign model may take a long time to download and synthesize, and the run can fail if memory or execution-time limits are reached. The workflow does not require a paid TTS API or GPU service.
+The narration supports curious/conversational, reflective/somber, urgent/intense and neutral/documentary delivery. Cinematic excited is excluded.
 
-## Voice ethics
-These are original generated voice designs, not imitations of named people or real-person recordings.
+Use inline markers in narration.txt:
+- [[emotion:curious]]
+- [[emotion:reflective]]
+- [[emotion:urgent]]
+- [[emotion:neutral]]
+
+A marker applies to following narration until another marker appears. Unmarked narration defaults to neutral/documentary. The generator records model, speaker, used styles and segment timecodes in narration-timing.json.
+
+## Generate
+
+The panel-only workflow runs:
+
+    python projects/blue-beetle-documentary/generate_panel_narration.py --input projects/blue-beetle-documentary/narration.txt --choice projects/blue-beetle-documentary/voice-choice.json --out-dir build/blue-beetle-panel
+
+The workflow installs Qwen3-TTS on a CPU runner, validates the Qwen3-only policy, and uploads the generated narration master and preview with the production pack.
+
+## Runtime and quality
+
+CPU inference may take time, and GitHub runner memory/time limits still apply. If Qwen3 fails to load or synthesize, narration generation must fail; it must not silently switch to another TTS backend.
+
+These are synthetic Qwen3 voices and are not intended to imitate a named person or real-person recording.
