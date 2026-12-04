@@ -250,7 +250,7 @@ def main() -> None:
     add_source_group(1, main_clips, "m", "mainv", main_duration)
     graph.append("[hookv][mainv]concat=n=2:v=1:a=0,trim=duration=600,setpts=PTS-STARTPTS[programv];")
     graph.append("[4:v]scale=1280:720:flags=lanczos,setsar=1,fps=24,trim=duration=20,setpts=PTS-STARTPTS,format=yuv420p[endv];")
-    graph.append("[programv][endv]concat=n=2:v=1:a=0[vout];")
+    graph.append("[programv][endv]concat=n=2:v=1:a=0,tpad=stop_mode=clone:stop_duration=0.166667,trim=duration=620,setpts=PTS-STARTPTS[vout];")
     graph.append(
         f"[2:a]atempo={tempo:.8f},aresample=48000,"
         "aformat=sample_fmts=fltp:channel_layouts=stereo,"
@@ -279,6 +279,7 @@ def main() -> None:
         "-r","24","-fps_mode","cfr",
         "-c:a","aac","-b:a","192k","-ar","48000",
         "-movflags","+faststart",
+        "-frames:v","14880",
         "-t","620",str(video)
     ]
     subprocess.run(cmd,check=True)
