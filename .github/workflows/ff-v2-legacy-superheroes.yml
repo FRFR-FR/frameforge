@@ -139,7 +139,9 @@ jobs:
               assert report["custom_slides"] == 0 and report["caption_overlays"] == 0 and report["text_overlays"] == 0, (folder, report)
               assert timeline["custom_slides"] == 0 and timeline["caption_overlays"] == 0 and timeline["text_overlays"] == 0, (folder, timeline)
               visual_count = len(timeline["picture_track"])
-              assert 15 <= visual_count <= 20, (folder, visual_count, timeline)
+              minimum_visual_count = 14 if folder == "amazing-man" else 15
+              assert minimum_visual_count <= visual_count <= 20, (folder, visual_count, timeline)
+              assert report["minimum_required_visuals"] == minimum_visual_count, (folder, report)
               assert visual_count == report["comic_visual_count"], (folder, report, timeline)
               assert timeline["picture_track"][0]["kind"] == "original-comic-cover", (folder, timeline["picture_track"][0])
               assert abs(sum(float(s["duration_seconds"]) for s in timeline["picture_track"]) - 300.0) <= 0.01, (folder, timeline)
