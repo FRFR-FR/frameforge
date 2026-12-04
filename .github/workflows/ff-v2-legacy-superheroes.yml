@@ -20,16 +20,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  render-comic-only:
-    name: Generate Qwen3 Ryan narration, render both comic-only cuts, validate and package
+  narrate:
+    name: Generate Qwen3 Ryan narration — ${{ matrix.project }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [the-clock, amazing-man]
     env:
       HF_HOME: ${{ github.workspace }}/.cache/huggingface
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
       PYTHONUNBUFFERED: "1"
-
     steps:
       - name: Check out FrameForge V2
         uses: actions/checkout@v4
@@ -47,55 +50,110 @@ jobs:
           path: .cache/huggingface
           key: frameforge-qwen3-customvoice-1.7b-ryan-comic-only-v1
 
-      - name: Install FFmpeg and fonts (bounded retries)
+      - name: Install FFmpeg
         timeout-minutes: 8
-        env:
-          DEBIAN_FRONTEND: noninteractive
         run: |
           set -euo pipefail
-
-          # Avoid refreshing apt indexes when the runner already has the tools.
-          missing=0
-          for cmd in ffmpeg ffprobe; do
-            if ! command -v "$cmd" >/dev/null 2>&1; then
-              echo "$cmd is missing from the runner image."
-              missing=1
-            fi
-          done
-
-          if [ "$missing" -eq 1 ]; then
-            APT_OPTS=(-o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=30)
-
-            # First try the runner's existing package indexes. If they are stale,
-            # refresh them once with a hard timeout, then retry the install.
-            if ! timeout --foreground 180s sudo apt-get install --yes --no-install-recommends "${APT_OPTS[@]}" ffmpeg fonts-dejavu-core; then
-              echo "Cached apt indexes were unavailable or stale; refreshing once."
-              timeout --foreground 120s sudo apt-get update "${APT_OPTS[@]}" || true
-              timeout --foreground 180s sudo apt-get install --yes --no-install-recommends "${APT_OPTS[@]}" ffmpeg fonts-dejavu-core
-            fi
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -o Acquire::Retries=1 -o Acquire::http::Timeout=20
+            sudo apt-get install --yes --no-install-recommends ffmpeg
           fi
-
-          command -v ffmpeg
-          command -v ffprobe
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
 
-      - name: Install CPU-only Qwen3-TTS and rendering dependencies
+      - name: Install CPU-only Qwen3-TTS dependencies
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          python -m pip install "qwen-tts" "numpy==1.26.4" soundfile "Pillow==11.1.0" jsonschema
+          python -m pip install "qwen-tts" "numpy==1.26.4" soundfile
 
-      - name: Compile and validate Qwen3 production scripts
+      - name: Compile and validate the pinned Ryan narration engine
         run: |
           set -euo pipefail
-          python -m py_compile tools/frameforge_qwen3_tts.py
+          python -m py_compile projects/legacy-superheroes/qwen3_ryan_narrator.py
           python -m py_compile projects/legacy-superheroes/generate_qwen3_narrations.py
-          python -m py_compile projects/legacy-superheroes/render_comic_documentaries.py
-          python -m py_compile projects/legacy-superheroes/render_comic_only.py
-          python -m py_compile tools/validate_media_manifest.py
-          python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("projects/legacy-superheroes/qwen3-ryan-customvoice.json").read_text())
+          assert config["model_id"] == "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+          assert config["default_speaker"] == "Ryan"
+          assert set(config["allowed_emotions"]) == {
+              "curious_conversational", "reflective_somber",
+              "urgent_intense", "neutral_documentary"
+          }
+          assert "cinematic_excited" in config["blocked_emotions"]
+          print("Pinned Qwen3 CustomVoice Ryan configuration passed.")
+          PY
+
+      - name: Generate this project's five-minute narration
+        timeout-minutes: 135
+        run: python projects/legacy-superheroes/generate_qwen3_narrations.py --project "${{ matrix.project }}"
+
+      - name: Upload completed narration and timing report
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen3-narration-${{ matrix.project }}
+          path: build/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  render-comic-only:
+    name: Render, validate and package both comic-only documentaries
+    needs: narrate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Check out FrameForge V2
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg, fonts and rendering dependencies
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          sudo apt-get update -o Acquire::Retries=1 -o Acquire::http::Timeout=20
+          sudo apt-get install --yes --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install --disable-pip-version-check "numpy==1.26.4" "Pillow==11.1.0" jsonschema
+
+      - name: Download both independently generated Qwen3 Ryan narrations
+        uses: actions/download-artifact@v4
+        with:
+          pattern: qwen3-narration-*
+          path: build
+          merge-multiple: true
+
+      - name: Verify both narration handoffs before rendering
+        run: |
+          set -euo pipefail
+          for title in the-clock amazing-man; do
+            test -s "build/$title/narration-master-48k-stereo.flac"
+            test -s "build/$title/narration-timing.json"
+            python - "$title" <<'PY'
+          import json, sys
+          from pathlib import Path
+          title = sys.argv[1]
+          report = json.loads((Path("build") / title / "narration-timing.json").read_text())
+          assert report["status"] == "PASS"
+          assert report["engine"] == "qwen3" and report["speaker"] == "Ryan"
+          assert set(report["emotions_used"]) == {
+              "curious_conversational", "reflective_somber",
+              "urgent_intense", "neutral_documentary"
+          }
+          assert "cinematic_excited" not in report["emotions_used"]
+          assert abs(float(report["target_duration_seconds"]) - 300.0) <= 0.01
+          print(f"{title}: Qwen3 Ryan narration PASS ({report['word_count']} words)")
+          PY
+          done
 
       - name: Preflight comic artwork content review
         run: |
@@ -108,27 +166,19 @@ jobs:
           for name, project in render_comic_only.PROJECTS.items():
               pending = [s["id"] for s in project["sources"] if s.get("content_review") != "approved"]
               if pending:
-                  raise SystemExit(
-                      f"{name}: {len(pending)} source image(s) have not passed content review; "
-                      "render blocked before image download."
-                  )
-          print("All comic sources passed content review.")
+                  raise SystemExit(f"{name}: source review pending: {pending}")
+          print("All comic sources passed the configured content-review gate.")
           PY
-
-      - name: Generate both five-minute narrations with approved Qwen3 Ryan voice
-        run: python projects/legacy-superheroes/generate_qwen3_narrations.py
 
       - name: Render The Clock — cover first, then comic pages and panel crops only
         run: |
           set -euo pipefail
-          python projects/legacy-superheroes/render_comic_only.py \
-            --project the-clock --out-dir build/the-clock
+          python projects/legacy-superheroes/render_comic_only.py --project the-clock --out-dir build/the-clock
 
       - name: Render Amazing-Man — comic pages and panel crops only
         run: |
           set -euo pipefail
-          python projects/legacy-superheroes/render_comic_only.py \
-            --project amazing-man --out-dir build/amazing-man
+          python projects/legacy-superheroes/render_comic_only.py --project amazing-man --out-dir build/amazing-man
 
       - name: Validate both manifests, timelines and final MP4s
         run: |
@@ -188,8 +238,6 @@ jobs:
                   float(probe["format"]["duration"]), video.stat().st_size / 1048576,
                   report["comic_visual_count"]))
           PY
-          cp projects/the-clock-documentary/narration.txt build/the-clock/narration.txt
-          cp projects/amazing-man-documentary/narration.txt build/amazing-man/narration.txt
 
       - name: Upload both direct MP4 renders
         uses: actions/upload-artifact@v4
