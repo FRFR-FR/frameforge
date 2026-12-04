@@ -1,0 +1,97 @@
+{
+  "project_id": "bendy-true-backstory",
+  "screened_at": "2026-12-04",
+  "workflow_run": "https://github.com/FRFR-FR/frameforge/actions/runs/47280610564",
+  "artifact": "bendy-footage-screening-1",
+  "artifact_size_bytes": 16662277,
+  "screening_method": "Downloaded public Steam-hosted trailer MP4s, verified with ffprobe, generated 1-frame-per-second contact sheets for visual review, and generated audio-free 1280x720 H.264 proxies at 24 FPS.",
+  "selected_assets": [
+    {
+      "id": "batim-official-trailer",
+      "title": "Bendy and the Ink Machine — Official Trailer",
+      "source_url": "https://video.fastly.steamstatic.com/store_trailers/622650/775211/f3abf9251a399786a1455a173bcb9b4c74484a6c/1750563504/microtrailer.mp4",
+      "source_listing": "https://steamdb.info/app/622650/history/",
+      "official_store_page": "https://store.steampowered.com/app/622650/Bendy_and_the_Ink_Machine/",
+      "source_duration_seconds": 8.7087,
+      "source_resolution": "854x480",
+      "selected_proxy": "BATIM_official_trailer_muted_720p.mp4",
+      "proxy_resolution": "1280x720",
+      "proxy_fps": 24,
+      "proxy_bytes": 1532967,
+      "sha256": "46c2a927729af0810b9d72fe855e3a082b59f447341069ecf06b3773817b070a",
+      "visual_review": "Selected — animation-studio rooms, props, corridors and machinery are directly relevant to the documentary.",
+      "source_audio": "removed",
+      "permitted_basis": "Joey Drew Studios Fan Content Policy, section 2: publicly available clips from its games may be used in videos subject to its guidelines.",
+      "conditions": [
+        "Use only as a brief visual excerpt accompanying original commentary.",
+        "Credit Joey Drew Studios and include a prominent unofficial-content disclaimer.",
+        "Do not imply affiliation or endorsement.",
+        "Do not reuse the original trailer audio.",
+        "One use is preferred; absolute project clip reuse ceiling is two appearances of this source clip."
+      ]
+    },
+    {
+      "id": "batim-trailer-3",
+      "title": "Bendy and the Ink Machine — Trailer 3",
+      "source_url": "https://video.fastly.steamstatic.com/store_trailers/622650/567000514/b1ac45121f429341b8f0f0f9accd138570ec6d83/1750563536/microtrailer.mp4",
+      "source_listing": "https://steamdb.info/app/622650/history/",
+      "official_store_page": "https://store.steampowered.com/app/622650/Bendy_and_the_Ink_Machine/",
+      "source_duration_seconds": 7.25,
+      "source_resolution": "854x480",
+      "selected_proxy": "BATIM_trailer_3_muted_720p.mp4",
+      "proxy_resolution": "1280x720",
+      "proxy_fps": 24,
+      "proxy_bytes": 2094773,
+      "sha256": "3691d1b2a40a2f813a460456b66fef7fc1561cb9072f6145d82f35c8d0d984bb",
+      "visual_review": "Selected — studio signage, cartoon projection, corridor and ink-world visuals align with the nostalgic mystery direction.",
+      "source_audio": "removed",
+      "permitted_basis": "Joey Drew Studios Fan Content Policy, section 2: publicly available clips from its games may be used in videos subject to its guidelines.",
+      "conditions": [
+        "Use only as a brief visual excerpt accompanying original commentary.",
+        "Credit Joey Drew Studios and include a prominent unofficial-content disclaimer.",
+        "Do not imply affiliation or endorsement.",
+        "Do not reuse the original trailer audio.",
+        "One use is preferred; absolute project clip reuse ceiling is two appearances of this source clip."
+      ]
+    },
+    {
+      "id": "batdr-official-trailer",
+      "title": "Bendy and the Dark Revival — Official Trailer",
+      "source_url": "https://video.fastly.steamstatic.com/store_trailers/1063660/775644/72d90d3d8df900de2d5e6475c0d3d0c92cc58221/1750611079/microtrailer.mp4",
+      "source_listing": "https://steamdb.info/app/1063660/screenshots/",
+      "official_store_page": "https://store.steampowered.com/app/1063660/Bendy_and_the_Dark_Revival/",
+      "source_duration_seconds": 7.774433,
+      "source_resolution": "854x480",
+      "selected_proxy": "BATDR_official_trailer_muted_720p.mp4",
+      "proxy_resolution": "1280x720",
+      "proxy_fps": 24,
+      "proxy_bytes": 1704048,
+      "sha256": "098d3b48304908bde6946b4d127c41b09c987c9ee619259422bea47edcaa9dd9",
+      "visual_review": "Selected — studio rooms, atmospheric silhouettes, cartoon imagery and ink-world environment support the sequel section.",
+      "source_audio": "removed",
+      "permitted_basis": "Joey Drew Studios Fan Content Policy, section 2: publicly available clips from its games may be used in videos subject to its guidelines.",
+      "conditions": [
+        "Use only as a brief visual excerpt accompanying original commentary.",
+        "Credit Joey Drew Studios and include a prominent unofficial-content disclaimer.",
+        "Do not imply affiliation or endorsement.",
+        "Do not reuse the original trailer audio.",
+        "One use is preferred; absolute project clip reuse ceiling is two appearances of this source clip."
+      ]
+    }
+  ],
+  "rejected_assets": [
+    {
+      "id": "batdr-gameplay-trailer",
+      "title": "Bendy and the Dark Revival — Gameplay Trailer",
+      "result": "Excluded from selected footage.",
+      "reason": "The sampled footage did not materially improve the intended nostalgic-mystery documentary, so it was left out of the import pack."
+    }
+  ],
+  "legal_and_monetization_caveat": "The fan-content policy permits public game clips in videos subject to its conditions. Its limited monetization provision specifically names Let's Plays, streams, reviews, critiques and roleplay featuring the games with unique commentary/experience. A plot recap alone should not be assumed to qualify. The final edit must remain substantially analytical/critical or get written clarification from fancontent@joeydrewstudios.com. This is not a blanket legal guarantee or immunity from platform claims.",
+  "frameforge_import_state": "Prepared as import-ready MP4s and manifest. Not yet inserted into the user's browser-local FrameForge V2 IndexedDB Assets library; that library is local to the user's browser profile and cannot be modified from this session.",
+  "coverage_note": "The three selected sources total approximately 23.73 seconds of original source footage. They are 854x480 originals upscaled to 1280x720, so they are short inserts only and cannot satisfy the V2 90% moving-visual coverage requirement by themselves.",
+  "fan_content_policy": "https://joeydrewstudios.com/fancontent",
+  "policy_last_updated": "2025-07-15",
+  "required_disclaimer": "Unofficial fan-made documentary. Bendy and its characters are the property of Joey Drew Studios Inc. This video is not affiliated with, endorsed by, or sponsored by Joey Drew Studios. Inspired by Joey Drew Studios' Bendy franchise.",
+  "required_credit": "Bendy franchise created by Joey Drew Studios Inc. Official game clips/screenshots are used in accordance with the Joey Drew Studios Fan Content Policy. All commentary, narration, editing, original scene work and sound design in this video are original."
+}
