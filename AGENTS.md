@@ -13,3 +13,14 @@ Minimum mandatory gates:
 - Do not call a render final until footage coverage, rights, hook and technical QA gates all pass.
 
 Do not weaken these rules for convenience or to make an automated render pass. A technically successful export can still be editorially rejected.
+
+
+## FrameForge V2 narration and TTS policy
+
+- All new FrameForge V2 narration must use the shared Qwen3-only engine in config/ff-v2-tts.json and tools/frameforge_qwen3_tts.py.
+- The production checkpoint is Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice. The default English narrator is the Qwen3 preset speaker Ryan; Aiden is the configured alternative.
+- Never use Kokoro, eSpeak, F5-TTS, Orpheus or another speech backend for a new V2 production, and never silently fall back if Qwen3 is unavailable. Mark the narration step BLOCKED and report the dependency/runtime issue instead.
+- Keep one selected preset speaker for the entire narration. Use inline markers such as [[emotion:curious]], [[emotion:reflective]], [[emotion:urgent]] and [[emotion:neutral]] to alter delivery without swapping narrator identity.
+- The only enabled delivery profiles are curious/conversational, reflective/somber, urgent/intense and neutral/documentary. Cinematic excited is explicitly disabled; attempts to request it must fail validation.
+- Unmarked narration defaults to neutral/documentary. Record the selected model, speaker and emotion timing in the narration manifest.
+- Existing completed audio and archived project-specific legacy scripts are historical assets; do not regenerate them automatically. They are not valid TTS choices for new FrameForge V2 work.
