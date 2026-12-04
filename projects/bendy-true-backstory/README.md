@@ -68,3 +68,20 @@ Do not use official logos or branding in a way that suggests this is an official
 ## Current state
 
 Research and the creative direction are staged in this branch. The final render remains blocked because the official source media has not been imported into the FrameForge asset library and the local V2 frame-render/FFmpeg finishing steps have not been run. Do not label this package or any draft as a completed film.
+
+
+## Third-party gameplay footage — creator permission and attribution
+
+We may use real gameplay recordings captured by other players when they materially support the story. The production must clear two separate rights layers:
+
+1. **Game/franchise rights:** comply with Joey Drew Studios' Fan Content Policy for Bendy material, including its credit, unofficial-content disclaimer, and restrictions on original game audio/assets.
+2. **Gameplay creator rights:** obtain the uploader's written permission for the planned use (including YouTube and monetization where relevant), or verify a reuse licence that permits the exact use. A public upload or credit alone is not permission. The creator may own rights in their recording, edit, commentary, facecam, overlays and music.
+
+### Required creator credit
+
+- Show a small, readable box in the **bottom-right corner** throughout that creator's footage, containing their channel name or handle.
+- Include the creator's channel name, handle and video link in the YouTube description.
+- Do not cover important gameplay or UI. Keep the credit visible for the whole excerpt.
+- These credits are required in addition to permission/licence; they do not replace it.
+
+Prefer clean gameplay without commentary/music/facecam unless those elements are explicitly cleared. Each source must be recorded in the rights manifest with creator, original URL, permission/licence evidence, permission scope, selected timecodes, audio/overlay status, required credit and review details. Keep every source clip at no more than two appearances across the complete documentary.
