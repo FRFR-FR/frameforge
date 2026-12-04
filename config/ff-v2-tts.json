@@ -1,12 +1,22 @@
 {
   "engine": "qwen3",
-  "model_id": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "model_id": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "language": "English",
-  "default_speaker": "Ryan",
-  "allowed_speakers": ["Ryan", "Aiden"],
+  "voice_profile": "urgent_raspy_midrange",
+  "allowed_voice_profiles": [
+    "urgent_raspy_midrange"
+  ],
   "default_emotion": "neutral_documentary",
-  "allowed_emotions": ["curious_conversational", "reflective_somber", "urgent_intense", "neutral_documentary"],
-  "blocked_emotions": ["cinematic_excited", "excited"],
+  "allowed_emotions": [
+    "curious_conversational",
+    "reflective_somber",
+    "urgent_intense",
+    "neutral_documentary"
+  ],
+  "blocked_emotions": [
+    "cinematic_excited",
+    "excited"
+  ],
   "emotion_aliases": {
     "curious": "curious_conversational",
     "reflective": "reflective_somber",
@@ -16,15 +26,17 @@
     "neutral": "neutral_documentary",
     "documentary": "neutral_documentary"
   },
-  "voice_identity_instruction": "Keep the selected preset speaker's natural vocal identity, accent, timbre and vocal age consistent. Use clear English diction and natural breaths. Do not imitate a real person.",
+  "voice_identity_instruction": "Create an original adult English-speaking male narrator with a firm mid-range baritone, a little natural rasp, bright forward resonance, crisp diction and confident projection. Keep the same perceived voice identity, accent, timbre and vocal age consistent across all segments. Use clear natural American English. Sound like an engaging, energetic documentary storyteller rather than a movie-trailer announcer. Do not shout.",
   "emotion_instructions": {
-    "curious_conversational": "Sound genuinely curious and intrigued. Use thoughtful pauses, subtle rising intonation at discoveries, and engaged conversational pacing without overacting.",
-    "reflective_somber": "Use a reflective, subdued and somber delivery with measured pacing, restrained emotional weight and gentle emphasis. Keep it sincere rather than melodramatic.",
-    "urgent_intense": "Use an urgent, focused delivery with brisk purposeful pacing, firmer articulation and controlled intensity. Remain intelligible and believable; do not shout.",
-    "neutral_documentary": "Use a calm, confident documentary delivery with clear articulation, a steady rhythm, balanced pitch movement and restrained emphasis."
+    "curious_conversational": "Sound genuinely curious and engaged. Use lively rising intonation at discoveries, brisk conversational pacing, purposeful pauses, punchy emphasis and clear forward projection. Keep it warm and animated without overacting.",
+    "reflective_somber": "Use sincere reflective emotion with a little more vocal presence than a quiet or flat narration. Keep clear projection, warm resonance and controlled pacing, with restrained but audible emotional weight.",
+    "urgent_intense": "Deliver with strong urgency and lively intensity. Use assertive projection, crisp consonants, purposeful faster pacing, expressive pitch movement and firm emphasis. Keep it exciting and intelligible; never shout.",
+    "neutral_documentary": "Use a confident, energetic documentary-host delivery: strong clear projection, bright resonance, natural pitch movement, lively but controlled pacing and precise articulation. Avoid monotone or sleepy delivery."
   },
   "emotion_marker_syntax": "[[emotion:curious]]",
   "sample_rate_hz": 24000,
-  "inter_segment_silence_seconds": 0.12,
-  "max_chunk_characters": 420
+  "inter_segment_silence_seconds": 0.1,
+  "max_chunk_characters": 420,
+  "max_new_tokens": 2048,
+  "normalization_target_lufs": -14.5
 }
