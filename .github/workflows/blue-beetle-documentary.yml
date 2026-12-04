@@ -85,7 +85,7 @@ jobs:
       - name: Import selected comic art, render cinematic comic scenes and assemble final MP4
         run: |
           set -euo pipefail
-          python projects/blue-beetle-documentary/render_blue_beetle.py \
+          python projects/blue-beetle-documentary/render_blue_beetle_comic.py \
             --input-dir projects/blue-beetle-documentary \
             --out-dir build/blue-beetle
 
