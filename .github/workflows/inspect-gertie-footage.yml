@@ -1,0 +1,87 @@
+name: FrameForge V2 — Gertie Source Inspection
+run-name: Inspect both public-domain Gertie film copies
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-gertie-footage.yml"
+      - "projects/gertie-the-dinosaur/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ffv2-gertie-source-inspection
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Python imaging
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install Pillow
+
+      - name: Download the 720p Commons master
+        run: |
+          set -euo pipefail
+          mkdir -p build/gertie-source/primary build/gertie-source/alternate
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
+            "https://upload.wikimedia.org/wikipedia/commons/a/ac/Winsor_McCay_%281914%29Gertie_the_Dinosaur.webm" \
+            --output build/gertie-source/primary/gertie-master.webm
+          test "$(stat -c%s build/gertie-source/primary/gertie-master.webm)" -gt 400000000
+          echo "Primary source bytes: $(stat -c%s build/gertie-source/primary/gertie-master.webm)"
+          echo "Primary SHA-1:"
+          sha1sum build/gertie-source/primary/gertie-master.webm
+
+      - name: Download the alternate Commons copy for comparison only
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
+            "https://upload.wikimedia.org/wikipedia/commons/3/3b/Gertie_the_Dinosaur.ogv" \
+            --output build/gertie-source/alternate/gertie-alternate.ogv
+          test "$(stat -c%s build/gertie-source/alternate/gertie-alternate.ogv)" -gt 180000000
+          echo "Alternate source bytes: $(stat -c%s build/gertie-source/alternate/gertie-alternate.ogv)"
+          sha1sum build/gertie-source/alternate/gertie-alternate.ogv
+
+      - name: Inspect and fully decode both source copies
+        run: |
+          set -euo pipefail
+          python projects/gertie-the-dinosaur/inspect_source.py \
+            --source build/gertie-source/primary/gertie-master.webm \
+            --out build/gertie-source/inspection-primary \
+            --sample-seconds 2
+          python projects/gertie-the-dinosaur/inspect_source.py \
+            --source build/gertie-source/alternate/gertie-alternate.ogv \
+            --out build/gertie-source/inspection-alternate \
+            --sample-seconds 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for name in ("primary", "alternate"):
+              report = json.loads(Path(f"build/gertie-source/inspection-{name}/inspection.json").read_text())
+              assert report["full_decode"] == "PASS", report
+              assert report["sampled_frame_count"] >= 400, report
+              print(name, report["duration_seconds"], report["width"], report["height"], report["sampled_frame_count"])
+          PY
+
+      - name: Upload complete source-inspection contact sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gertie-Source-Inspection-Contact-Sheets
+          path: |
+            build/gertie-source/inspection-primary/**
+            build/gertie-source/inspection-alternate/**
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 30
