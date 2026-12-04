@@ -8,7 +8,7 @@
         "August 1939 first appearance",
         "Fox Features Syndicate",
         "Charles Nicholas Wojtkoski",
-        "Jaime Reyes 2006 appearance details"
+        "Jaime Reyes first appearances"
       ]
     },
     {
@@ -32,12 +32,93 @@
       ]
     }
   ],
-  "artwork": [],
+  "artwork": [
+    {
+      "id": "dan_1939_family",
+      "filename": "dan_1939_family.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/I_Won%27t_Cry_Daddy.jpg",
+      "referer": "https://commons.wikimedia.org/",
+      "source_url": "https://commons.wikimedia.org/wiki/File:I_Won%27t_Cry_Daddy.jpg",
+      "work": "Blue Beetle #1 (1939), page 3, 'I Won't Cry Daddy' panel",
+      "creator": "Lou Fine (attributed by the Wikimedia Commons source record)",
+      "credit": "Blue Beetle #1 (1939), page 3 panel, attributed to Lou Fine; Wikimedia Commons scan",
+      "use_limit": 2,
+      "editorial_context": "Discusses Dan Garret's early life and the story's quieter character moments."
+    },
+    {
+      "id": "ted_jaime_meeting",
+      "filename": "ted_jaime_meeting.jpg",
+      "url": "https://static.dc.com/2023-08/20230822_DC_News_BBKords3.jpg",
+      "referer": "https://www.dc.com/blog/2023/08/22/connecting-the-kords-how-jaime-reyes-picked-up-the-blue-beetle-legacy",
+      "source_url": "https://www.dc.com/blog/2023/08/22/connecting-the-kords-how-jaime-reyes-picked-up-the-blue-beetle-legacy",
+      "work": "Blue Beetle legacy meeting comic-art excerpt reproduced in DC.com's 'Connecting the Kords' feature",
+      "creator": "DC Comics; individual page artist not named in the feature caption",
+      "credit": "DC.com, 'Connecting the Kords: How Jaime Reyes Picked Up the Blue Beetle Legacy' (22 August 2023), comic-art excerpt",
+      "use_limit": 2,
+      "editorial_context": "Compares Ted Kord's mentorship and Jaime Reyes's distinct approach to the legacy."
+    },
+    {
+      "id": "kord_industries",
+      "filename": "kord_industries.jpg",
+      "url": "https://static.dc.com/2023-08/202308185_DC_News_KordIndustries.jpg",
+      "referer": "https://www.dc.com/blog/2023/08/18/rounding-up-the-easter-eggs-in-blue-beetle",
+      "source_url": "https://www.dc.com/blog/2023/08/18/rounding-up-the-easter-eggs-in-blue-beetle",
+      "work": "Kord Industries comic-art excerpt reproduced in DC.com's 'Rounding Up the Easter Eggs in Blue Beetle' feature",
+      "creator": "DC Comics; individual page artist not named in the feature caption",
+      "credit": "DC.com, 'Rounding Up the Easter Eggs in Blue Beetle' (18 August 2023), comic-art excerpt",
+      "use_limit": 2,
+      "editorial_context": "Illustrates Ted Kord's identity as an inventor and the corporate side of his legacy."
+    },
+    {
+      "id": "jaime_family",
+      "filename": "jaime_family.jpg",
+      "url": "https://photos1.blogger.com/blogger/7352/1572/1600/ma.jpg",
+      "referer": "https://ragnell.blogspot.com/2006/05/mama-thon-mama-reyes.html",
+      "source_url": "https://ragnell.blogspot.com/2006/05/mama-thon-mama-reyes.html",
+      "work": "Blue Beetle #2 (2006), family scene from 'Can't Go Home Again'",
+      "creator": "Cully Hamner (pencils, inks and colors); Keith Giffen and John Rogers (writers)",
+      "credit": "Blue Beetle #2 (2006), 'Can't Go Home Again'; art by Cully Hamner; source image via Ragnell's Mama-Thon post",
+      "use_limit": 2,
+      "editorial_context": "Reviews Jaime's family relationships and the community context around his hero identity."
+    },
+    {
+      "id": "jaime_reflection",
+      "filename": "jaime_reflection.jpg",
+      "url": "https://dccomicsnews.com/wp-content/uploads/2017/10/bluebeetle14-c-1024x770.jpg",
+      "referer": "https://dccomicsnews.com/2017/10/25/review-blue-beetle-14/",
+      "source_url": "https://dccomicsnews.com/2017/10/25/review-blue-beetle-14/",
+      "work": "Blue Beetle #14 (2017), Jaime reflection excerpt",
+      "creator": "Thony Silas (pencils and inks); Chris Sebela (writer)",
+      "credit": "Blue Beetle #14 (2017); art by Thony Silas, story by Chris Sebela; source image via DC Comics News review",
+      "use_limit": 2,
+      "editorial_context": "Critiques Jaime's uncertainty, training and developing relationship with the scarab."
+    },
+    {
+      "id": "jaime_scarab_discovery",
+      "filename": "jaime_scarab_discovery.jpg",
+      "url": "https://media.criticalhit.net/2021/02/Blue_Beetle_Jaime_Reyes_01.jpg",
+      "referer": "https://www.criticalhit.net/",
+      "source_url": "https://www.criticalhit.net/entertainment/dc-comics-blue-beetle-movie-finds-a-director-in-angel-manuel-soto/",
+      "work": "Jaime Reyes scarab-discovery comic-art excerpt reproduced in Critical Hit's Blue Beetle feature",
+      "creator": "DC Comics; individual artist not identified by the article",
+      "credit": "Critical Hit, Blue Beetle feature image showing Jaime Reyes and the scarab; original comic-art rights remain with DC Comics",
+      "use_limit": 2,
+      "editorial_context": "Explains the moment Jaime's story begins and how his origin differs from earlier Beetles."
+    }
+  ],
   "visual_assets": {
-    "origin": "FrameForge V2 procedural Pillow and FFmpeg graphics",
-    "type": "original graphic plates",
-    "external_comic_images": false,
-    "character_art_reproduced": false,
-    "scene_count": 24
+    "origin": "FrameForge V2 motion graphics plus selected original comic-panel excerpts",
+    "type": "real comic artwork with full-screen cinematic pan/zoom, supported by original graphics",
+    "external_comic_images": true,
+    "character_art_reproduced": true,
+    "scene_count": 24,
+    "min_unique_comic_sources": 4,
+    "max_uses_per_comic_source": 2,
+    "editorial_screening": "Only the selected non-weapon excerpts are imported into the documentary."
+  },
+  "rights_and_use": {
+    "purpose": "criticism, review and historical commentary",
+    "jurisdiction_note": "South African Copyright Act 1978 sections 12(1)(b) and 15(4) are relevant to fair dealing with artistic works. Fairness is fact-specific; this manifest does not claim blanket permission or guarantee a legal outcome.",
+    "attribution_policy": "Credit the work, publisher/source and identified creators in CREDITS.txt and the accompanying production pack."
   }
 }
