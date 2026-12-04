@@ -173,6 +173,15 @@ def make_tiles(source_path, source_id, rows, cols, out):
     return tiles
 
 def build_visuals(project, out):
+    pending = [
+        source["id"] for source in project["sources"]
+        if source.get("content_review") != "approved"
+    ]
+    if pending:
+        raise RuntimeError(
+            "Comic artwork content review is pending; refusing to download or render "
+            "unreviewed source images."
+        )
     folder = out / "sources"
     folder.mkdir(parents=True, exist_ok=True)
     sources = []
