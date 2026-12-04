@@ -1,1 +1,2 @@
 Render the strict comic-panel-only Blue Beetle documentary. Every frame must be a full-bleed authentic comic panel crop; zero title cards, custom graphics, overlays, captions, or on-screen credits.
+Use Qwen3-TTS with Ryan, apply all four approved emotion styles, exclude cinematic-excited delivery, and enforce the full panel-only QA gate.
