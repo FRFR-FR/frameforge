@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m py_compile projects/blue-beetle-documentary/generate_echo.py
-          python -m py_compile projects/blue-beetle-documentary/render_blue_beetle.py
+          python -m py_compile projects/blue-beetle-documentary/render_blue_beetle_comic.py
 
       - name: Generate 12-minute Kokoro Echo narration
         run: |
@@ -82,10 +82,10 @@ jobs:
             --out-dir build/blue-beetle \
             --target-seconds 720
 
-      - name: Render original motion graphics and assemble final MP4
+      - name: Import selected comic art, render cinematic comic scenes and assemble final MP4
         run: |
           set -euo pipefail
-          python projects/blue-beetle-documentary/render_blue_beetle.py \
+          python projects/blue-beetle-documentary/render_blue_beetle_comic.py \
             --input-dir projects/blue-beetle-documentary \
             --out-dir build/blue-beetle
 
@@ -107,15 +107,18 @@ jobs:
           assert report["frames"] == 17280, report
           assert report["captions"] is False, report
           assert report["max_uses_per_art_source"] <= 2, report
-          assert sources["artwork"] == [], sources
-          assert sources["visual_assets"]["external_comic_images"] is False, sources
+          assert len(sources["artwork"]) >= 4, sources
+          assert sources["visual_assets"]["external_comic_images"] is True, sources
+          assert report["art_insert_count"] >= 8, report
+          assert report["unique_art_sources"] >= 4, report
+          assert report["max_uses_per_art_source"] <= 2, report
           assert len(sources["primary_history_sources"]) >= 3, sources
           assert timing["status"] == "PASS" and timing["word_count"] >= 1050, timing
           assert (root / "CREDITS.txt").is_file()
           assert (root / "frameforge-v2-project.json").is_file()
           assert (root / "timeline.json").is_file()
           print("BLUE BEETLE FINAL MP4 PASS")
-          print("Duration: %.3fs | size: %.2f MB | scenes: %d | art inserts: %d | narration words: %d" % (
+          print("Duration: %.3fs | size: %.2f MB | scenes: %d | comic inserts: %d | narration words: %d" % (
               report["duration_seconds"], video.stat().st_size / 1048576,
               report["scene_count"], report["art_insert_count"], report["narration_words"]))
           print("Art source use counts:", report["source_use_counts"])
@@ -149,6 +152,8 @@ jobs:
             build/blue-beetle/timeline.json
             build/blue-beetle/render-report.json
             build/blue-beetle/sources.json
+            build/blue-beetle/asset-inventory.json
+            build/blue-beetle/art-assets/**
             build/blue-beetle/CREDITS.txt
           if-no-files-found: error
           compression-level: 0

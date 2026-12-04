@@ -1,25 +1,25 @@
 # Blue Beetle: Before the Scarab
 
-A 12-minute, 720p FrameForge V2 documentary about the original Blue Beetle, Dan Garret, and the later reinventions carried by Dan Garrett, Ted Kord and Jaime Reyes.
+A 12-minute, 720p FrameForge V2 documentary about Dan Garret, Dan Garrett, Ted Kord and Jaime Reyes.
 
-## Production settings
+## Visual direction
+
+The revised cut uses selected real comic-panel excerpts as animated full-screen images with slow cinematic pans and zooms. Original motion graphics are used for title cards, timeline context and transitions. The comic excerpts are limited to two appearances per source and are tied to the narration's historical or critical discussion.
+
+## Production
 
 - 1280×720, 24 fps, H.264 MP4
-- Kokoro Echo (am_echo) narration, normalized to 12:00
-- No subtitles or closed captions
-- Twenty-four original motion-graphic scenes, animated timelines, graphic motifs and crossfades
-- Original music bed and subtle transition SFX
-- No original comic panels or third-party character artwork are reproduced in this cut
-- Full decode, frame-count, duration and audio-stream validation before artifact upload
+- 12-minute target runtime
+- Kokoro Echo narration (`am_echo`)
+- Original music bed and transition sound effects
+- No subtitle/caption track
+- Selected comic artwork is fetched from the source URLs in `sources.json` during the GitHub Actions render and copied into the production pack.
+- Source attribution and the editorial/rights notes are included in `CREDITS.txt` and `research-rights.md`.
 
-## Narrative
+## Important rights note
 
-The documentary starts with Dan Garret's 1939 appearance, explains the difference between the original police-officer identity and the later scarab-powered archaeologist, follows Ted Kord's 1966 reinvention and Jaime Reyes's 2006 arrival, then closes with a critical argument for why the original could support a distinct modern detective-focused story.
+The edit uses limited excerpts for criticism, review and historical commentary. South African fair dealing is fact-specific and is not a guarantee of a legal outcome. Modern Blue Beetle artwork is not described as public domain or licensed by DC. Review the credits and source register before publication.
 
-## Visual approach
+## Render
 
-The visual package uses original FrameForge graphics: a custom geometric scarab motif, period timelines, publisher transitions, character-era comparisons and chapter-specific motion plates. It is not a scan-based motion comic and does not reproduce the original pages.
- 
-## Research and rights
-
-See research-rights.md and sources.json. Character-history facts are attributed to DC.com and CGC. All comic characters, names and trademarks remain the property of their respective rights holders.
+GitHub Actions workflow: `.github/workflows/blue-beetle-documentary.yml`.
