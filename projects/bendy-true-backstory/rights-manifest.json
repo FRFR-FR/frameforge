@@ -132,5 +132,37 @@
     "ffmpeg_finish_and_qa_required": true,
     "final_approval": false,
     "status": "BLOCKED — do not call this a rendered or completed video"
+  },
+  "third_party_gameplay_footage_policy": {
+    "enabled": true,
+    "intent": "Use genuine gameplay recordings captured and published by other players when they materially support the documentary.",
+    "mandatory_clearance": [
+      "Creator must explicitly grant written permission for the planned use, including YouTube publication and monetization where intended, OR the exact source must carry a licence that allows the planned reuse (for example CC BY, with all licence conditions met).",
+      "A public upload, a visible channel name, or attribution alone is not permission.",
+      "Joey Drew Studios' Fan Content Policy covers its own franchise material subject to its conditions; it does not automatically grant rights to a third-party creator's separate recording, edit, webcam, narration, overlays or music.",
+      "The game publisher's rights and the gameplay creator's rights must both be covered. Obtain creator clearance and satisfy the Bendy fan policy, or rely on a carefully assessed applicable copyright exception for the actual edit.",
+      "Permission must cover the edit, platforms, territories, monetization, duration/excerpts, attribution and any restrictions. Save the permission evidence or licence URL in the media record.",
+      "Do not use gameplay with creator commentary, facecam, overlays, music or other protected elements unless those elements are also cleared. Prefer creator-approved clean gameplay if they offer it.",
+      "Do not download from private/login-only sources or bypass technical restrictions."
+    ],
+    "user_requested_attribution_style": {
+      "on_screen": "A small, readable bottom-right creator-credit box showing the creator's channel name or handle while that creator's footage is on screen.",
+      "description": "Add the creator's channel name, handle and link in the YouTube description, with the footage contribution identified.",
+      "timing": "Show the on-screen credit for the full duration of the excerpt; avoid covering important action or game UI.",
+      "note": "On-screen credit and description credit are additional attribution requirements; they do not replace permission or a valid licence."
+    },
+    "intake_fields_required": [
+      "creator_channel_name",
+      "creator_handle",
+      "creator_video_url",
+      "creator_permission_evidence_or_licence_url",
+      "permission_scope_and_monetization",
+      "approved_excerpt_in_out_timecodes",
+      "audio_and_overlay_clearance",
+      "required_credit_text",
+      "reviewer",
+      "review_date"
+    ],
+    "status_rule": "Keep candidate clips at pending until both creator-rights and game-rights bases are documented and the exact excerpt has been visually reviewed."
   }
 }
