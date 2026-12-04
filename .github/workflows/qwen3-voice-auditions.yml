@@ -1,4 +1,4 @@
-name: FrameForge V2 — Qwen3-TTS Male Voice Auditions
+name: FrameForge V2 — Qwen3-TTS Approved Emotion Auditions
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
           python -m pip install qwen-tts soundfile numpy
       - name: Validate audition generator
         run: python -m py_compile tools/qwen3_voice_auditions.py
-      - name: Generate five 20-second English male voice samples
+      - name: Generate four approved 20-second English male emotion samples
         run: python tools/qwen3_voice_auditions.py
       - name: Verify all audition files
         run: |
@@ -57,16 +57,16 @@ jobs:
           from pathlib import Path
           root = Path("build/qwen3-voice-auditions")
           manifest = json.loads((root / "voice-auditions.json").read_text())
-          assert len(manifest["voices"]) == 5
+          assert len(manifest["voices"]) == 4
           for voice in manifest["voices"]:
               for name in voice["files"]:
                   path = root / name
                   assert path.is_file() and path.stat().st_size > 1000, path
-          print("PASS: five voice designs; ten audio files.")
+          print("PASS: four approved emotion designs; eight audio files.")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: FrameForge-V2-Qwen3TTS-5-Male-Voice-Auditions
+          name: FrameForge-V2-Qwen3TTS-4-Approved-Emotion-Auditions
           path: build/qwen3-voice-auditions/
           if-no-files-found: error
           compression-level: 0
