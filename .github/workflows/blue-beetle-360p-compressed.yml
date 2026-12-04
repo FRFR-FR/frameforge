@@ -1,4 +1,5 @@
 name: FrameForge V2 — Blue Beetle Compressed 360p Copy
+# Keep this workflow separately triggered so the original 720p export is never overwritten.
 
 on:
   workflow_dispatch:
