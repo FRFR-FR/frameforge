@@ -1,2 +1,2 @@
 Render the strict comic-panel-only Blue Beetle documentary. Every frame must be a full-bleed authentic comic panel crop; zero title cards, custom graphics, overlays, captions, or on-screen credits.
-Use Qwen3-TTS with Ryan, apply all four approved emotion styles, exclude cinematic-excited delivery, and enforce the full panel-only QA gate.
+Use Qwen3-TTS VoiceDesign with the Urgent Raspy Midrange-inspired voice identity; apply all four approved emotions except cinematic-excited. Target -14.5 LUFS narration. Every still panel must receive visible, smooth camera translation in a varied horizontal, vertical, or diagonal direction with a subtle push-in. Enforce panel-only and continuous-motion QA gates.
