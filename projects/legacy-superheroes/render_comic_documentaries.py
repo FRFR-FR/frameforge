@@ -117,15 +117,15 @@ def build_comicbookplus_session(issue_url: str):
     # Some ComicBookPlus issue pages expose the current reader hash in their
     # markup. Prefer that verified issue-specific base over a stale hard-coded
     # image directory. Keep the search restricted to the provider's image host.
-    normalized = html.replace("\\/", "/").replace("&amp;", "&")
+    normalized = html.replace("\\/", "/").replace("\\u002F", "/").replace("&amp;", "&")
     raw_matches = re.findall(
-        r"(?:https?:)?//box[0-9]+\\.comicbookplus\\.com/viewer/[A-Za-z0-9/_-]+",
+        r"(?:https?:)?//box[0-9]+\.comicbookplus\.com/viewer/[A-Za-z0-9/_-]+",
         normalized, flags=re.IGNORECASE
     )
     bases = []
     for candidate in raw_matches:
         match = re.search(
-            r"(?:https?:)?//box[0-9]+\\.comicbookplus\\.com/viewer/[a-z0-9]{2}/[a-f0-9]{32}/",
+            r"(?:https?:)?//box[0-9]+\.comicbookplus\.com/viewer/[a-z0-9]{2}/[a-f0-9]{32}/",
             candidate, flags=re.IGNORECASE
         )
         if match:
