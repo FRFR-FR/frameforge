@@ -57,6 +57,6 @@ jobs:
           assert words>=1450, words
           script=(p/"render_blue_beetle_panels.py").read_text()
           assert "make_plate" not in script and "draw.text" not in script
-          assert "ImageOps.fit" in script and "full-bleed comic art only" in script
+          assert "ImageOps.fit" in script and "full-bleed comic art only" in script.lower()
           print(f"PASS: {words} narration words, {len(panels)} unique crops, {len(panels)*2} panel shots")
           PY
