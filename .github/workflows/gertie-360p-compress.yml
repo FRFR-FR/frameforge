@@ -1,0 +1,106 @@
+name: FrameForge V2 — Gertie 360p Compressed Copy
+run-name: Create Gertie 360p compressed copy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gertie-360p-compress.yml"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful Gertie final-render workflow run ID"
+        required: true
+        default: "47409699258"
+  workflow_run:
+    workflows: ["FrameForge V2 — Gertie Final Documentary"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ffv2-gertie-360p-compress
+  cancel-in-progress: false
+
+jobs:
+  compress:
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Download the untouched original 720p render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Gertie-The-Dinosaur-10min-Final-Candidate
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id || '47409699258' }}
+          path: source-artifact
+
+      - name: Install FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install --yes ffmpeg
+          ffmpeg -version | head -n 1
+
+      - name: Encode 360p at 10 FPS and 300 kbit/s
+        run: |
+          set -euo pipefail
+          mkdir -p compressed
+          SOURCE="$(find source-artifact -type f -name 'Gertie-the-Dinosaur-10min.mp4' -print -quit)"
+          test -n "$SOURCE"
+          test -s "$SOURCE"
+          cp "$SOURCE" compressed/Gertie-the-Dinosaur-720p-ORIGINAL.mp4
+          ffmpeg -hide_banner -y -i "$SOURCE" \
+            -vf "scale=640:360:flags=lanczos,fps=10" \
+            -c:v libx264 -preset slow -profile:v main -level 3.0 \
+            -b:v 300k -maxrate 300k -bufsize 600k -g 20 -keyint_min 20 \
+            -pix_fmt yuv420p \
+            -c:a aac -b:a 48k -ac 1 -ar 24000 \
+            -movflags +faststart \
+            compressed/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
+          test -s compressed/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
+
+      - name: Verify compressed copy and preserve source metadata
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          original = Path("compressed/Gertie-the-Dinosaur-720p-ORIGINAL.mp4")
+          output = Path("compressed/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4")
+          def probe(path):
+              return json.loads(subprocess.check_output([
+                  "ffprobe","-v","error","-show_entries",
+                  "format=duration,size,bit_rate:stream=codec_type,width,height,r_frame_rate,bit_rate",
+                  "-of","json",str(path)], text=True))
+          src, dst = probe(original), probe(output)
+          v = next(s for s in dst["streams"] if s["codec_type"] == "video")
+          a = next(s for s in dst["streams"] if s["codec_type"] == "audio")
+          duration = float(dst["format"]["duration"])
+          assert int(v["width"]) == 640 and int(v["height"]) == 360, v
+          assert v["r_frame_rate"] == "10/1", v
+          assert abs(duration - 620) < 1.0, duration
+          assert int(v["bit_rate"]) <= 315000, v
+          assert output.stat().st_size < original.stat().st_size, (original.stat().st_size, output.stat().st_size)
+          print("360p encode: PASS")
+          print(f"Runtime: {duration:.2f}s")
+          print(f"Video bitrate: {int(v['bit_rate'])/1000:.0f} kbps")
+          print(f"Audio bitrate: {int(a['bit_rate'])/1000:.0f} kbps")
+          print(f"Compressed size: {output.stat().st_size/1048576:.2f} MiB")
+          print(f"Original preserved: {original.stat().st_size/1048576:.2f} MiB")
+          PY
+
+      - name: Upload compressed copy and preserved original
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gertie-360p-10fps-300kbps-and-Original-720p
+          path: |
+            compressed/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
+            compressed/Gertie-the-Dinosaur-720p-ORIGINAL.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
