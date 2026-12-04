@@ -3,6 +3,7 @@
 Keep this suite lightweight: it tests policy without downloading model weights.
 """
 from __future__ import annotations
+from pathlib import Path
 import unittest
 from tools.frameforge_qwen3_tts import DEFAULT_CONFIG, canonical_emotion, chunk_text, load_tts_config, split_emotion_segments
 
