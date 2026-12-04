@@ -209,29 +209,55 @@ def main() -> None:
         if not 0 <= c["start"] < c["end"] <= 1062:
             raise SystemExit(f"Invalid source interval: {c}")
 
-    # Split the single verified source stream into reviewed, non-overlapping intervals.
-    labels = [f"[s{i}]" for i in range(len(CLIPS))]
-    graph = ["[0:v]split=" + str(len(CLIPS)) + "".join(labels) + ";"]
-    parts = []
-    for i,c in enumerate(CLIPS):
+    # Render the cold-open excerpts from their own source input. The remaining
+    # clips are all in chronological source order and use a second input. This
+    # avoids back-pressure/deadlock when a single split stream is concatenated
+    # in an edit order that jumps backwards in source time.
+    hook_clips = CLIPS[:3]
+    main_clips = CLIPS[3:]
+    for series_name, series in (("hook", hook_clips), ("main", main_clips)):
+        starts = [float(c["start"]) for c in series]
+        ends = [float(c["end"]) for c in series]
+        if starts != sorted(starts) or any(ends[i] > starts[i + 1] for i in range(len(series) - 1)):
+            raise SystemExit(f"{series_name} source intervals must be chronological and non-overlapping.")
+
+    graph = []
+    def add_source_group(input_index: int, series: list[dict], prefix: str, output_label: str, output_duration: float) -> None:
+        labels = [f"[{prefix}{i}]" for i in range(len(series))]
+        graph.append(f"[{input_index}:v]split={len(series)}" + "".join(labels) + ";")
+        parts = []
+        for i, c in enumerate(series):
+            graph.append(
+                f"[{prefix}{i}]trim=start={c['start']}:end={c['end']},"
+                "setpts=PTS-STARTPTS,fps=24,"
+                "scale=1280:720:force_original_aspect_ratio=decrease:flags=lanczos,"
+                "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,"
+                f"format=yuv420p[{prefix}v{i}];"
+            )
+            parts.append(f"[{prefix}v{i}]")
         graph.append(
-            f"[s{i}]trim=start={c['start']}:end={c['end']},"
-            "setpts=PTS-STARTPTS,fps=24,"
-            "scale=1280:720:force_original_aspect_ratio=decrease:flags=lanczos,"
-            "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,"
-            f"format=yuv420p[v{i}];"
+            "".join(parts)
+            + f"concat=n={len(series)}:v=1:a=0,trim=duration={output_duration},"
+              f"setpts=PTS-STARTPTS[{output_label}];"
         )
-        parts.append(f"[v{i}]")
-    graph.append("".join(parts) + f"concat=n={len(CLIPS)}:v=1:a=0,trim=duration=600,setpts=PTS-STARTPTS[mainv];")
-    graph.append("[3:v]scale=1280:720:flags=lanczos,setsar=1,fps=24,trim=duration=20,setpts=PTS-STARTPTS,format=yuv420p[endv];")
-    graph.append("[mainv][endv]concat=n=2:v=1:a=0[vout];")
+
+    hook_duration = sum(float(c["end"]) - float(c["start"]) for c in hook_clips)
+    main_duration = sum(float(c["end"]) - float(c["start"]) for c in main_clips)
+    if abs(hook_duration - 8.0) > 0.001 or abs(main_duration - 592.0) > 0.001:
+        raise SystemExit(f"Hook/main durations must be 8s/592s, got {hook_duration:.3f}s/{main_duration:.3f}s.")
+
+    add_source_group(0, hook_clips, "h", "hookv", hook_duration)
+    add_source_group(1, main_clips, "m", "mainv", main_duration)
+    graph.append("[hookv][mainv]concat=n=2:v=1:a=0,trim=duration=600,setpts=PTS-STARTPTS[programv];")
+    graph.append("[4:v]scale=1280:720:flags=lanczos,setsar=1,fps=24,trim=duration=20,setpts=PTS-STARTPTS,format=yuv420p[endv];")
+    graph.append("[programv][endv]concat=n=2:v=1:a=0[vout];")
     graph.append(
-        f"[1:a]atempo={tempo:.8f},aresample=48000,"
+        f"[2:a]atempo={tempo:.8f},aresample=48000,"
         "aformat=sample_fmts=fltp:channel_layouts=stereo,"
         "apad,atrim=duration=600,asetpts=PTS-STARTPTS[maina];"
     )
     graph.append(
-        "[2:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
+        "[3:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
         "apad,atrim=duration=20,asetpts=PTS-STARTPTS[enda];"
     )
     graph.append("[maina][enda]concat=n=2:v=0:a=1[aout]")
@@ -242,6 +268,7 @@ def main() -> None:
     video = out / "Gertie-the-Dinosaur-10min.mp4"
     cmd = [
         "ffmpeg","-hide_banner","-y",
+        "-i",str(args.source),
         "-i",str(args.source),
         "-i",str(args.main_audio),
         "-i",str(args.end_audio),
