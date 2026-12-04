@@ -93,5 +93,12 @@
   "fan_content_policy": "https://joeydrewstudios.com/fancontent",
   "policy_last_updated": "2025-07-15",
   "required_disclaimer": "Unofficial fan-made documentary. Bendy and its characters are the property of Joey Drew Studios Inc. This video is not affiliated with, endorsed by, or sponsored by Joey Drew Studios. Inspired by Joey Drew Studios' Bendy franchise.",
-  "required_credit": "Bendy franchise created by Joey Drew Studios Inc. Official game clips/screenshots are used in accordance with the Joey Drew Studios Fan Content Policy. All commentary, narration, editing, original scene work and sound design in this video are original."
+  "required_credit": "Bendy franchise created by Joey Drew Studios Inc. Official game clips/screenshots are used in accordance with the Joey Drew Studios Fan Content Policy. All commentary, narration, editing, original scene work and sound design in this video are original.",
+  "third_party_gameplay_policy": {
+    "status": "enabled_for_future_candidates",
+    "creator_permission_or_reuse_licence_required": true,
+    "on_screen_credit": "bottom-right creator name/handle box throughout the excerpt",
+    "description_credit": "creator channel name, handle and source video link",
+    "reminder": "Attribution alone is not permission. Clear the gameplay creator's recording rights separately from Joey Drew Studios' rights in Bendy."
+  }
 }
