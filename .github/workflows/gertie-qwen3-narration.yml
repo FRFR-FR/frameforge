@@ -1,0 +1,119 @@
+name: FrameForge V2 — Gertie Qwen3 Narration
+run-name: Generate Gertie main narration and Felix end-screen voice
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gertie-qwen3-narration.yml"
+      - "projects/gertie-the-dinosaur/narration_qwen3.txt"
+      - "projects/gertie-the-dinosaur/end_screen_narration_qwen3.txt"
+      - "tools/frameforge_qwen3_tts.py"
+      - "config/ff-v2-tts.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ffv2-gertie-qwen3-narration
+  cancel-in-progress: false
+
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      HUGGINGFACE_HUB_CACHE: ${{ github.workspace }}/.cache/huggingface/hub
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: frameforge-qwen3-gertie-ryan-1.7b-cpu-v1
+
+      - name: Install FFmpeg and Qwen3 CPU runtime
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile numpy
+
+      - name: Validate approved Qwen3-only configuration
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/frameforge_qwen3_tts.py
+          python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
+          python - <<'PY'
+          from tools.frameforge_qwen3_tts import load_tts_config, split_emotion_segments
+          from pathlib import Path
+          c = load_tts_config()
+          assert c["engine"] == "qwen3"
+          assert c["model_id"] == "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+          assert c["default_speaker"] == "Ryan"
+          assert "cinematic_excited" not in c["allowed_emotions"]
+          script = Path("projects/gertie-the-dinosaur/narration_qwen3.txt").read_text()
+          styles = {x.emotion for x in split_emotion_segments(script)}
+          assert styles == set(c["allowed_emotions"]), styles
+          print("Qwen3 policy and all four approved emotion profiles: PASS")
+          PY
+
+      - name: Generate the 10-minute main narration with Ryan
+        run: |
+          set -euo pipefail
+          python tools/frameforge_qwen3_tts.py \
+            --input projects/gertie-the-dinosaur/narration_qwen3.txt \
+            --output build/gertie-the-dinosaur/main-narration-24k.wav \
+            --speaker Ryan
+
+      - name: Generate the single Felix end-screen narration with Ryan
+        run: |
+          set -euo pipefail
+          python tools/frameforge_qwen3_tts.py \
+            --input projects/gertie-the-dinosaur/end_screen_narration_qwen3.txt \
+            --output build/gertie-the-dinosaur/end-screen-narration-24k.wav \
+            --speaker Ryan
+
+      - name: Report actual audio durations
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          root = Path("build/gertie-the-dinosaur")
+          report = {}
+          for key, filename in (("main", "main-narration-24k.wav"), ("end_screen", "end-screen-narration-24k.wav")):
+              p = root / filename
+              if not p.is_file() or p.stat().st_size < 10000:
+                  raise SystemExit(f"Missing or invalid WAV: {p}")
+              raw = subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration,size","-of","json",str(p)],text=True)
+              report[key] = json.loads(raw)["format"]
+              report[key]["file"] = filename
+          (root / "audio-duration-report.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gertie-Qwen3-Ryan-Narration
+          path: |
+            build/gertie-the-dinosaur/main-narration-24k.wav
+            build/gertie-the-dinosaur/main-narration-24k.json
+            build/gertie-the-dinosaur/end-screen-narration-24k.wav
+            build/gertie-the-dinosaur/end-screen-narration-24k.json
+            build/gertie-the-dinosaur/audio-duration-report.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
