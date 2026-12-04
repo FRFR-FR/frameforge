@@ -32,6 +32,21 @@ class FrameForgeQwen3TTSTests(unittest.TestCase):
     def test_unmarked_text_defaults_to_neutral_documentary(self):
         self.assertEqual(split_emotion_segments("Plain narration.", config=self.config)[0].emotion, "neutral_documentary")
 
+
+    def test_blue_beetle_narration_uses_all_four_approved_styles(self):
+        narration_path = Path(__file__).resolve().parents[1] / "projects" / "blue-beetle-documentary" / "narration.txt"
+        text = narration_path.read_text(encoding="utf-8")
+        styles = {segment.emotion for segment in split_emotion_segments(text, config=self.config)}
+        self.assertEqual(styles, set(self.config["allowed_emotions"]))
+        self.assertNotIn("cinematic_excited", styles)
+
+    def test_blue_beetle_voice_choice_is_qwen3_ryan(self):
+        import json
+        choice_path = Path(__file__).resolve().parents[1] / "projects" / "blue-beetle-documentary" / "voice-choice.json"
+        choice = json.loads(choice_path.read_text(encoding="utf-8"))
+        self.assertEqual(choice["engine"], "qwen3")
+        self.assertEqual(choice["speaker"], "Ryan")
+
     def test_chunking_preserves_all_words(self):
         source = "This is sentence one. This is sentence two with additional words."
         self.assertEqual(" ".join(chunk_text(source)), source)
