@@ -77,7 +77,7 @@ Effects are ordered, parameterised and keyframable. The system must distinguish 
 
 ### Audio
 
-Narration, dialogue, ambience, music and SFX occupy independent tracks. Events can cue effects at exact timeline positions. Mixing includes fades, gain automation, narration ducking, peak checks and final muxing.
+Narration is generated only through the shared Qwen3-TTS engine documented in FF_V2_QWEN3_TTS.md; do not add alternative TTS backends or silent fallbacks. One selected preset speaker is kept consistent while Qwen3 instruction control supplies the approved curious, reflective/somber, urgent/intense and neutral/documentary delivery styles. Dialogue, ambience, music and SFX occupy independent tracks. Events can cue effects at exact timeline positions. Mixing includes fades, gain automation, narration ducking, peak checks and final muxing.
 
 ### Rendering and quality control
 
