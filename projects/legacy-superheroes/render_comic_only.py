@@ -21,6 +21,8 @@ import render_comic_documentaries as shared
 
 W, H, FPS, DURATION = 1280, 720, 24, 300
 TOTAL_FRAMES = FPS * DURATION
+MIN_VISUALS = 15
+MAX_VISUALS = 20
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 PROJECTS = {
@@ -191,12 +193,15 @@ def build_visuals(project, out):
         for tile in tiles:
             tile["source"] = record
             visuals.append(tile)
-    if len(visuals) < 20:
-        raise RuntimeError(f"Not enough original comic-page/panel visuals: {len(visuals)}; refusing a repetitive five-minute cut.")
+    if len(visuals) < MIN_VISUALS:
+        raise RuntimeError(
+            f"Not enough original comic-page/panel visuals: {len(visuals)}; "
+            f"at least {MIN_VISUALS} are required for a five-minute cut."
+        )
     # The first visual is always the authentic comic cover for each project.
     if visuals[0]["source"]["kind"] != "cover":
         raise RuntimeError("The first picture-track visual must be the original comic cover.")
-    return sources, visuals[:20]
+    return sources, visuals[:MAX_VISUALS]
 
 def render_edition(project, out):
     out.mkdir(parents=True, exist_ok=True)
@@ -215,16 +220,33 @@ def render_edition(project, out):
     page_turns = []
     cursor = 0
 
-    # Twenty 15-second comic-art shots. The opening shot is the original cover.
-    frames_per_shot = 15 * FPS
-    for index, visual in enumerate(visuals, 1):
+    # Use every available unique visual (15–20) and distribute all 7,200
+    # frames across them so the final cut remains exactly five minutes.
+    shot_count = len(visuals)
+    if not MIN_VISUALS <= shot_count <= MAX_VISUALS:
+        raise RuntimeError(f"Comic visual count is outside {MIN_VISUALS}–{MAX_VISUALS}: {shot_count}")
+    base_frames, extra_frames = divmod(TOTAL_FRAMES, shot_count)
+    frame_schedule = [
+        base_frames + (1 if i < extra_frames else 0)
+        for i in range(shot_count)
+    ]
+    picture_track = []
+    for index, (visual, frames_for_shot) in enumerate(zip(visuals, frame_schedule), 1):
         target = segment_dir / f"{index:02d}-{visual['id']}.mp4"
         zoom = 1.10 + (index % 4) * 0.045
-        shared.render_page(Path(visual["path"]), target, frames_per_shot, zoom)
+        start_frame = cursor
+        shared.render_page(Path(visual["path"]), target, frames_for_shot, zoom)
         clip_paths.append(target)
-        page_turns.append(cursor / FPS)
-        cursor += frames_per_shot
-        print(f"Rendered comic shot {index}/20: {visual['id']}", flush=True)
+        page_turns.append(start_frame / FPS)
+        cursor += frames_for_shot
+        picture_track.append({
+            "asset_id": visual["id"],
+            "kind": "original-comic-cover" if index == 1 else
+                    ("comic-panel-crop" if visual["is_crop"] else "original-comic-page"),
+            "start_seconds": round(start_frame / FPS, 6),
+            "duration_seconds": round(frames_for_shot / FPS, 6)
+        })
+        print(f"Rendered comic shot {index}/{shot_count}: {visual['id']} ({frames_for_shot} frames)", flush=True)
 
     if cursor != TOTAL_FRAMES:
         raise RuntimeError(f"Picture track is {cursor} frames; expected {TOTAL_FRAMES}.")
@@ -327,12 +349,7 @@ def render_edition(project, out):
     (out / "timeline.json").write_text(json.dumps({
         "duration_seconds": DURATION, "fps": FPS, "width": W, "height": H,
         "opening_visual": visuals[0]["id"],
-        "picture_track": [
-            {"asset_id": v["id"], "kind": "original-comic-cover" if i == 0 else
-             ("comic-panel-crop" if v["is_crop"] else "original-comic-page"),
-             "start_seconds": i * 15, "duration_seconds": 15}
-            for i, v in enumerate(visuals)
-        ],
+        "picture_track": picture_track,
         "custom_slides": 0, "caption_overlays": 0, "text_overlays": 0
     }, indent=2), encoding="utf-8")
 
@@ -361,7 +378,9 @@ def render_edition(project, out):
         "audio_codec": "aac", "audio_sample_rate": 48000, "audio_channels": 2,
         "moving_coverage_percent": 100.0, "static_card_percent": 0.0,
         "custom_slides": 0, "caption_overlays": 0, "text_overlays": 0,
-        "comic_visual_count": len(visuals), "unique_source_pages": len(source_records),
+        "comic_visual_count": len(visuals), "shot_count": len(picture_track),
+        "minimum_required_visuals": MIN_VISUALS,
+        "unique_source_pages": len(source_records),
         "max_visual_asset_uses": 1, "narration_words": timing.get("word_count", 0),
         "video_size_bytes": final.stat().st_size, "full_decode": "PASS",
         "scan_reuse_status": "PENDING — verify host terms before public distribution"
