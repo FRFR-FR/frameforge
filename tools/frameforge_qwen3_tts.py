@@ -13,8 +13,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "config" / "ff-v2-tts.json"
-MARKER_RE = re.compile(r"\\[\\[\\s*emotion\\s*:\\s*([a-z0-9_-]+)\\s*\\]\\]", re.IGNORECASE)
-SENTENCE_RE = re.compile(r"(?<=[.!?])\\s+")
+MARKER_RE = re.compile(r"\[\[\s*emotion\s*:\s*([a-z0-9_-]+)\s*\]\]", re.IGNORECASE)
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 
 
 @dataclass(frozen=True)
