@@ -214,7 +214,7 @@ def build_visuals(project, out):
             tile["source"] = record
             visuals.append(tile)
     minimum_visuals = int(project.get("minimum_visuals", MIN_VISUALS))
-    if not MIN_VISUALS <= minimum_visuals <= MAX_VISUALS:
+    if not 14 <= minimum_visuals <= MAX_VISUALS:
         raise RuntimeError(f"Invalid project minimum_visuals setting: {minimum_visuals}")
     if len(visuals) < minimum_visuals:
         raise RuntimeError(
