@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ffv2-gertie-final-documentary
+  group: ffv2-gertie-final-documentary-v2
   cancel-in-progress: false
 
 jobs:
