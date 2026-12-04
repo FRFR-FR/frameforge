@@ -18,7 +18,7 @@ def main():
     print(f"Loading {MODEL_ID} on {device}", flush=True)
     model = Qwen3TTSModel.from_pretrained(MODEL_ID, device_map=device, dtype=dtype)
     auditions = [
-        ("Ryan", "Speak like a cinematic documentary storyteller. Build suspense immediately, then deliver the key phrases with energetic emphasis and a strong rhythmic drive. Use expressive pitch changes, crisp diction and natural pauses. Sound excited and curious, but never shout or become theatrical."),
+        ("Ryan", "Speak like a cinematic documentary storyteller. Build suspense immediately, then deliver the key phrases with energetic emphasis and a strong rhythmic drive. Use expressive pitch changes, crisp diction and natural pauses. Sound curious and engaged with restrained emphasis and natural variation; do not use an excited or theatrical delivery."),
         ("Aiden", "Use a natural, confident, conversational documentary style. Sound curious and engaged, with warm emphasis on the surprising reveal. Vary pitch and pacing naturally, keep the delivery clear and human, and avoid a flat announcer voice.")
     ]
     for speaker, instruct in auditions:
