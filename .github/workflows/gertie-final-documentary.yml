@@ -2,6 +2,17 @@ name: FrameForge V2 — Gertie Final Documentary
 run-name: Render Gertie the Dinosaur 10-minute documentary
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/gertie-the-dinosaur/render_documentary.py"
+      - ".github/workflows/gertie-final-documentary.yml"
+  workflow_dispatch:
+    inputs:
+      narration_run_id:
+        description: "Successful Qwen3 narration workflow run ID"
+        required: false
+        default: "47387719147"
   workflow_run:
     workflows: ["FrameForge V2 — Gertie Qwen3 Narration"]
     types: [completed]
@@ -16,7 +27,7 @@ concurrency:
 
 jobs:
   render:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
@@ -31,7 +42,7 @@ jobs:
           name: Gertie-Qwen3-Ryan-Narration
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.narration_run_id || '47387719147' }}
           path: build/gertie-audio
 
       - name: Verify downloaded Qwen3 files
