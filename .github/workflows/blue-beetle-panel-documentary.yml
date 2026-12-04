@@ -32,12 +32,12 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .cache/huggingface
-          key: frameforge-bluebeetle-panel-qwen3-2026-v1
+          key: frameforge-bluebeetle-panel-qwen3-voicedesign-2026-v2
       - name: Install FFmpeg and rendering dependencies
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg fonts-dejavu-core
+          sudo apt-get install --yes ffmpeg sox fonts-dejavu-core
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
           python -m pip install numpy==1.26.4 soundfile Pillow==11.1.0 qwen-tts
@@ -49,7 +49,7 @@ jobs:
           python -m py_compile projects/blue-beetle-documentary/generate_panel_narration.py
           python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
           python -m py_compile projects/blue-beetle-documentary/render_blue_beetle_panels.py
-      - name: Generate selected 12-minute narration
+      - name: Generate expressive Qwen3 VoiceDesign narration
         run: |
           python projects/blue-beetle-documentary/generate_panel_narration.py \
             --input projects/blue-beetle-documentary/narration.txt \
@@ -69,7 +69,8 @@ jobs:
           root=Path("build/blue-beetle-panel")
           report=json.loads((root/"render-report.json").read_text())
           voice=json.loads((root/"narration-timing.json").read_text())
-          assert voice["engine"]=="qwen3" and voice["speaker"]=="Ryan", voice
+          assert voice["engine"]=="qwen3" and voice["voice_profile"]=="urgent_raspy_midrange", voice
+          assert voice["model_id"].endswith("-VoiceDesign"), voice
           assert "cinematic_excited" not in voice["emotions_used"], voice
           assert set(voice["emotions_used"]) == {"curious_conversational","reflective_somber","urgent_intense","neutral_documentary"}, voice
           video=root/"blue-beetle-before-the-scarab-panel-only-12min-720p.mp4"
@@ -85,6 +86,12 @@ jobs:
           assert report["unique_panel_count"]>=20
           assert report["max_uses_per_panel"]<=2
           assert report["full_decode"]=="PASS"
+          assert report["continuous_camera_motion"] is True, report
+          assert set(report["camera_motion_modes"]) == {
+              "left-to-right","right-to-left","top-to-bottom","bottom-to-top",
+              "upper-left-to-lower-right","lower-right-to-upper-left",
+              "lower-left-to-upper-right","upper-right-to-lower-left"
+          }, report
           print("PANEL-ONLY BLUE BEETLE VIDEO PASS")
           print(json.dumps(report,indent=2))
           PY
