@@ -167,53 +167,13 @@ def make_art_panel(source: Path, target: Path):
     panel.save(target)
 
 def download_sources(project_dir: Path, out: Path):
+    """Record the research register; do not fetch third-party comic artwork."""
     sources = json.loads((project_dir/"sources.json").read_text(encoding="utf-8"))
-    assets_dir = out/"sources"
-    assets_dir.mkdir(parents=True, exist_ok=True)
-    records = []
-    for item in sources["artwork"]:
-        dest = assets_dir/(item["id"]+".img")
-        req = urllib.request.Request(item["url"], headers={
-            "User-Agent":"Mozilla/5.0 (compatible; FrameForgeV2/BlueBeetleDocumentary)",
-            "Referer":item["page"],
-            "Accept":"image/jpeg,image/png,image/webp,image/*;q=0.8"
-        })
-        last_error = None
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(req, timeout=60) as response:
-                    raw = response.read(20_000_001)
-                    content_type = response.headers.get("Content-Type","").split(";",1)[0].lower()
-                if len(raw) < 12000 or len(raw) > 20_000_000:
-                    raise RuntimeError(f"Image byte size outside validation limits: {len(raw)}")
-                dest.write_bytes(raw)
-                with Image.open(dest) as image:
-                    image.load()
-                    width, height = image.size
-                    fmt = image.format
-                if width < 500 or height < 500 or fmt not in ("JPEG","PNG","WEBP"):
-                    raise RuntimeError(f"Image format or dimensions failed validation: {fmt} {width}x{height}")
-                digest = hashlib.sha256(raw).hexdigest()
-                rec = {
-                    "id":item["id"],"path":str(dest),"source_url":item["url"],
-                    "page":item["page"],"context":item["context"],
-                    "bytes":len(raw),"width":width,"height":height,"format":fmt,
-                    "http_content_type":content_type,"sha256":digest,
-                    "max_uses":item["max_uses"],
-                    "display_seconds_per_use":item["display_seconds_per_use"],
-                    "rights_note":item["rights"]
-                }
-                records.append(rec)
-                print(f"Verified editorial asset {item['id']}: {width}x{height} {fmt}, {len(raw)} bytes, SHA256 {digest[:12]}",flush=True)
-                break
-            except Exception as exc:
-                last_error = exc
-                dest.unlink(missing_ok=True)
-                if attempt == 2:
-                    raise RuntimeError(f"Source download/validation failed for {item['id']}: {last_error}") from exc
-                time.sleep(2*(attempt+1))
-    (out/"source-download-report.json").write_text(json.dumps(records,indent=2),encoding="utf-8")
-    return {r["id"]:Path(r["path"]) for r in records}, records, sources
+    if sources.get("artwork"):
+        raise RuntimeError("This graphics-only edition must not download or reproduce third-party comic artwork.")
+    report = []
+    (out/"source-download-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    return {}, report, sources
 
 def make_music(path: Path, seconds: float):
     rate = 48000
