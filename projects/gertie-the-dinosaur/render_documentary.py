@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Render the Gertie documentary from reviewed source intervals and Qwen3 audio."""
 from __future__ import annotations
-import argparse, csv, hashlib, json, subprocess
+import argparse, csv, hashlib, json, subprocess, sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 from tools.frameforge_qwen3_tts import load_tts_config, split_emotion_segments, chunk_text
 
