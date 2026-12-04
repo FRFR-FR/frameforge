@@ -45,8 +45,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
           python -m pip install qwen-tts soundfile numpy
-      - name: Validate audition generator
-        run: python -m py_compile tools/qwen3_voice_auditions.py
+      - name: Validate Qwen3 engine, policy and audition generator
+        run: |
+          python -m py_compile tools/frameforge_qwen3_tts.py tools/qwen3_voice_auditions.py
+          python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
       - name: Generate four approved 20-second English male emotion samples
         run: python tools/qwen3_voice_auditions.py
       - name: Verify all audition files
