@@ -1,0 +1,168 @@
+name: Bendy Official Footage Screening
+
+on:
+  push:
+    branches:
+      - bendy-true-backstory-prod
+    paths:
+      - ".github/workflows/bendy-footage-screening.yml"
+      - "projects/bendy-true-backstory/media-sources.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bendy-official-footage-screening
+  cancel-in-progress: true
+
+jobs:
+  download-inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out production branch
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and probe tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Download and inspect official public trailers
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, subprocess, sys, time
+
+          root = Path("projects/bendy-true-backstory")
+          source_file = root / "media-sources.json"
+          work = Path("artifacts/bendy-footage-screening")
+          raw = work / "source-originals"
+          proxies = work / "muted-720p"
+          sheets = work / "contact-sheets"
+          for folder in (raw, proxies, sheets):
+              folder.mkdir(parents=True, exist_ok=True)
+
+          manifest = json.loads(source_file.read_text(encoding="utf-8"))
+          report = {
+              "project_id": manifest["project_id"],
+              "screened_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "policy_note": "Technical source screening only. Human review of every contact sheet and selected in/out timecode remains required.",
+              "assets": []
+          }
+
+          for item in manifest["sources"]:
+              asset_id = item["id"]
+              original = raw / f"{asset_id}.mp4"
+              proxy = proxies / f"{asset_id}-muted-720p.mp4"
+              contact_pattern = str(sheets / f"{asset_id}-sheet-%02d.jpg")
+              result = {
+                  "id": asset_id,
+                  "title": item["title"],
+                  "source_url": item["source_video_url"],
+                  "source_listing": item["source_listing"],
+                  "rightsholder": item["rightsholder"],
+                  "policy_basis": item["policy_basis"],
+                  "audio_handling": "all source audio removed from editing proxy",
+                  "status": "pending"
+              }
+
+              download = subprocess.run(
+                  ["curl", "--fail", "--location", "--silent", "--show-error",
+                   "--retry", "1", "--connect-timeout", "20", "--max-time", "180",
+                   "--user-agent", "FrameForgeV2-BendyFootageReview/1.0",
+                   item["source_video_url"], "--output", str(original)],
+                  capture_output=True, text=True
+              )
+              if download.returncode != 0 or not original.exists() or original.stat().st_size < 10000:
+                  result["status"] = "download_failed_or_not_a_video"
+                  result["download_error"] = (download.stderr or "File missing or unexpectedly small")[-1200:]
+                  report["assets"].append(result)
+                  continue
+
+              probe = subprocess.run(
+                  ["ffprobe", "-v", "error", "-show_entries",
+                   "format=duration,size,format_name:stream=codec_type,codec_name,width,height,r_frame_rate",
+                   "-of", "json", str(original)],
+                  capture_output=True, text=True
+              )
+              if probe.returncode != 0:
+                  result["status"] = "probe_failed"
+                  result["probe_error"] = probe.stderr[-1200:]
+                  report["assets"].append(result)
+                  continue
+
+              metadata = json.loads(probe.stdout)
+              result["technical_metadata"] = metadata
+              video_streams = [s for s in metadata.get("streams", []) if s.get("codec_type") == "video"]
+              if not video_streams:
+                  result["status"] = "no_video_stream"
+                  report["assets"].append(result)
+                  continue
+
+              transcode = subprocess.run(
+                  ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                   "-i", str(original), "-map", "0:v:0", "-an", "-sn", "-dn",
+                   "-vf", "fps=24,scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
+                   "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                   "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(proxy)],
+                  capture_output=True, text=True
+              )
+              if transcode.returncode != 0 or not proxy.exists():
+                  result["status"] = "muted_proxy_failed"
+                  result["transcode_error"] = transcode.stderr[-1200:]
+                  report["assets"].append(result)
+                  continue
+
+              contact = subprocess.run(
+                  ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                   "-i", str(original),
+                   "-vf", "fps=1/5,scale=320:180,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='%{pts\\:hms}':x=8:y=8:fontsize=13:fontcolor=white:box=1:boxcolor=black@0.65,tile=3x3:padding=8:margin=8:color=black",
+                   "-vsync", "0", contact_pattern],
+                  capture_output=True, text=True
+              )
+              if contact.returncode != 0:
+                  result["status"] = "contact_sheet_failed"
+                  result["contact_error"] = contact.stderr[-1200:]
+                  report["assets"].append(result)
+                  continue
+
+              result["status"] = "downloaded_and_technically_inspected"
+              result["editing_proxy"] = str(proxy)
+              result["contact_sheets"] = [str(p) for p in sorted(sheets.glob(f"{asset_id}-sheet-*.jpg"))]
+              result["original_file_bytes"] = original.stat().st_size
+              result["proxy_file_bytes"] = proxy.stat().st_size
+              result["human_visual_review"] = "pending"
+              result["asset_level_rights_approval"] = "pending"
+              report["assets"].append(result)
+
+          (work / "screening-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          passed = [a for a in report["assets"] if a["status"] == "downloaded_and_technically_inspected"]
+          print(json.dumps({"passed": len(passed), "total": len(report["assets"])}, indent=2))
+          if not passed:
+              print("No candidate trailer was successfully downloaded and inspected; no media approved.", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Enforce artifact size budget
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root=Path("artifacts/bendy-footage-screening")
+          files=[p for p in root.rglob("*") if p.is_file()]
+          total=sum(p.stat().st_size for p in files)
+          print(f"Bendy screening outputs: {len(files)} files, {total/1048576:.2f} MB")
+          if total > 150*1024*1024:
+              raise SystemExit("Screening artifacts exceed the 150 MB cap.")
+          PY
+
+      - name: Upload screened proxies and contact sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: bendy-footage-screening-${{ github.run_number }}
+          path: artifacts/bendy-footage-screening/
+          if-no-files-found: error
+          retention-days: 3
