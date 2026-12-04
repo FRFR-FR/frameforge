@@ -1,0 +1,73 @@
+name: FrameForge V2 — Qwen3-TTS Male Voice Auditions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/qwen3-voice-auditions.yml"
+      - "tools/qwen3_voice_auditions.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ff-v2-qwen3-voice-auditions
+  cancel-in-progress: false
+
+jobs:
+  generate-auditions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      HUGGINGFACE_HUB_CACHE: ${{ github.workspace }}/.cache/huggingface/hub
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: frameforge-qwen3-voicedesign-1.7b-cpu-v1
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Install Qwen3-TTS CPU runtime
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile numpy
+      - name: Validate audition generator
+        run: python -m py_compile tools/qwen3_voice_auditions.py
+      - name: Generate five 20-second English male voice samples
+        run: python tools/qwen3_voice_auditions.py
+      - name: Verify all audition files
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/qwen3-voice-auditions")
+          manifest = json.loads((root / "voice-auditions.json").read_text())
+          assert len(manifest["voices"]) == 5
+          for voice in manifest["voices"]:
+              for name in voice["files"]:
+                  path = root / name
+                  assert path.is_file() and path.stat().st_size > 1000, path
+          print("PASS: five voice designs; ten audio files.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrameForge-V2-Qwen3TTS-5-Male-Voice-Auditions
+          path: build/qwen3-voice-auditions/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
