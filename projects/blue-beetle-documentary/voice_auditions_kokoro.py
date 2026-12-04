@@ -15,7 +15,7 @@ def main():
     for voice in VOICES:
         chunks = []
         for _g, _p, audio in pipe(TEXT, voice=voice, speed=1.0,
-                                  split_pattern=r"(?<=[.!?])\\s+"):
+                                  split_pattern=r"(?<=[.!?])\s+"):
             if audio is None:
                 continue
             if hasattr(audio, "detach"):
