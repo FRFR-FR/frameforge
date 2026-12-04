@@ -82,18 +82,6 @@
       "editorial_context": "Reviews Jaime's family relationships and the community context around his hero identity."
     },
     {
-      "id": "jaime_reflection",
-      "filename": "jaime_reflection.jpg",
-      "url": "https://dccomicsnews.com/wp-content/uploads/2017/10/bluebeetle14-c-1024x770.jpg",
-      "referer": "https://dccomicsnews.com/2017/10/25/review-blue-beetle-14/",
-      "source_url": "https://dccomicsnews.com/2017/10/25/review-blue-beetle-14/",
-      "work": "Blue Beetle #14 (2017), Jaime reflection excerpt",
-      "creator": "Thony Silas (pencils and inks); Chris Sebela (writer)",
-      "credit": "Blue Beetle #14 (2017); art by Thony Silas, story by Chris Sebela; source image via DC Comics News review",
-      "use_limit": 2,
-      "editorial_context": "Critiques Jaime's uncertainty, training and developing relationship with the scarab."
-    },
-    {
       "id": "jaime_scarab_discovery",
       "filename": "jaime_scarab_discovery.jpg",
       "url": "https://media.criticalhit.net/2021/02/Blue_Beetle_Jaime_Reyes_01.jpg",
@@ -107,18 +95,19 @@
     }
   ],
   "visual_assets": {
-    "origin": "FrameForge V2 motion graphics plus selected original comic-panel excerpts",
-    "type": "real comic artwork with full-screen cinematic pan/zoom, supported by original graphics",
+    "origin": "Five visually inspected, authentic comic-art source images",
+    "type": "full-bleed real comic-panel crops only; no generated art, title cards, graphic plates, overlays, captions or on-screen credits",
     "external_comic_images": true,
-    "character_art_reproduced": true,
-    "scene_count": 24,
-    "min_unique_comic_sources": 4,
-    "max_uses_per_comic_source": 2,
-    "editorial_screening": "Only the selected non-weapon excerpts are imported into the documentary."
+    "custom_character_art": false,
+    "visual_content": "100% authentic comic artwork, cropped directly from published panels and pages",
+    "scene_count": 42,
+    "unique_panel_crops": 21,
+    "max_uses_per_panel_crop": 2,
+    "editorial_screening": "Use only the five visually inspected dialogue, family, character and scarab panel sources in the manifest."
   },
   "rights_and_use": {
     "purpose": "criticism, review and historical commentary",
     "jurisdiction_note": "South African Copyright Act 1978 sections 12(1)(b) and 15(4) are relevant to fair dealing with artistic works. Fairness is fact-specific; this manifest does not claim blanket permission or guarantee a legal outcome.",
-    "attribution_policy": "Credit the work, publisher/source and identified creators in CREDITS.txt and the accompanying production pack."
+    "attribution_policy": "Provide source, issue and creator attribution in the production pack and video description; no on-screen credit overlays."
   }
 }
