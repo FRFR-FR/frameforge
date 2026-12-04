@@ -8,10 +8,10 @@ on:
         description: "Completed workflow run containing the original 720p master"
         required: true
         default: "47382832119"
-  push:
+  workflow_run:
+    workflows: ["FrameForge V2 — Blue Beetle Panel-Only Documentary"]
+    types: [completed]
     branches: [main]
-    paths:
-      - ".github/workflows/blue-beetle-360p-compressed.yml"
 
 permissions:
   actions: read
@@ -23,10 +23,11 @@ concurrency:
 
 jobs:
   compress-360p:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_RUN_ID: ${{ github.event.inputs.source_run_id || '47382832119' }}
+      SOURCE_RUN_ID: ${{ github.event.workflow_run.id || github.event.inputs.source_run_id || '47382832119' }}
     steps:
       - name: Download original 720p master without modifying it
         uses: actions/download-artifact@v4
