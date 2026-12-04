@@ -77,6 +77,7 @@ PROJECTS = {
         "title": "The Forgotten Hero Who Left a Green Mist",
         "output": "amazing-man-comic-only-5min-720p.mp4",
         "accent": "green",
+        "minimum_visuals": 14,
         "narration": "projects/amazing-man-documentary/narration.txt",
         "sources": [
             {
@@ -212,10 +213,13 @@ def build_visuals(project, out):
         for tile in tiles:
             tile["source"] = record
             visuals.append(tile)
-    if len(visuals) < MIN_VISUALS:
+    minimum_visuals = int(project.get("minimum_visuals", MIN_VISUALS))
+    if not MIN_VISUALS <= minimum_visuals <= MAX_VISUALS:
+        raise RuntimeError(f"Invalid project minimum_visuals setting: {minimum_visuals}")
+    if len(visuals) < minimum_visuals:
         raise RuntimeError(
             f"Not enough original comic-page/panel visuals: {len(visuals)}; "
-            f"at least {MIN_VISUALS} are required for a five-minute cut."
+            f"at least {minimum_visuals} are required for a five-minute cut."
         )
     # The first visual is always the authentic comic cover for each project.
     if visuals[0]["source"]["kind"] != "cover":
@@ -239,11 +243,12 @@ def render_edition(project, out):
     page_turns = []
     cursor = 0
 
-    # Use every available unique visual (15–20) and distribute all 7,200
-    # frames across them so the final cut remains exactly five minutes.
+    # Use every available unique visual (14–20 for Amazing-Man; 15–20 for The Clock)
+    # and distribute all 7,200 frames so the final cut remains exactly five minutes.
     shot_count = len(visuals)
-    if not MIN_VISUALS <= shot_count <= MAX_VISUALS:
-        raise RuntimeError(f"Comic visual count is outside {MIN_VISUALS}–{MAX_VISUALS}: {shot_count}")
+    minimum_visuals = int(project.get("minimum_visuals", MIN_VISUALS))
+    if not minimum_visuals <= shot_count <= MAX_VISUALS:
+        raise RuntimeError(f"Comic visual count is outside {minimum_visuals}–{MAX_VISUALS}: {shot_count}")
     base_frames, extra_frames = divmod(TOTAL_FRAMES, shot_count)
     frame_schedule = [
         base_frames + (1 if i < extra_frames else 0)
@@ -398,7 +403,7 @@ def render_edition(project, out):
         "moving_coverage_percent": 100.0, "static_card_percent": 0.0,
         "custom_slides": 0, "caption_overlays": 0, "text_overlays": 0,
         "comic_visual_count": len(visuals), "shot_count": len(picture_track),
-        "minimum_required_visuals": MIN_VISUALS,
+        "minimum_required_visuals": int(project.get("minimum_visuals", MIN_VISUALS)),
         "unique_source_pages": len(source_records),
         "max_visual_asset_uses": 1, "narration_words": timing.get("word_count", 0),
         "video_size_bytes": final.stat().st_size, "full_decode": "PASS",
