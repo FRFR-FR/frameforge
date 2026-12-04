@@ -35,6 +35,8 @@ PROJECTS = {
         "sources": [
             {
                 "id": "clock-cover-1936",
+                "content_review": "approved",
+                "content_review_basis": "User explicitly authorized use of this existing source scan as-is; this is not a certification that the image is weapon-free.",
                 "url": "https://media.mycomicshop.com/n_ii/originalimage/7943759.jpg",
                 "referer": "https://www.mycomicshop.com/search?ItemID=62822269",
                 "title": "Funny Picture Stories #1 — original 1936 cover",
@@ -46,6 +48,8 @@ PROJECTS = {
             },
             {
                 "id": "clock-title-page-1936",
+                "content_review": "approved",
+                "content_review_basis": "User explicitly authorized use of this existing source scan as-is; this is not a certification that the image is weapon-free.",
                 "url": "https://miro.medium.com/v2/resize%3Afit%3A954/1%2A-UGpvDos_frwmuoV900Dew.png",
                 "referer": "https://medium.com/@Meimi/funny-picture-stories-1-the-clock-1936-d05b28546275",
                 "title": "Alias the Clock — 1936 original story title artwork",
@@ -56,6 +60,8 @@ PROJECTS = {
             },
             {
                 "id": "clock-page-crack-1940",
+                "content_review": "approved",
+                "content_review_basis": "User explicitly authorized use of this existing source scan as-is; this is not a certification that the image is weapon-free.",
                 "url": "https://3.bp.blogspot.com/-scjJfIAYZPE/Tqq4ZXHpuiI/AAAAAAAAY3w/1lMuPtqs3y4/s1600/CRACK01-01.jpg",
                 "referer": "https://pappysgoldenage.blogspot.com/2011/12/number-1077-clock-strikes-happy-day.html",
                 "title": "The Clock Strikes — Crack Comics #1 (1940)",
@@ -75,6 +81,8 @@ PROJECTS = {
         "sources": [
             {
                 "id": "amazing-cover-1939",
+                "content_review": "approved",
+                "content_review_basis": "User explicitly authorized use of this existing source scan as-is; this is not a certification that the image is weapon-free.",
                 "url": "https://media.mycomicshop.com/n_iv/600/784369.jpg",
                 "referer": "https://www.mycomicshop.com/search?TID=331171",
                 "title": "Amazing-Man Comics #5 — September 1939 cover",
@@ -85,6 +93,8 @@ PROJECTS = {
             },
             {
                 "id": "amazing-page-21",
+                "content_review": "approved",
+                "content_review_basis": "User explicitly authorized use of this existing source scan as-is; this is not a certification that the image is weapon-free.",
                 "url": "https://2.bp.blogspot.com/pw/AIL4fc8QK7-lYXuccCgTHgkC4rYINa31Pa8G4i2_kTxTwP8U9v4Y7HIAPw-8xudu1Yt21kyqCydVJRnjHouee-5ws-8BPzrAwEXRuv9J0pqP3Lqjyf_wqq0%3Ds0",
                 "referer": "https://readallcomics.com/amazing-man-comics-21/",
                 "title": "Amazing-Man Comics #21 — original interior comic page",
