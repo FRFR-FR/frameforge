@@ -6,7 +6,8 @@ Every page is treated as moving picture coverage: portrait pages pan vertically
 from top to bottom. No captions, no horizontal page pans, and no static slides.
 """
 from __future__ import annotations
-import argparse, json, math, os, random, shutil, subprocess, time, urllib.error, urllib.request, wave
+import argparse, hashlib, json, math, os, random, re, shutil, subprocess, time, urllib.error, urllib.request, wave
+from http.cookiejar import CookieJar
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -101,16 +102,57 @@ def font(size):
         return ImageFont.truetype(FONT,size)
     return ImageFont.load_default()
 
-def download_page(url: str, dest: Path, referer: str):
-    """Download and validate a full-resolution portrait page.
+def build_comicbookplus_session(issue_url: str):
+    """Open the public reader issue page and keep its cookies for page requests."""
+    jar = CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    req = urllib.request.Request(issue_url, headers={
+        "User-Agent":"Mozilla/5.0 (compatible; FrameForgeV2/1.2; documentary production)",
+        "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    })
+    with opener.open(req, timeout=60) as response:
+        html = response.read(12_000_000).decode("utf-8", errors="replace")
+        final_url = response.geturl()
 
-    Do not use a fixed 30 KB threshold: some valid JPEG pages from the
-    ComicBookPlus reader are heavily compressed and can be smaller. The
-    decoded image dimensions and complete pixel decode are the quality gate.
+    # Some ComicBookPlus issue pages expose the current reader hash in their
+    # markup. Prefer that verified issue-specific base over a stale hard-coded
+    # image directory. Keep the search restricted to the provider's image host.
+    normalized = html.replace("\\/", "/").replace("&amp;", "&")
+    raw_matches = re.findall(
+        r"(?:https?:)?//box[0-9]+\\.comicbookplus\\.com/viewer/[A-Za-z0-9/_-]+",
+        normalized, flags=re.IGNORECASE
+    )
+    bases = []
+    for candidate in raw_matches:
+        match = re.search(
+            r"(?:https?:)?//box[0-9]+\\.comicbookplus\\.com/viewer/[a-z0-9]{2}/[a-f0-9]{32}/",
+            candidate, flags=re.IGNORECASE
+        )
+        if match:
+            base = match.group(0)
+            if base.startswith("//"):
+                base = "https:" + base
+            if base not in bases:
+                bases.append(base)
+    print(
+        f"Opened ComicBookPlus issue page ({len(html)} HTML characters); "
+        f"reader bases discovered: {len(bases)}; final URL: {final_url}",
+        flush=True
+    )
+    for base in bases[:5]:
+        print(f"Discovered reader base: {base}", flush=True)
+    return opener, bases
+
+
+def download_page(url: str, dest: Path, referer: str, opener):
+    """Download a comic page through the same cookie-backed session as its issue page.
+
+    ComicBookPlus can return a generic promotional placeholder when its image
+    server is requested without the reader session. The page's decoded pixels,
+    not the response MIME header alone, are used for validation.
     """
     dest.parent.mkdir(parents=True,exist_ok=True)
 
-    # A cached file is reusable only if it is a decodable, full-size portrait.
     if dest.is_file() and dest.stat().st_size >= 5000:
         try:
             validate_page(dest)
@@ -123,11 +165,11 @@ def download_page(url: str, dest: Path, referer: str):
         temp = dest.with_suffix(".download")
         try:
             req = urllib.request.Request(url,headers={
-                "User-Agent":"Mozilla/5.0 (compatible; FrameForgeV2/1.1; documentary production)",
+                "User-Agent":"Mozilla/5.0 (compatible; FrameForgeV2/1.2; documentary production)",
                 "Referer":referer,
                 "Accept":"image/jpeg,image/png,image/webp,image/*;q=0.9,*/*;q=0.5"
             })
-            with urllib.request.urlopen(req,timeout=90) as response:
+            with opener.open(req,timeout=90) as response:
                 content_type = (response.headers.get("Content-Type","").split(";",1)[0].strip().lower())
                 raw = response.read(25_000_001)
 
@@ -136,15 +178,18 @@ def download_page(url: str, dest: Path, referer: str):
             if len(raw) > 25_000_000:
                 raise RuntimeError(f"Comic page exceeds the 25 MB safety limit: {len(raw)} bytes")
 
-            # MIME headers can be misleading, so Pillow decoding and portrait
-            # dimensions are authoritative. Reject HTML/error pages even when
-            # the server labels them as JPEG.
             temp.write_bytes(raw)
             technical = validate_page(temp)
             if technical["format"] != "JPEG":
                 raise RuntimeError(f"Expected a JPEG page from the .jpg reader URL, received {technical['format']} ({content_type or 'unknown MIME'})")
+            technical["sha256"] = hashlib.sha256(raw).hexdigest()
             temp.replace(dest)
-            print(f"Validated source page: {technical['width']}x{technical['height']} JPEG, {technical['bytes']} bytes (HTTP {content_type or 'MIME unavailable'})",flush=True)
+            print(
+                f"Validated source page: {technical['width']}x{technical['height']} JPEG, "
+                f"{technical['bytes']} bytes, SHA-256 {technical['sha256'][:12]} "
+                f"(HTTP {content_type or 'MIME unavailable'})",
+                flush=True
+            )
             return
         except Exception as exc:
             last = exc
@@ -152,7 +197,8 @@ def download_page(url: str, dest: Path, referer: str):
             dest.unlink(missing_ok=True)
             if attempt < 4:
                 time.sleep(min(20,2*(attempt+1)))
-    raise RuntimeError(f"Could not retrieve a full-resolution source page {url}: {last}")
+    raise RuntimeError(f"Could not retrieve a comic source page {url}: {last}")
+
 
 def validate_page(path: Path):
     with Image.open(path) as im:
@@ -162,6 +208,41 @@ def validate_page(path: Path):
             raise RuntimeError(f"Page image is not a readable portrait comic page: {path.name} {w}x{h}")
         return {"width":w,"height":h,"format":im.format,"bytes":path.stat().st_size}
 
+
+def page_fingerprint(path: Path):
+    """Small perceptual signature used to reject repeated placeholders."""
+    with Image.open(path) as im:
+        thumb = im.convert("L").resize((16,16), Image.Resampling.LANCZOS)
+        arr = np.asarray(thumb, dtype=np.uint8)
+    threshold = int(np.median(arr))
+    bits = (arr > threshold).reshape(-1)
+    return bytes(np.packbits(bits).tolist())
+
+
+def validate_page_set(page_assets):
+    items = list(page_assets.items())
+    signatures = [(key, page_fingerprint(rec["path"])) for key,rec in items]
+    duplicate_pairs = []
+    for i in range(len(signatures)):
+        key_a, sig_a = signatures[i]
+        for key_b, sig_b in signatures[i+1:]:
+            distance = sum((a ^ b).bit_count() for a,b in zip(sig_a,sig_b))
+            if distance <= 4:
+                duplicate_pairs.append((key_a,key_b,distance))
+    unique_count = len({sig for _,sig in signatures})
+    print(
+        f"Source-page visual audit: {len(items)} pages inspected, "
+        f"{unique_count} distinct page signatures, {len(duplicate_pairs)} near-duplicate pairs",
+        flush=True
+    )
+    if len(items) < 6 or unique_count < max(6, math.ceil(len(items)*0.70)) or duplicate_pairs:
+        examples = ", ".join(f"{a}~{b} ({d} bits)" for a,b,d in duplicate_pairs[:6])
+        raise RuntimeError(
+            "Source-page visual audit failed: the reader returned repeated or placeholder images. "
+            f"Distinct pages {unique_count}/{len(items)}; duplicate pairs: {examples or 'none detected'}"
+        )
+
+
 def prepare_sources(project, out):
     folder = out/"sources"
     folder.mkdir(parents=True,exist_ok=True)
@@ -169,14 +250,20 @@ def prepare_sources(project, out):
     for source in project["story"]:
         record = dict(source)
         record["pages"] = {}
+        opener, discovered_bases = build_comicbookplus_session(source["issue_url"])
+        base = discovered_bases[0] if discovered_bases else source["base"]
+        if discovered_bases:
+            print(f"Using reader base discovered from issue page: {base}",flush=True)
+        else:
+            print(f"Issue page exposed no reader hash; trying configured base: {base}",flush=True)
         wanted = set(source["story_pages"])
         if project["slug"] == "the-clock" and source["key"] == "clock-fps1":
             wanted.update([2,3,4,5,6,7,8])
         for page_no in sorted(wanted):
             key = f"{source['key']}-page-{page_no:02d}"
             dest = folder/(key+".jpg")
-            url = source["base"]+f"{page_no}.jpg"
-            download_page(url,dest,source["issue_url"])
+            url = base+f"{page_no}.jpg"
+            download_page(url,dest,source["issue_url"],opener)
             tech = validate_page(dest)
             rec = {"asset_id":key,"page_index_zero_based":page_no,
                    "source_url":url,"path":str(dest),"technical":tech,
@@ -185,18 +272,23 @@ def prepare_sources(project, out):
             page_assets[(source["key"],page_no)] = rec
             print(f"Downloaded {source['book']} page {page_no}: {tech['width']}x{tech['height']} ({tech['bytes']/1024:.0f} KB)",flush=True)
         records.append(record)
+    validate_page_set(page_assets)
     return records,page_assets
 
 def frame_filter(frames:int, zoom:float, title_lines=None, title_mode=None):
     progress = f"min(1,on/{max(1,frames-1)})"
-    z = f"{zoom:.4f}"
+    # Continuous push-in plus a diagonal panel sweep gives each scanned page
+    # a deliberate camera move instead of a slow, static full-page hold.
+    max_zoom = max(1.0, min(float(zoom), 1.42))
+    zoom_expr = f"1+{max_zoom-1.0:.4f}*{progress}"
     y_expr = f"(ih-oh/zoom)*{progress}"
-    x_expr = "(iw-iw/zoom)/2"
+    x_expr = f"(iw-iw/zoom)*(0.50+0.38*sin(6.2831853*{progress}*1.25))"
     chain = [
         "scale=1280:-2:flags=lanczos",
-        f"zoompan=z='{z}':x='{x_expr}':y='{y_expr}':d=1:s=1280x720:fps=24",
-        "eq=contrast=1.035:saturation=1.06:brightness=0.005",
-        "noise=alls=1.2:allf=t",
+        f"zoompan=z='{zoom_expr}':x='{x_expr}':y='{y_expr}':d=1:s=1280x720:fps=24",
+        "eq=contrast=1.06:saturation=1.12:brightness=0.008",
+        "unsharp=5:5:0.45:3:3:0.0",
+        "noise=alls=1.4:allf=t",
         "vignette=PI/5"
     ]
     if title_lines:
@@ -252,7 +344,7 @@ def make_page_plan(project, page_assets):
             "kind":"page","asset_id":rec["asset_id"],"path":rec["path"],
             "source_key":source_key,"page_no":page_no,"pass":pass_no,
             "frames":frames,"start_frame":cursor,
-            "zoom":1.0 if pass_no == 1 else 1.075,
+            "zoom":1.24 if pass_no == 1 else 1.36,
             "hook":i==0,"outro":i==n-1
         })
         cursor += frames
