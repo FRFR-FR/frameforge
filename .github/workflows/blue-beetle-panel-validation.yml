@@ -1,0 +1,62 @@
+name: Blue Beetle panel-only validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/blue-beetle-documentary/narration.txt"
+      - "projects/blue-beetle-documentary/sources.json"
+      - "projects/blue-beetle-documentary/panel-layout.json"
+      - "projects/blue-beetle-documentary/render_blue_beetle_panels.py"
+      - "projects/blue-beetle-documentary/generate_panel_narration.py"
+      - "projects/blue-beetle-documentary/voice-choice.example.json"
+      - ".github/workflows/blue-beetle-panel-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-panel-project:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile all new production scripts
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            projects/blue-beetle-documentary/render_blue_beetle_panels.py \
+            projects/blue-beetle-documentary/generate_panel_narration.py \
+            projects/blue-beetle-documentary/voice_auditions_kokoro.py \
+            projects/blue-beetle-documentary/voice_auditions_qwen.py
+      - name: Validate panel map, source manifest and narration length
+        run: |
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          p=Path("projects/blue-beetle-documentary")
+          layout=json.loads((p/"panel-layout.json").read_text())
+          sources=json.loads((p/"sources.json").read_text())
+          art={x["id"] for x in sources["artwork"]}
+          panels=layout["panels"]
+          assert len(panels)==21, len(panels)
+          assert len({x["id"] for x in panels})==21
+          assert {x["asset_id"] for x in panels}==art, ({x["asset_id"] for x in panels},art)
+          for panel in panels:
+              x0,y0,x1,y1=panel["crop"]
+              assert 0<=x0<x1<=1 and 0<=y0<y1<=1, panel
+          assert layout["visual_rules"]["title_cards"]==0
+          assert layout["visual_rules"]["custom_graphics"]==0
+          assert layout["visual_rules"]["overlays"]==0
+          assert layout["visual_rules"]["captions"] is False
+          narration=(p/"narration.txt").read_text()
+          words=len(re.findall(r"\b[\w’'-]+\b",narration))
+          assert words>=1450, words
+          script=(p/"render_blue_beetle_panels.py").read_text()
+          assert "make_plate" not in script and "draw.text" not in script
+          assert "ImageOps.fit" in script and "full-bleed comic art only" in script
+          print(f"PASS: {words} narration words, {len(panels)} unique crops, {len(panels)*2} panel shots")
+          PY
