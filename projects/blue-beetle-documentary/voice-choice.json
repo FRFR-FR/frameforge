@@ -1,6 +1,8 @@
 {
   "engine": "qwen3",
-  "speaker": "Ryan",
+  "model_id": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "voice_profile": "urgent_raspy_midrange",
   "default_emotion": "neutral_documentary",
-  "language": "English"
+  "language": "English",
+  "voice_reference": "Uploaded 04_urgent_intense-20s.mp3 used as the style reference: urgent, lightly raspy, forward-projected male delivery. This is a descriptive VoiceDesign prompt, not a direct audio clone."
 }
