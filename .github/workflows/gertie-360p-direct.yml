@@ -15,7 +15,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   extract:
@@ -41,6 +41,15 @@ jobs:
           cp "$SOURCE" direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,bit_rate -of json direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
           test "$(stat -c%s direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4)" -gt 1000000
+
+      - name: Publish the MP4 as a direct GitHub Release download
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="gertie-360p-10fps-300kbps-2026-12-05"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Gertie the Dinosaur — 360p compressed" --notes "Standalone 360p MP4 export. 640x360, 10 FPS, 300 kbps target video bitrate."
+          gh release upload "$TAG" direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4 --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Upload standalone 360p MP4
         uses: actions/upload-artifact@v4
