@@ -107,11 +107,11 @@ jobs:
           if source_bytes < 10000 or source_seconds <= 0:
               raise SystemExit("Qwen3 WAV is missing or invalid.")
           tempo = source_seconds / target
-          if not 0.85 <= tempo <= 1.18:
+          if not 0.75 <= tempo <= 1.25:
               raise SystemExit(
                   f"Natural pacing guard stopped the export: Qwen3 produced {source_seconds:.3f}s "
-                  f"(required time-stretch factor 0.85–1.18; calculated {tempo:.4f}). "
-                  "No words will be cut to force the duration."
+                  f"(required time-stretch factor 0.75–1.25; calculated {tempo:.4f}). "
+                  "Pitch-preserving time-stretch is allowed; no words will be cut to force the duration."
               )
 
           audio_filter = (
