@@ -239,7 +239,7 @@ def render(
     )
     run([
         "ffmpeg", "-hide_banner", "-y", "-nostdin",
-        "-loop", "1", "-framerate", str(fps), "-i", str(background),
+        "-loop", "1", "-framerate", "1", "-i", str(background),
         "-i", str(end_audio_path),
         "-filter_complex",
         "[1:a]aresample=48000,apad,atrim=duration=20[a]",
