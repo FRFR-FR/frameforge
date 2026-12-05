@@ -126,6 +126,16 @@ def validate_media_paths(data: dict[str, Any], source_path: Path) -> dict[str, P
     return sources
 
 
+def probe_duration(path: Path) -> float:
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)],
+        capture_output=True, text=True, check=False
+    )
+    if result.returncode:
+        raise RuntimeError(f"Could not read audio duration for {path}: {result.stderr[-1000:]}")
+    return float(json.loads(result.stdout)["format"]["duration"])
+
+
 def render(
     data: dict[str, Any],
     sources: dict[str, Path],
@@ -138,6 +148,18 @@ def render(
             raise RuntimeError(f"Required media tool is missing: {binary}")
     if not narration_path.is_file() or not end_audio_path.is_file():
         raise FileNotFoundError("Both Qwen3 narration WAV files must exist before rendering.")
+
+    main_voice_seconds = probe_duration(narration_path)
+    end_voice_seconds = probe_duration(end_audio_path)
+    if not 570.0 <= main_voice_seconds <= 600.0:
+        raise ValueError(
+            f"Main Qwen3 narration is {main_voice_seconds:.1f}s. It must fit within 9:30–10:00; "
+            "the renderer will not pad a short script with long silence or cut off an overlong script."
+        )
+    if not 14.0 <= end_voice_seconds <= 20.0:
+        raise ValueError(
+            f"End-screen Qwen3 narration is {end_voice_seconds:.1f}s. It must fit within 0:14–0:20."
+        )
 
     width, height, fps = 1280, 720, 24
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -250,6 +272,8 @@ def render(
         "resolution": "1280x720",
         "fps": 24,
         "narration_engine": "Qwen3",
+        "main_narration_seconds": round(main_voice_seconds, 3),
+        "end_screen_narration_seconds": round(end_voice_seconds, 3),
         "original_source_audio": "muted",
         "captions": False,
         "opening_title_cards": 0,
