@@ -226,11 +226,17 @@ def render():
     compass_meshes = [o for o in compass_objs if o.type == "MESH"]
     if not compass_meshes:
         raise RuntimeError("Imported Seadogs Compass has no mesh")
-    compass = next((o for o in compass_meshes if o.name.lower().find("compass") >= 0), compass_meshes[0])
-    compass.name = "Imported Seadogs Compass — CC0 2K"
-    compass.location = (0.45, 0.10, 0.075)
-    compass.rotation_euler = (math.radians(90), 0, math.radians(18))
-    compass.scale = (0.9, 0.9, 0.9)
+    # Parent every imported piece (case, lid, dial and hardware) to one
+    # transform so the complete source model moves as a single picked-up prop.
+    compass_root = parent_group(
+        compass_objs,
+        "Imported Seadogs Compass — CC0 2K",
+        (0.45, 0.10, 0.075),
+        0.9,
+        math.radians(18),
+    )
+    compass_root.rotation_euler.x = math.radians(90)
+    compass = compass_root
 
     # IK reach target is placed over the compass, then raised with the object.
     target = bpy.data.objects.new("Right hand IK target — scene control", None)
