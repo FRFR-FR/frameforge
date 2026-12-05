@@ -1,0 +1,50 @@
+name: FrameForge V2 — Publish Gertie 360p MP4
+run-name: Extract and publish Gertie 360p MP4 only
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gertie-360p-direct.yml"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Source 360p compression workflow run ID"
+        required: true
+        default: "47414548044"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download the existing compressed-plus-original artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Gertie-360p-10fps-300kbps-and-Original-720p
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id || '47414548044' }}
+          path: artifact
+
+      - name: Verify and isolate the 360p MP4
+        run: |
+          set -euo pipefail
+          mkdir -p direct
+          SOURCE="$(find artifact -type f -name 'Gertie-the-Dinosaur-360p-10fps-300kbps.mp4' -print -quit)"
+          test -n "$SOURCE"
+          cp "$SOURCE" direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,bit_rate -of json direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
+          test "$(stat -c%s direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4)" -gt 1000000
+
+      - name: Upload standalone 360p MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gertie-the-Dinosaur-360p-MP4-ONLY
+          path: direct/Gertie-the-Dinosaur-360p-10fps-300kbps.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
