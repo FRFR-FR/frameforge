@@ -1,0 +1,43 @@
+{
+  "project": "the-grieving",
+  "programme_duration_seconds": 600,
+  "end_screen_duration_seconds": 20,
+  "total_output_duration_seconds": 620,
+  "resolution": "1280x720",
+  "fps": 24,
+  "captions": false,
+  "opening_title_card": false,
+  "programme_custom_title_cards": 0,
+  "end_screen_custom_cards": 1,
+  "segments": [
+    {"start": 0, "end": 45, "label": "Cold open", "visual": "Fast, safe excerpts from the fan-made source; no title card.", "primary_source": "fanmade"},
+    {"start": 45, "end": 105, "label": "The familiar cartoon world", "visual": "Fan-made source with only brief official character-identification comparisons where reviewed.", "primary_source": "fanmade"},
+    {"start": 105, "end": 165, "label": "The lost-episode premise", "visual": "Non-graphic fan-made footage; keep the narration on internet lore rather than retelling disturbing scenes.", "primary_source": "fanmade"},
+    {"start": 165, "end": 240, "label": "The fan-made video", "visual": "Selected safe moments from the permissioned fan-made upload.", "primary_source": "fanmade"},
+    {"start": 240, "end": 300, "label": "How the horror presentation works", "visual": "Use source moments with interesting editing, atmosphere and timing; original source audio remains muted.", "primary_source": "fanmade"},
+    {"start": 300, "end": 380, "label": "The official reference", "visual": "Very short official comparison excerpts used only alongside direct commentary; return immediately to fan-made footage.", "primary_source": "fanmade"},
+    {"start": 380, "end": 445, "label": "Why lost-media stories spread", "visual": "Fan-made source footage only; use distinct, non-repeated ranges.", "primary_source": "fanmade"},
+    {"start": 445, "end": 510, "label": "Three things to distinguish", "visual": "Fan-made footage with brief official comparison excerpts only when directly discussed.", "primary_source": "fanmade"},
+    {"start": 510, "end": 565, "label": "The reveal", "visual": "Build to the factual distinction using moving fan-made footage; no cards or text overlays.", "primary_source": "fanmade"},
+    {"start": 565, "end": 600, "label": "Final verdict", "visual": "A fresh, safe fan-made excerpt; cut cleanly at exactly 10:00.", "primary_source": "fanmade"}
+  ],
+  "end_screen": {
+    "start": 600,
+    "end": 620,
+    "background": "Blurred and darkened frame from a manually approved fan-made excerpt.",
+    "layout": "Mostly blank; leave two clean areas for YouTube end-screen recommendations.",
+    "voice_file": "end_screen_narration_qwen3.txt",
+    "only_custom_card": true
+  },
+  "visual_rules": {
+    "main_visual_sources": ["fanmade", "official_gumball_comparison"],
+    "no_stock_footage": true,
+    "no_generated_reconstructions": true,
+    "no_opening_card": true,
+    "no_chapter_cards": true,
+    "no_subtitles_or_captions": true,
+    "mute_original_source_audio": true,
+    "max_reuse_per_exact_source_excerpt": 2,
+    "exclude_graphic_or_harmful_material": true
+  }
+}
