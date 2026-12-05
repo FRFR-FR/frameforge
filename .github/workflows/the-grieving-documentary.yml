@@ -136,6 +136,25 @@ jobs:
             --input projects/the-grieving/end_screen_narration_qwen3.txt \
             --output build/the-grieving/end-screen-narration-24k.wav
 
+      - name: Check that the generated narration fits the programme and end screen
+        if: inputs.operation == 'narration' || inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import soundfile as sf
+          from pathlib import Path
+          checks = [
+              ("main", Path("build/the-grieving/narration-24k.wav"), 570.0, 600.0),
+              ("end screen", Path("build/the-grieving/end-screen-narration-24k.wav"), 14.0, 20.0),
+          ]
+          for label, path, low, high in checks:
+              info = sf.info(path)
+              seconds = info.frames / info.samplerate
+              print(f"{label}: {seconds:.1f}s")
+              if not low <= seconds <= high:
+                  raise SystemExit(f"{label} must be between {low:.0f}s and {high:.0f}s; revise the narration instead of padding or truncating it.")
+          PY
+
       - name: Download the permissioned fan-made source
         if: inputs.operation == 'render'
         run: |
