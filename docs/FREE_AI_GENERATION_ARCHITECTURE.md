@@ -5,7 +5,7 @@
 The Frameforge branch includes:
 - A GitHub Actions orchestrator for image/video generation.
 - A private Hugging Face Gradio Space worker template at spaces/free-worker/.
-- A deployment script and manual workflow that create/update the private Space.
+- A deployment script and workflow that create/update the private Space and request ZeroGPU hardware.
 - An issue-based chat trigger, restricted to repository owners, members and collaborators.
 
 The worker code is prepared but has not been deployed to a Hugging Face Space
@@ -56,10 +56,9 @@ guaranteed.
 1. Add GitHub Actions variable HF_SPACE_ID=owner/space-name.
 2. Add a Hugging Face token with Spaces write access as Actions secret HF_TOKEN.
 3. Run the Deploy free AI worker workflow. It creates or updates a private
-   Gradio Space and uploads the worker source.
-4. In Hugging Face Space Settings → Hardware, select ZeroGPU.
-5. Wait for the build and model downloads, then verify the two API endpoints.
-6. Merge the pull request to activate the workflows in the default branch.
+   Gradio Space and requests the ZeroGPU hardware tier.
+4. Wait for the build and model downloads, then verify the two API endpoints.
+5. Merge the pull request to activate the workflows in the default branch.
 
 The Space is private; the Actions workflow authenticates with the stored token.
 Never place access tokens in chat, source files or workflow inputs.
