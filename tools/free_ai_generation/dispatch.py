@@ -42,7 +42,6 @@ def find_file(value: Any) -> Path | None:
             if found:
                 return found
 
-    # Gradio FileData objects commonly expose a .path attribute.
     path = getattr(value, "path", None)
     if path:
         return find_file(path)
@@ -79,7 +78,7 @@ def main() -> int:
 
     try:
         result = client.predict(prompt=args.prompt, seed=args.seed, api_name=api_name)
-    except Exception as exc:  # provider errors need to be visible in the Actions log
+    except Exception as exc:
         print(f"Remote generation failed: {exc}", file=sys.stderr)
         return 2
 
@@ -96,10 +95,18 @@ def main() -> int:
     destination = output_dir / f"generated_{args.kind}{suffix}"
     shutil.copy2(source, destination)
 
+    resolved_seed = args.seed
+    if args.seed == -1:
+        try:
+            resolved_seed = int(source.stem.rsplit("_", 1)[-1])
+        except ValueError:
+            resolved_seed = -1
+
     metadata = {
         "kind": args.kind,
         "prompt": args.prompt,
-        "seed": args.seed,
+        "requested_seed": args.seed,
+        "seed": resolved_seed,
         "space_id": space_id,
         "api_name": api_name,
         "output": str(destination),
