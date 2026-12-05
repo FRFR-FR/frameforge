@@ -20,7 +20,7 @@
 
 ## Source video
 
-The intended primary source is:
+The original upload is retained as a research reference only; it is not downloaded by the render workflow:
 
 https://www.youtube.com/watch?v=N27qNyE42PU
 
@@ -34,7 +34,7 @@ Open **Actions → FrameForge V2 — The Grieving Documentary → Run workflow**
 - `narration`: generates the main and end-screen voice tracks with the configured Qwen3 voice.
 - `render`: downloads the specified fan-made source, verifies the manually approved clip manifest, assembles the 10:00 programme and the single 0:20 end screen, then runs technical QA.
 
-The initial clip manifest is intentionally empty. A render will stop until actual source time ranges have been reviewed and added. The workflow does not automatically use the entire fan-made upload.
+The original upload is retained as a reference only. The render workflow requires a creator-provided safe-only cut URL; it will not download the uncut original. The initial clip manifest is intentionally empty. A render will stop until the safe-only cut has been reviewed and approved source time ranges have been added.
 
 ## Files
 
