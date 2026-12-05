@@ -1,0 +1,81 @@
+name: Free AI generation
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Generate an image or a short video
+        required: true
+        type: choice
+        options:
+          - image
+          - video
+      prompt:
+        description: Detailed generation prompt
+        required: true
+        type: string
+      seed:
+        description: Reproducible seed (-1 lets the worker choose)
+        required: false
+        default: "-1"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-ai-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Remote ${{ inputs.kind }} generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install lightweight client
+        run: python -m pip install --upgrade pip gradio_client
+
+      - name: Validate remote worker configuration
+        env:
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          value = os.environ.get("HF_SPACE_ID", "").strip()
+          if not value or "/" not in value:
+              raise SystemExit(
+                  "Missing Actions variable HF_SPACE_ID. Set it to owner/space-name."
+              )
+          print(f"Configured remote Space: {value}")
+          PY
+
+      - name: Generate remotely
+        env:
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_IMAGE_API_NAME: ${{ vars.HF_IMAGE_API_NAME }}
+          HF_VIDEO_API_NAME: ${{ vars.HF_VIDEO_API_NAME }}
+        run: |
+          python tools/free_ai_generation/dispatch.py \
+            --kind "${{ inputs.kind }}" \
+            --prompt "${{ inputs.prompt }}" \
+            --seed "${{ inputs.seed }}" \
+            --output-dir generated
+
+      - name: Upload generated output
+        uses: actions/upload-artifact@v4
+        with:
+          name: frameforge-${{ inputs.kind }}-${{ github.run_number }}
+          path: generated/
+          if-no-files-found: error
+          retention-days: 7
