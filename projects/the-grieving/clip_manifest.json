@@ -4,20 +4,20 @@
   "width": 1280,
   "height": 720,
   "fps": 24,
-  "fanmade_source_url": "https://www.youtube.com/watch?v=N27qNyE42PU",
-  "fanmade_source_path": "build/the-grieving/fanmade-source.mp4",
+  "fanmade_source_url": "",
+  "fanmade_source_path": "build/the-grieving/fanmade-safe-cut.mp4",
   "official_source_path": "projects/the-grieving/source/official-gumball-comparison.mp4",
   "creator_permission_confirmed_by_user": true,
   "creator_permission_note": "The user states that permission was requested and granted. Retain the original message or written confirmation for publication records.",
   "max_official_comparison_seconds": 20,
   "clips": [],
-  "status": "BLOCKED_PENDING_MANUAL_CLIP_REVIEW",
+  "status": "BLOCKED_PENDING_CREATOR_SAFE_CUT_AND_MANUAL_CLIP_REVIEW",
   "clip_entry_schema": {
     "clip_id": "unique-id",
     "asset": "fanmade or official",
-    "source_in_seconds": 0.0,
-    "source_out_seconds": 0.0,
-    "timeline_start_seconds": 0.0,
+    "source_in_seconds": 0,
+    "source_out_seconds": 0,
+    "timeline_start_seconds": 0,
     "safe_reviewed": false,
     "excludes_self_harm_and_suicide": false,
     "excludes_graphic_violence": false,
@@ -25,5 +25,7 @@
     "rights_reviewed": false,
     "commentary_note": "Explain why this exact excerpt is needed."
   },
-  "review_note": "Only add manually reviewed, non-graphic excerpts. The renderer stops when the allowlist is empty or any review flag is missing. Official clips must be short, necessary for direct commentary/comparison, and separately rights-reviewed."
+  "review_note": "Do not ingest the uncut original upload. Supply a creator-provided safe-only cut containing no harmful depictions or descriptions. Manually review the safe cut, then add approved time ranges. The renderer requires all review flags and will stop if the allowlist is empty.",
+  "original_reference_url": "https://www.youtube.com/watch?v=N27qNyE42PU",
+  "safe_source_requirement": "Creator-provided safe-only edit; original uncut upload is reference-only and is not downloaded by the workflow."
 }
