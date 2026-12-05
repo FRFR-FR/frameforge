@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create/update the private Frameforge Gradio Space and upload its worker files."""
+"""Create/update the private Frameforge ZeroGPU Space and upload its worker files."""
 from __future__ import annotations
 
 import os
@@ -29,11 +29,12 @@ def main() -> int:
         return 2
 
     api = HfApi(token=token)
-    print(f"Creating or updating private Hugging Face Space: {repo_id}")
+    print(f"Creating or updating private ZeroGPU Space: {repo_id}")
     api.create_repo(
         repo_id=repo_id,
         repo_type="space",
         space_sdk="gradio",
+        space_hardware="zero-a10g",  # Legacy Hub identifier for the ZeroGPU tier.
         private=True,
         exist_ok=True,
     )
@@ -45,7 +46,7 @@ def main() -> int:
         ignore_patterns=["__pycache__/**", "*.pyc"],
     )
     print(f"Uploaded worker files to https://huggingface.co/spaces/{repo_id}")
-    print("Next: select ZeroGPU in the Space Settings → Hardware page.")
+    print("The Space will rebuild with the requested ZeroGPU hardware.")
     return 0
 
 
