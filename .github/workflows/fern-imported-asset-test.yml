@@ -1,0 +1,83 @@
+name: Fern-style imported-asset 5-second 3D test
+
+on:
+  workflow_dispatch:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+
+jobs:
+  render-imported-assets:
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.issue.title, '[ASSET-TEST]') && github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out Frameforge
+        uses: actions/checkout@v4
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender ffmpeg
+          blender --version
+          ffmpeg -version
+
+      - name: Download external CC0 2K assets
+        run: |
+          python3 tools/imported_asset_test/download_assets.py input/imported_assets
+          test -s input/imported_assets/asset_manifest.json
+
+      - name: Render the five-second documentary scene
+        run: |
+          mkdir -p output/fern_asset_test
+          blender --background --python-exit-code 1 --python tools/imported_asset_test/render_scene.py -- input/imported_assets output/fern_asset_test
+          test -s output/fern_asset_test/fern_imported_asset_test.blend
+          test -s output/fern_asset_test/qa_pickup_frame.png
+          test -s output/fern_asset_test/render_report.json
+
+      - name: Encode 720p MP4 and verify delivery
+        run: |
+          ffmpeg -y -hide_banner -loglevel error \
+            -framerate 24 -start_number 1 \
+            -i output/fern_asset_test/frames/frame_%04d.png \
+            -frames:v 120 -c:v libx264 -preset veryfast -crf 18 \
+            -pix_fmt yuv420p -movflags +faststart \
+            output/fern_asset_test/Fern_Imported_Assets_5s_720p.mp4
+          ffprobe -v error -count_frames \
+            -show_entries format=duration,size:stream=codec_type,width,height,r_frame_rate,nb_read_frames \
+            -of json output/fern_asset_test/Fern_Imported_Assets_5s_720p.mp4 \
+            > output/fern_asset_test/video_verification.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("output/fern_asset_test/video_verification.json")
+          d=json.loads(p.read_text())
+          v=[s for s in d.get("streams",[]) if s.get("codec_type")=="video"]
+          assert len(v)==1, d
+          x=v[0]
+          assert x.get("width")==1280 and x.get("height")==720, x
+          assert x.get("r_frame_rate")=="24/1", x
+          assert int(x.get("nb_read_frames",0))==120, x
+          dur=float(d.get("format",{}).get("duration",0))
+          assert 4.99 <= dur <= 5.02, d
+          print("VERIFIED: 5 seconds, 120 frames, 1280x720, 24 FPS.")
+          PY
+
+      - name: Upload MP4, QA still, scene and asset provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fern-Imported-Assets-5s-720p
+          path: |
+            output/fern_asset_test/Fern_Imported_Assets_5s_720p.mp4
+            output/fern_asset_test/qa_pickup_frame.png
+            output/fern_asset_test/fern_imported_asset_test.blend
+            output/fern_asset_test/render_report.json
+            output/fern_asset_test/video_verification.json
+            input/imported_assets/asset_manifest.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
