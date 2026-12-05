@@ -54,17 +54,50 @@ def download_model(slug: str) -> Path:
     main_path = folder / file_basename(entry["url"])
     save_url(entry["url"], main_path)
 
-    for item in entry.get("includes", []):
-        url = item.get("url")
+    # Poly Haven's current API calls this object "include" (singular):
+    # { "fern_02.bin": {"url": "...", "md5": "...", "size": ...}, ... }.
+    # Older responses may use an "includes" array, so accept both forms.
+    dependencies = entry.get("include") or entry.get("includes") or {}
+    if isinstance(dependencies, dict):
+        dependency_items = [
+            (relative_path, metadata)
+            for relative_path, metadata in dependencies.items()
+        ]
+    elif isinstance(dependencies, list):
+        dependency_items = [
+            (metadata.get("path") or file_basename(metadata["url"]), metadata)
+            for metadata in dependencies
+            if isinstance(metadata, dict) and metadata.get("url")
+        ]
+    else:
+        raise RuntimeError(f"Unsupported dependency manifest for {slug}")
+
+    for relative_path, metadata in dependency_items:
+        url = metadata.get("url") if isinstance(metadata, dict) else None
         if not url:
             continue
-        rel = Path(item.get("path") or file_basename(url))
+        rel = Path(str(relative_path))
         if rel.is_absolute() or ".." in rel.parts:
             raise RuntimeError(f"Unsafe dependency path for {slug}: {rel}")
         save_url(url, folder / rel)
 
     if main_path.suffix.lower() != ".gltf":
         raise RuntimeError(f"Expected a glTF scene file, got {main_path.name}")
+
+    # Fail early if a model descriptor still references a missing dependency.
+    document = json.loads(main_path.read_text(encoding="utf-8"))
+    for resource in (
+        list(document.get("buffers", []))
+        + list(document.get("images", []))
+    ):
+        uri = resource.get("uri")
+        if not uri or uri.startswith("data:"):
+            continue
+        rel = Path(urllib.parse.unquote(uri))
+        if rel.is_absolute() or ".." in rel.parts:
+            raise RuntimeError(f"Unsafe glTF resource URI for {slug}: {uri}")
+        if not (folder / rel).is_file():
+            raise RuntimeError(f"Missing downloaded glTF dependency for {slug}: {rel}")
     return main_path
 
 def collect_2k_urls(node, keys=()):
