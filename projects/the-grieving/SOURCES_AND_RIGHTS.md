@@ -1,6 +1,6 @@
 # Sources and rights — The Grieving
 
-## Primary fan-made video
+## Original fan-made upload — reference only
 
 - Title: **The Amazing World of Gumball The Grieving [LOST EPISODE]**
 - Uploader: **Super Mario Logan Archive**
@@ -8,7 +8,9 @@
 - Published: 7 October 2022.
 - The upload description identifies the work as fan-made.
 - Permission status: the user reports that they contacted the uploader and received permission. Preserve the written permission message and respect any conditions attached to it.
-- Use: main documentary footage only, from manually selected and reviewed excerpts. The source's original audio is muted in the documentary edit.
+- Use: reference for project research only. The workflow must not download or use the uncut original upload.
+- Required footage input: a creator-provided safe-only cut, with all harmful depictions removed before it is supplied. The cut must be manually reviewed before any time ranges are added to the render allowlist.
+- The safe-only cut's original audio is muted in the documentary edit.
 
 ## Official Gumball reference
 
