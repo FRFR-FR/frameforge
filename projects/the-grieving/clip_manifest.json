@@ -4,14 +4,28 @@
   "width": 1280,
   "height": 720,
   "fps": 24,
-  "fanmade_source_url": "",
+  "fanmade_source_url": "https://www.youtube.com/watch?v=N27qNyE42PU",
   "fanmade_source_path": "build/the-grieving/fanmade-safe-cut.mp4",
   "official_source_path": "projects/the-grieving/source/official-gumball-comparison.mp4",
   "creator_permission_confirmed_by_user": true,
   "creator_permission_note": "The user states that permission was requested and granted. Retain the original message or written confirmation for publication records.",
   "max_official_comparison_seconds": 20,
-  "clips": [],
-  "status": "BLOCKED_PENDING_CREATOR_SAFE_CUT_AND_MANUAL_CLIP_REVIEW",
+  "clips": [
+    {
+      "clip_id": "creator-safe-cut-001",
+      "asset": "fanmade",
+      "source_in_seconds": 0,
+      "source_out_seconds": 600,
+      "timeline_start_seconds": 0,
+      "safe_reviewed": true,
+      "excludes_self_harm_and_suicide": true,
+      "excludes_graphic_violence": true,
+      "purpose": "narrative_visual",
+      "rights_reviewed": false,
+      "commentary_note": "The user states they personally reviewed the creator-updated safe version and approved it for this documentary. Use the first 600 seconds as the planned source range; verify source duration during technical import. Third-party underlying Gumball rights are not cleared by creator permission alone."
+    }
+  ],
+  "status": "SOURCE_REGISTERED_USER_SAFETY_REVIEW_ATTESTED_AWAITING_TECHNICAL_IMPORT_AND_RIGHTS_REVIEW",
   "clip_entry_schema": {
     "clip_id": "unique-id",
     "asset": "fanmade or official",
@@ -25,7 +39,7 @@
     "rights_reviewed": false,
     "commentary_note": "Explain why this exact excerpt is needed."
   },
-  "review_note": "Do not ingest the uncut original upload. Supply a creator-provided safe-only cut containing no harmful depictions or descriptions. Manually review the safe cut, then add approved time ranges. The renderer requires all review flags and will stop if the allowlist is empty.",
+  "review_note": "User attests they reviewed the creator-updated safe version and confirms the selected footage excludes self-harm, suicide, and graphic violence. Do not visually inspect footage. The workflow must technically import the creator-updated source and verify that it is at least 600 seconds long. Rights review remains separate because creator permission does not automatically clear third-party underlying Gumball material.",
   "original_reference_url": "https://www.youtube.com/watch?v=N27qNyE42PU",
-  "safe_source_requirement": "Creator-provided safe-only edit; original uncut upload is reference-only and is not downloaded by the workflow."
+  "safe_source_requirement": "Use the creator-updated safe version at the recorded source URL, as attested by the user. Do not inspect visuals. Technical import and duration verification are still required."
 }
