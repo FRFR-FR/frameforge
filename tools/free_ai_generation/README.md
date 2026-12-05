@@ -19,10 +19,10 @@ or monetized use.
 2. In repository Settings → Secrets and variables → Actions, add:
    - Variable HF_SPACE_ID, for example your-account/frameforge-free-worker.
    - Secret HF_TOKEN, containing the Hugging Face token. Do not paste it in chat.
-3. In GitHub Actions, run Deploy free AI worker.
-4. In the created private Space's Settings → Hardware, select ZeroGPU.
-5. Wait for the Space to finish building and downloading model weights.
-6. Confirm both endpoints appear on the Space's View API page.
+3. In GitHub Actions, run Deploy free AI worker. It creates a private Space
+   and requests ZeroGPU hardware.
+4. Wait for the Space to finish building and downloading model weights.
+5. Confirm both endpoints appear on the Space's View API page.
 
 The same token is used by the deployment workflow to upload files and by the
 generation workflow to authenticate API calls to the private Space. Keep it in
@@ -44,8 +44,8 @@ containing the run link and seven-day artifact download URL. The original manual
 Actions form remains available as a fallback.
 
 This chat trigger is not active until the pull request is merged into the
-repository's default branch, the Space has been deployed, ZeroGPU has been
-selected, and the Actions variable and secret are configured.
+repository's default branch, the Space has been deployed, and the Actions
+variable and secret are configured.
 
 ## Free-tier limits and failure behavior
 
