@@ -19,17 +19,21 @@ on:
         required: false
         default: "-1"
         type: string
+  issues:
+    types: [opened]
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
-  group: free-ai-generation
+  group: free-ai-generation-${{ github.event.issue.number || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   generate:
-    name: Remote ${{ inputs.kind }} generation
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issues' && startsWith(github.event.issue.title, '[AI-GENERATE]') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) }}
+    name: Remote image/video generation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -43,6 +47,74 @@ jobs:
 
       - name: Install lightweight client
         run: python -m pip install --upgrade pip gradio_client
+
+      - name: Parse chat request from issue
+        if: ${{ github.event_name == 'issues' }}
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import uuid
+
+          try:
+              payload = json.loads(os.environ.get("ISSUE_BODY", ""))
+          except json.JSONDecodeError as exc:
+              raise SystemExit(f"Issue body must be raw JSON: {exc}")
+
+          kind = str(payload.get("kind", "")).strip().lower()
+          prompt = str(payload.get("prompt", "")).strip()
+          seed = str(payload.get("seed", -1))
+          if kind not in {"image", "video"}:
+              raise SystemExit("kind must be image or video")
+          if not prompt or len(prompt) > 1200:
+              raise SystemExit("prompt must contain 1 to 1,200 characters")
+          try:
+              seed = str(int(seed))
+          except (TypeError, ValueError):
+              raise SystemExit("seed must be -1 or a non-negative integer")
+          if int(seed) < -1:
+              raise SystemExit("seed must be -1 or a non-negative integer")
+
+          delimiter = "__FRAMEFORGE_PROMPT_" + uuid.uuid4().hex + "__"
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"GENERATION_KIND={kind}\n")
+              env.write(f"GENERATION_SEED={seed}\n")
+              env.write(f"GENERATION_PROMPT<<{delimiter}\n{prompt}\n{delimiter}\n")
+          PY
+
+      - name: Parse manual workflow inputs
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          RAW_KIND: ${{ inputs.kind }}
+          RAW_PROMPT: ${{ inputs.prompt }}
+          RAW_SEED: ${{ inputs.seed }}
+        run: |
+          python - <<'PY'
+          import os
+          import uuid
+
+          kind = os.environ.get("RAW_KIND", "").strip().lower()
+          prompt = os.environ.get("RAW_PROMPT", "").strip()
+          seed = os.environ.get("RAW_SEED", "-1").strip() or "-1"
+          if kind not in {"image", "video"}:
+              raise SystemExit("kind must be image or video")
+          if not prompt or len(prompt) > 1200:
+              raise SystemExit("prompt must contain 1 to 1,200 characters")
+          try:
+              seed = str(int(seed))
+          except ValueError:
+              raise SystemExit("seed must be -1 or a non-negative integer")
+          if int(seed) < -1:
+              raise SystemExit("seed must be -1 or a non-negative integer")
+
+          delimiter = "__FRAMEFORGE_PROMPT_" + uuid.uuid4().hex + "__"
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"GENERATION_KIND={kind}\n")
+              env.write(f"GENERATION_SEED={seed}\n")
+              env.write(f"GENERATION_PROMPT<<{delimiter}\n{prompt}\n{delimiter}\n")
+          PY
 
       - name: Validate remote worker configuration
         env:
@@ -64,9 +136,6 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_IMAGE_API_NAME: ${{ vars.HF_IMAGE_API_NAME }}
           HF_VIDEO_API_NAME: ${{ vars.HF_VIDEO_API_NAME }}
-          GENERATION_KIND: ${{ inputs.kind }}
-          GENERATION_PROMPT: ${{ inputs.prompt }}
-          GENERATION_SEED: ${{ inputs.seed }}
         run: |
           python tools/free_ai_generation/dispatch.py \
             --kind "$GENERATION_KIND" \
@@ -75,9 +144,21 @@ jobs:
             --output-dir generated
 
       - name: Upload generated output
+        id: upload
         uses: actions/upload-artifact@v4
         with:
-          name: frameforge-${{ inputs.kind }}-${{ github.run_number }}
+          name: frameforge-generation-${{ github.run_number }}
           path: generated/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Post result link to the originating chat request
+        if: ${{ github.event_name == 'issues' && success() }}
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BODY="Generation completed. [Download the generated files]($ARTIFACT_URL). [View the workflow run]($RUN_URL). The artifact expires after seven days."
+          gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" --field body="$BODY"
