@@ -1,0 +1,53 @@
+[[emotion:curious]]
+If you keep stacking bricks into the sky, you have got yourself a skyscraper.
+
+[[emotion:urgent]]
+Except the bottom bricks carry everything above them, and they begin crushing under the weight.
+
+[[emotion:neutral]]
+So swap the bricks for a steel frame, a skeleton that carries the weight down through its columns.
+
+[[emotion:urgent]]
+But all that weight is too much for soft ground, and the tower begins sinking.
+
+[[emotion:neutral]]
+So you drive deep piles down to solid bedrock, and spread the load across a thick concrete mat.
+
+[[emotion:urgent]]
+Then the wind hits. The taller you build, the harder it pushes, and the tower sways.
+
+[[emotion:neutral]]
+So you add diagonal braces, giant steel X shapes that stop the frame from folding sideways.
+
+Then you pour a concrete core down the middle, a stiff spine that holds the stairs and elevators.
+
+But it is still a bare cage. So you hang glass walls on the frame, a curtain wall that carries no weight.
+
+[[emotion:curious]]
+Now the wind swirls off the sharp corners in a rhythm, and shakes the whole tower.
+
+[[emotion:neutral]]
+So you taper it, round it and twist it, so the swirls never line up.
+
+[[emotion:urgent]]
+But the top still sways, enough to make people on the highest floors seasick.
+
+[[emotion:reflective]]
+So engineers hang a giant steel ball near the top, a tuned mass damper, that swings against the sway.
+
+Same trick as a playground swing. Push against its motion and it stops.
+
+[[emotion:curious]]
+Next problem: nobody is climbing a hundred floors of stairs every morning.
+
+[[emotion:neutral]]
+So you put high-speed elevators in the core, and split the tower into zones with sky lobbies.
+
+[[emotion:urgent]]
+Then a storm rolls in, and a tall metal tower is the perfect target for lightning.
+
+[[emotion:neutral]]
+So you add a lightning rod on top, wired down the frame, so the strike runs safely into the ground.
+
+[[emotion:curious]]
+And just like that, you have officially built a skyscraper.
