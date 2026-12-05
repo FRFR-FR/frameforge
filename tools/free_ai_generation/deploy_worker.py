@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create/update the Frameforge Gradio Space and upload its worker files."""
+"""Create/update the private Frameforge Gradio Space and upload its worker files."""
 from __future__ import annotations
 
 import os
@@ -18,7 +18,7 @@ def main() -> int:
         print("HF_SPACE_ID must be in owner/space-name format.", file=sys.stderr)
         return 2
     if not token:
-        print("Missing HF_TOKEN. Store a Hugging Face write token as a GitHub Actions secret.", file=sys.stderr)
+        print("Missing HF_TOKEN. Store a Hugging Face token with Spaces write access as a GitHub Actions secret.", file=sys.stderr)
         return 2
 
     worker_dir = Path("spaces/free-worker")
@@ -29,12 +29,12 @@ def main() -> int:
         return 2
 
     api = HfApi(token=token)
-    print(f"Creating or updating Hugging Face Space: {repo_id}")
+    print(f"Creating or updating private Hugging Face Space: {repo_id}")
     api.create_repo(
         repo_id=repo_id,
         repo_type="space",
         space_sdk="gradio",
-        private=False,
+        private=True,
         exist_ok=True,
     )
     api.upload_folder(
