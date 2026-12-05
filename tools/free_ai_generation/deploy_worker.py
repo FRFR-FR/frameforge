@@ -38,6 +38,8 @@ def main() -> int:
         private=True,
         exist_ok=True,
     )
+    # Apply hardware request even when the Space already existed before this run.
+    api.request_space_hardware(repo_id=repo_id, hardware="zero-a10g")
     api.upload_folder(
         repo_id=repo_id,
         repo_type="space",
