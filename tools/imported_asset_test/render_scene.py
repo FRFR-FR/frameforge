@@ -135,8 +135,10 @@ def render():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 20
-    scene.cycles.use_denoising = True
+    # Ubuntu's repository Blender build on GitHub runners may not include
+    # OpenImageDenoiser. Keep Cycles portable and use more samples instead.
+    scene.cycles.samples = 48
+    scene.cycles.use_denoising = False
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720
     scene.render.resolution_percentage = 100
@@ -379,7 +381,7 @@ def render():
         "fps": 24,
         "frames": 120,
         "resolution": [1280, 720],
-        "renderer": "Blender Cycles CPU, 20 samples with denoising",
+        "renderer": "Blender Cycles CPU, 48 samples, denoising disabled (runner build has no OpenImageDenoiser)",
         "character": "Externally imported CC0 rigged human model with source walk action",
         "prop": "Externally imported Poly Haven Seadogs Compass, 2K",
         "environment": "Externally imported Poly Haven Fern 02 and Pine Sapling Small models; imported Forest Ground 04 2K maps and Forest Slope 2K HDRI",
