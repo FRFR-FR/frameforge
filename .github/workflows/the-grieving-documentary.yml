@@ -14,9 +14,8 @@ on:
           - narration
           - render
       source_url:
-        description: Permissioned fan-made source video URL
+        description: URL to a creator-provided safe-only cut of the fan-made video
         required: true
-        default: https://www.youtube.com/watch?v=N27qNyE42PU
         type: string
 
 permissions:
@@ -155,7 +154,7 @@ jobs:
                   raise SystemExit(f"{label} must be between {low:.0f}s and {high:.0f}s; revise the narration instead of padding or truncating it.")
           PY
 
-      - name: Download the permissioned fan-made source
+      - name: Download the creator-provided safe-only fan-made cut
         if: inputs.operation == 'render'
         run: |
           set -euo pipefail
@@ -164,9 +163,9 @@ jobs:
             --no-playlist \
             --format "bv*[ext=mp4]/bv*" \
             --recode-video mp4 \
-            --output "build/the-grieving/fanmade-source.%(ext)s" \
+            --output "build/the-grieving/fanmade-safe-cut.%(ext)s" \
             "$SOURCE_URL"
-          SOURCE_FILE="$(find build/the-grieving -maxdepth 1 -type f -name 'fanmade-source.mp4' -print -quit)"
+          SOURCE_FILE="$(find build/the-grieving -maxdepth 1 -type f -name 'fanmade-safe-cut.mp4' -print -quit)"
           test -n "$SOURCE_FILE"
           test -s "$SOURCE_FILE"
           ffprobe -v error -show_entries format=duration,size -of json "$SOURCE_FILE"
@@ -176,7 +175,7 @@ jobs:
         run: |
           set -euo pipefail
           python projects/the-grieving/render_documentary.py \
-            --source-video build/the-grieving/fanmade-source.mp4 \
+            --source-video build/the-grieving/fanmade-safe-cut.mp4 \
             --narration build/the-grieving/narration-24k.wav \
             --end-screen-audio build/the-grieving/end-screen-narration-24k.wav \
             --out-dir build/the-grieving/final
