@@ -1,5 +1,5 @@
 ---
-title: Frameforge Free Image and Video Worker
+title: Frameforge 720p Image and Video Worker
 emoji: 🎬
 colorFrom: blue
 colorTo: red
@@ -9,25 +9,21 @@ app_file: app.py
 pinned: false
 ---
 
-# Frameforge ZeroGPU worker
+# Frameforge 720p ZeroGPU worker
 
-This directory is deployed automatically by the Frameforge GitHub Actions
-workflow. The deployment script creates or updates a private Gradio Space,
-requests Hugging Face's ZeroGPU hardware tier, and uploads these files. Only
-the Space owner and collaborators can access its app.
+This private Gradio Space is deployed from the Frameforge repository.
 
-## API contract
+## Output specifications
 
-- /generate_image(prompt, seed) returns a PNG file.
-- /generate_video(prompt, seed) returns an MP4 file.
-- Pass seed=-1 for a random seed or a non-negative integer for reproducibility.
+- **Images:** PNG, 1280×720 (16:9), generated with SDXL Base at the requested size.
+- **Video:** MP4, native 1280×720 (16:9), Wan 2.1 T2V-14B Diffusers.
+- **Video clip length:** approximately 1.06 seconds at 16 fps (17 frames) per job.
+- **API names:** /generate_image and /generate_video.
+- Each API accepts prompt (string) and seed (integer). Use -1 for a random seed.
 
-The default image model is stabilityai/sd-turbo. Its model card directs
-commercial users to Stability AI's separate license. Review that license
-before monetized use. The default video model is
-Wan-AI/Wan2.1-T2V-1.3B-Diffusers; read its model card and applicable terms.
-You can change either model using Space variables IMAGE_MODEL_ID and
-VIDEO_MODEL_ID, but not every alternative will fit a free worker.
+The video model is Wan 2.1 T2V-14B because the official Wan model matrix lists
+the 14B text-to-video model for 720p; the 1.3B text-to-video model is listed
+for 480p. The 14B pipeline uses Diffusers group offloading to reduce VRAM use.
 
 ## Deploy
 
@@ -35,7 +31,7 @@ VIDEO_MODEL_ID, but not every alternative will fit a free worker.
 2. Add secret HF_TOKEN with a Hugging Face token that has write access to Spaces.
 3. Run the Deploy free AI worker workflow. It creates or updates a private
    Gradio Space and requests the ZeroGPU hardware tier.
-4. Wait for the Space to build and download the model weights.
+4. Wait for the Space to build and download both model pipelines.
 5. Confirm both named endpoints appear in the Space's View API page.
 
 The same token is used by the deployment workflow to upload files and by the
@@ -44,25 +40,24 @@ the token into chat or commit it.
 
 ## Practical limits
 
-Hugging Face currently documents 5 GPU-minutes/day for a free authenticated
-account, shared across ZeroGPU Spaces, with medium queue priority. Unauthenticated
-usage is 2 GPU-minutes/day. The quota resets 24 hours after first use.
+Hugging Face currently documents 5 GPU-minutes/day for an authenticated free
+account, shared across ZeroGPU Spaces. Unauthenticated use receives 2 minutes.
+The quota resets 24 hours after first GPU use.
 
-The image endpoint is configured for a single 512×512 image in four steps.
-The video endpoint is configured for a very short 480p clip (17 frames at 16 fps,
-roughly one second) with 12 inference steps. That video may still time out or
-consume a substantial share of the daily allowance. These settings are best
-effort, not guaranteed generation times or output quality.
+The image function has a 90-second GPU runtime ceiling. The 720p video function
+has a 240-second ceiling and may consume most or all of the free daily allowance.
+These are upper limits, not expected render times. Queues, cold starts, model
+downloads, memory pressure, dependency conflicts and inference time can prevent
+a job from completing. No throughput or successful render is guaranteed.
 
-Both model pipelines load during Space startup. The first build can take a long
-time because weights must be downloaded. Cold starts, queue delays, model
-changes, dependency incompatibilities, quota exhaustion and GPU errors can all
-prevent a job from completing. The worker does not bypass quotas or retry
-endlessly.
+The video pipeline uses group offloading and VAE slicing/tiling, but 14B video
+generation at 720p is compute-intensive. If it exceeds the free allocation's
+memory or time limits, the practical choices are a reduced frame count or a
+larger paid GPU allocation; the workflow does not bypass quotas.
 
-## Licensing and output review
+## Licensing and review
 
-Model licenses are separate from this code. Check the model card and any
-additional terms for each model before publishing or monetizing generated
-outputs. Review outputs for factual accuracy, rights issues, artifacts and
-suitability before use.
+The default image model is stabilityai/stable-diffusion-xl-base-1.0. Review
+its model card and OpenRAIL++ terms before publishing or monetizing outputs.
+Wan 2.1 T2V-14B Diffusers lists Apache-2.0. Review outputs for quality,
+factual accuracy, rights issues and suitability before publication.
