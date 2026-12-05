@@ -1,0 +1,214 @@
+name: FrameForge V2 — The Grieving Documentary
+run-name: The Grieving — ${{ inputs.operation }} (Qwen3 / 720p)
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Validate the project, generate narration, or render the documentary
+        required: true
+        type: choice
+        default: validate
+        options:
+          - validate
+          - narration
+          - render
+      source_url:
+        description: Permissioned fan-made source video URL
+        required: true
+        default: https://www.youtube.com/watch?v=N27qNyE42PU
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ffv2-the-grieving-documentary
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      HUGGINGFACE_HUB_CACHE: ${{ github.workspace }}/.cache/huggingface/hub
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+      OPERATION: ${{ inputs.operation }}
+      SOURCE_URL: ${{ inputs.source_url }}
+
+    steps:
+      - name: Check out FrameForge V2
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Validate project files and narration emotion markers
+        run: |
+          set -euo pipefail
+          python -m json.tool projects/the-grieving/shotlist.json >/dev/null
+          python -m json.tool projects/the-grieving/clip_manifest.json >/dev/null
+          python -m py_compile projects/the-grieving/render_documentary.py tools/frameforge_qwen3_tts.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          shotlist = json.loads(Path("projects/the-grieving/shotlist.json").read_text())
+          manifest = json.loads(Path("projects/the-grieving/clip_manifest.json").read_text())
+          assert shotlist["programme_duration_seconds"] == 600
+          assert shotlist["end_screen_duration_seconds"] == 20
+          assert shotlist["opening_title_card"] is False
+          assert shotlist["programme_custom_title_cards"] == 0
+          assert shotlist["end_screen_custom_cards"] == 1
+          assert manifest["programme_duration_seconds"] == 600
+          print("Project files: PASS")
+          print("Main programme: 10:00 | single end screen: 0:20")
+          print("Initial approved clip count:", len(manifest["clips"]))
+          print("Render readiness:", "READY FOR CLIP VALIDATION" if manifest["clips"] else "BLOCKED — safe clip allowlist is empty")
+          PY
+
+      - name: Install FFmpeg and downloader for render operation
+        if: inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade yt-dlp
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          yt-dlp --version
+
+      - name: Validate the reviewed excerpt allowlist before spending time on TTS
+        if: inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          python projects/the-grieving/render_documentary.py --validate-only
+
+      - name: Install Qwen3 CPU inference runtime
+        if: inputs.operation == 'narration' || inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile numpy
+
+      - name: Verify the repository's single male English Qwen3 voice profile
+        if: inputs.operation == 'narration' || inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
+          python - <<'PY'
+          from pathlib import Path
+          from tools.frameforge_qwen3_tts import load_tts_config, split_emotion_segments
+          c = load_tts_config()
+          assert c["engine"] == "qwen3"
+          assert c["language"].lower() == "english"
+          assert c["model_id"] == "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+          assert c["voice_profile"] == "urgent_raspy_midrange"
+          assert "cinematic_excited" in c["blocked_emotions"]
+          main = split_emotion_segments(Path("projects/the-grieving/narration_qwen3.txt").read_text(), config=c)
+          used = {segment.emotion for segment in main}
+          assert used == set(c["allowed_emotions"]), used
+          print("Qwen3 model, one consistent male English voice profile, and purposeful emotion markers: PASS")
+          print("Voice profile:", c["voice_profile"])
+          print("Emotions:", ", ".join(sorted(used)))
+          PY
+
+      - name: Generate the main 10-minute programme narration
+        if: inputs.operation == 'narration' || inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          mkdir -p build/the-grieving
+          python tools/frameforge_qwen3_tts.py \
+            --input projects/the-grieving/narration_qwen3.txt \
+            --output build/the-grieving/narration-24k.wav
+
+      - name: Generate the single end-screen CTA narration
+        if: inputs.operation == 'narration' || inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          python tools/frameforge_qwen3_tts.py \
+            --input projects/the-grieving/end_screen_narration_qwen3.txt \
+            --output build/the-grieving/end-screen-narration-24k.wav
+
+      - name: Download the permissioned fan-made source
+        if: inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          mkdir -p build/the-grieving
+          yt-dlp \
+            --no-playlist \
+            --format "bv*[ext=mp4]/bv*" \
+            --recode-video mp4 \
+            --output "build/the-grieving/fanmade-source.%(ext)s" \
+            "$SOURCE_URL"
+          SOURCE_FILE="$(find build/the-grieving -maxdepth 1 -type f -name 'fanmade-source.mp4' -print -quit)"
+          test -n "$SOURCE_FILE"
+          test -s "$SOURCE_FILE"
+          ffprobe -v error -show_entries format=duration,size -of json "$SOURCE_FILE"
+
+      - name: Assemble the 10-minute programme and one end screen
+        if: inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          python projects/the-grieving/render_documentary.py \
+            --source-video build/the-grieving/fanmade-source.mp4 \
+            --narration build/the-grieving/narration-24k.wav \
+            --end-screen-audio build/the-grieving/end-screen-narration-24k.wav \
+            --out-dir build/the-grieving/final
+
+      - name: Run technical QA on the 10:20 export
+        if: inputs.operation == 'render'
+        run: |
+          set -euo pipefail
+          VIDEO="build/the-grieving/final/The-Grieving-Gumball-Documentary-720p.mp4"
+          python tools/qa_render.py \
+            --input "$VIDEO" \
+            --expect-audio \
+            --expected-width 1280 \
+            --expected-height 720 \
+            --expected-fps 24 \
+            --expected-duration 620 \
+            --json-out build/the-grieving/final/qa-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/the-grieving/final")
+          report = json.loads((root / "render-report.json").read_text())
+          qa = json.loads((root / "qa-report.json").read_text())
+          assert qa["passed"] is True, qa
+          assert report["programme_seconds"] == 600
+          assert report["end_screen_seconds"] == 20
+          assert report["total_seconds"] == 620
+          assert report["resolution"] == "1280x720"
+          assert report["opening_title_cards"] == 0
+          assert report["programme_custom_title_cards"] == 0
+          assert report["end_screen_cards"] == 1
+          assert report["official_comparison_seconds"] <= 20
+          assert report["fanmade_footage_seconds"] >= 580
+          print("TECHNICAL QA PASS — candidate still requires human creative review")
+          print("File size MB:", round(report["output_size_bytes"] / 1048576, 2))
+          PY
+
+      - name: Upload Qwen3 narration and render outputs
+        if: inputs.operation == 'narration' || inputs.operation == 'render'
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Grieving-Qwen3-and-Render-${{ github.run_number }}
+          path: |
+            build/the-grieving/narration-24k.wav
+            build/the-grieving/narration-24k.json
+            build/the-grieving/end-screen-narration-24k.wav
+            build/the-grieving/end-screen-narration-24k.json
+            build/the-grieving/final/The-Grieving-Gumball-Documentary-720p.mp4
+            build/the-grieving/final/render-report.json
+            build/the-grieving/final/qa-report.json
+            build/the-grieving/final/end-screen-background.png
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 30
