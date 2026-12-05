@@ -2,11 +2,15 @@
 
 ## Status
 
-The Frameforge branch includes a GitHub Actions orchestrator, a remote-worker
-dispatcher, and a deployable Hugging Face Gradio Space template at
-spaces/free-worker/. The worker code is prepared but has not been deployed to
-a Hugging Face Space or run against a real GPU. The pull request must be merged
-before its issue-based chat trigger becomes available on the default branch.
+The Frameforge branch includes:
+- A GitHub Actions orchestrator for image/video generation.
+- A Hugging Face Gradio Space worker template at spaces/free-worker/.
+- A deployment script and manual workflow that create/update the Space.
+- An issue-based chat trigger, restricted to repository owners, members and collaborators.
+
+The worker code is prepared but has not been deployed to a Hugging Face Space
+or run against a real GPU. The pull request must be merged before these
+workflows become active on the default branch.
 
 ## Operating model
 
@@ -47,6 +51,18 @@ still consume a large share of the daily allowance or time out. No output
 duration, generation speed, free capacity or successful inference is
 guaranteed.
 
+## Deployment
+
+1. Add GitHub Actions variable HF_SPACE_ID=owner/space-name.
+2. Add a Hugging Face token with Spaces write access as Actions secret HF_TOKEN.
+3. Run the Deploy free AI worker workflow. It creates or updates a public
+   Gradio Space and uploads the worker source.
+4. In Hugging Face Space Settings → Hardware, select ZeroGPU.
+5. Wait for the build and model downloads, then verify the two API endpoints.
+6. Merge the pull request to activate the workflows in the default branch.
+
+Never place access tokens in chat, source files or workflow inputs.
+
 ## Chat trigger
 
 The workflow supports two trigger methods:
@@ -58,21 +74,7 @@ The workflow supports two trigger methods:
 The issue route is restricted to repository owners, members and collaborators.
 On success, a comment links to the workflow run and temporary artifact. A
 connected GitHub action can create this issue from ChatGPT, making the request
-chat-initiated after the PR is merged. This still depends on the deployed
-Hugging Face Space and configured GitHub secret/variable.
-
-## Setup
-
-1. Create a Hugging Face Gradio Space and select ZeroGPU hardware.
-2. Upload app.py, requirements.txt, and the Space README from spaces/free-worker/.
-3. Configure repository Actions variable HF_SPACE_ID=owner/space-name.
-4. Add a read token as repository Actions secret HF_TOKEN to use the
-   authenticated 5-minute free-account allowance. Without it, the anonymous
-   2-minute allowance applies.
-5. Merge the pull request to enable the issue-based ChatGPT trigger.
-6. Start with one image request and verify the artifact before attempting video.
-
-Never place access tokens in chat, source files or workflow inputs.
+chat-initiated after the PR is merged and the worker is deployed.
 
 ## Production recommendation
 
