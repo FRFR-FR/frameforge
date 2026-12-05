@@ -5,18 +5,20 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Validate the project, generate narration, or render the documentary
+        description: Validate the project, import the reviewed source, generate narration, or render the documentary
         required: true
         type: choice
         default: validate
         options:
           - validate
+          - import
           - narration
           - render
       source_url:
-        description: URL to a creator-provided safe-only cut of the fan-made video (required for render)
+        description: Creator-updated safe version (pre-filled from the reviewed source)
         required: false
         type: string
+        default: https://www.youtube.com/watch?v=N27qNyE42PU
 
 permissions:
   contents: read
@@ -72,7 +74,7 @@ jobs:
           PY
 
       - name: Install FFmpeg and downloader for render operation
-        if: inputs.operation == 'render'
+        if: inputs.operation == 'render' || inputs.operation == 'import'
         run: |
           set -euo pipefail
           sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
@@ -155,7 +157,7 @@ jobs:
           PY
 
       - name: Download the creator-provided safe-only fan-made cut
-        if: inputs.operation == 'render'
+        if: inputs.operation == 'render' || inputs.operation == 'import'
         run: |
           set -euo pipefail
           test -n "$SOURCE_URL" || { echo "A creator-provided safe-only cut URL is required; the uncut original is not imported."; exit 2; }
@@ -215,11 +217,12 @@ jobs:
           PY
 
       - name: Upload Qwen3 narration and render outputs
-        if: inputs.operation == 'narration' || inputs.operation == 'render'
+        if: inputs.operation == 'import' || inputs.operation == 'narration' || inputs.operation == 'render'
         uses: actions/upload-artifact@v4
         with:
           name: The-Grieving-Qwen3-and-Render-${{ github.run_number }}
           path: |
+            build/the-grieving/fanmade-safe-cut.mp4
             build/the-grieving/narration-24k.wav
             build/the-grieving/narration-24k.json
             build/the-grieving/end-screen-narration-24k.wav
