@@ -1,7 +1,7 @@
 # Remote worker setup
 
-The Actions workflow orchestrates a Hugging Face Gradio Space worker. The worker
-template is included at spaces/free-worker/.
+The Actions workflows orchestrate a Hugging Face Gradio Space worker. The
+deployable worker template is included at spaces/free-worker/.
 
 ## Worker API
 
@@ -13,21 +13,20 @@ very short 480p video clips. It is an experimental, low-quota configuration,
 not a bulk-production system. Review each model's license before publication
 or monetized use.
 
-## GitHub configuration
+## One-time configuration and deployment
 
-Set repository Actions variable:
+1. Create a Hugging Face account and a token with write access to Spaces.
+2. In repository Settings → Secrets and variables → Actions, add:
+   - Variable HF_SPACE_ID, for example your-account/frameforge-free-worker.
+   - Secret HF_TOKEN, containing the Hugging Face token. Do not paste it in chat.
+3. In GitHub Actions, run Deploy free AI worker.
+4. In the created Space's Settings → Hardware, select ZeroGPU.
+5. Wait for the Space to finish building and downloading model weights.
+6. Confirm both endpoints appear on the Space's View API page.
 
-| Name | Required | Example |
-|---|---:|---|
-| HF_SPACE_ID | Yes | your-account/frameforge-free-worker |
-| HF_IMAGE_API_NAME | No | /generate_image |
-| HF_VIDEO_API_NAME | No | /generate_video |
-
-Set HF_TOKEN as a repository Actions secret. A token is needed to consume the
-authenticated free-account ZeroGPU allowance (currently 5 GPU minutes/day).
-Without a token, requests use the unauthenticated allowance (currently 2
-GPU minutes/day). Never put tokens in source files, prompts, workflow inputs
-or chat messages.
+The same token is used by the deployment workflow to upload files and by the
+generation workflow to authenticate API calls. Keep it in the GitHub secret
+store, not source code or workflow inputs.
 
 ## Triggering from ChatGPT
 
@@ -45,21 +44,10 @@ containing the run link and seven-day artifact download URL. The original manual
 Actions form remains available as a fallback.
 
 This chat trigger is not active until the pull request is merged into the
-repository's default branch, the Space is deployed, and the Actions variable
-and secret are configured.
+repository's default branch, the Space has been deployed, ZeroGPU has been
+selected, and the Actions variable and secret are configured.
 
-## Deployment checklist
-
-1. Create a Hugging Face Gradio Space and select ZeroGPU hardware.
-2. Upload the three files from spaces/free-worker/ to the Space repository.
-3. Wait for the Space to build and download the model weights.
-4. Check that both endpoints appear on the Space's View API page.
-5. Add the Actions variable and secret listed above.
-6. Merge the Frameforge pull request to enable the issue-based chat trigger.
-7. Request one small image generation first. Check the Action log and artifact
-   before trying the video endpoint.
-
-## Limits and failure behavior
+## Free-tier limits and failure behavior
 
 - Hugging Face currently documents 5 GPU-minutes/day for authenticated free
   accounts and 2 GPU-minutes/day for unauthenticated users. Quota is shared
