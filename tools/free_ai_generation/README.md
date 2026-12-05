@@ -1,7 +1,7 @@
 # Remote worker setup
 
-The Actions workflows orchestrate a Hugging Face Gradio Space worker. The
-deployable worker template is included at spaces/free-worker/.
+The Actions workflows orchestrate a private Hugging Face Gradio Space worker.
+The deployable worker template is included at spaces/free-worker/.
 
 ## Worker API
 
@@ -20,13 +20,13 @@ or monetized use.
    - Variable HF_SPACE_ID, for example your-account/frameforge-free-worker.
    - Secret HF_TOKEN, containing the Hugging Face token. Do not paste it in chat.
 3. In GitHub Actions, run Deploy free AI worker.
-4. In the created Space's Settings → Hardware, select ZeroGPU.
+4. In the created private Space's Settings → Hardware, select ZeroGPU.
 5. Wait for the Space to finish building and downloading model weights.
 6. Confirm both endpoints appear on the Space's View API page.
 
 The same token is used by the deployment workflow to upload files and by the
-generation workflow to authenticate API calls. Keep it in the GitHub secret
-store, not source code or workflow inputs.
+generation workflow to authenticate API calls to the private Space. Keep it in
+the GitHub secret store, not source code or workflow inputs.
 
 ## Triggering from ChatGPT
 
