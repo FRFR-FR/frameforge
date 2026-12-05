@@ -1,0 +1,169 @@
+name: FrameForge V2 — Skyscraper Qwen3 MP3
+run-name: Skyscraper construction narration — Qwen3 MP3 (2:01)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/skyscraper-qwen3-mp3.yml"
+      - "audio_requests/skyscraper_construction_qwen3.txt"
+      - "tools/frameforge_qwen3_tts.py"
+      - "config/ff-v2-tts.json"
+      - "tests/test_frameforge_qwen3_tts.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ffv2-skyscraper-qwen3-mp3
+  cancel-in-progress: false
+
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      HUGGINGFACE_HUB_CACHE: ${{ github.workspace }}/.cache/huggingface/hub
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: frameforge-qwen3-voicedesign-1.7b-cpu-v1
+
+      - name: Install FFmpeg and Qwen3 CPU runtime
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile numpy
+
+      - name: Validate the Qwen3-only narration engine
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/frameforge_qwen3_tts.py
+          python -m unittest discover -s tests -p 'test_frameforge_qwen3_tts.py' -v
+          python - <<'PY'
+          from tools.frameforge_qwen3_tts import load_tts_config, split_emotion_segments
+          from pathlib import Path
+          config = load_tts_config()
+          assert config["engine"] == "qwen3"
+          assert config["model_id"] == "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+          assert config["voice_profile"] == "urgent_raspy_midrange"
+          text = Path("audio_requests/skyscraper_construction_qwen3.txt").read_text(encoding="utf-8")
+          segments = split_emotion_segments(text, config=config)
+          styles = {segment.emotion for segment in segments}
+          assert styles == {"curious_conversational", "urgent_intense", "neutral_documentary", "reflective_somber"}, styles
+          spoken = " ".join(segment.text for segment in segments)
+          assert "If you keep stacking bricks into the sky" in spoken
+          assert "you have officially built a skyscraper" in spoken
+          print("Qwen3 model, single male voice design, narration text and four emotion profiles: PASS")
+          PY
+
+      - name: Generate Qwen3 documentary narration
+        run: |
+          set -euo pipefail
+          python tools/frameforge_qwen3_tts.py \
+            --input audio_requests/skyscraper_construction_qwen3.txt \
+            --output build/skyscraper-construction/narration-raw-24k.wav \
+            --voice-profile urgent_raspy_midrange
+
+      - name: Time-match, master and export the 2:01 MP3
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("build/skyscraper-construction")
+          source = root / "narration-raw-24k.wav"
+          output = root / "skyscraper-construction-narration-2m01s.mp3"
+          report_path = root / "audio-delivery-report.json"
+          target = 121.0
+
+          def duration(path):
+              result = subprocess.check_output([
+                  "ffprobe", "-v", "error", "-show_entries", "format=duration,size",
+                  "-of", "json", str(path)
+              ], text=True)
+              meta = json.loads(result)["format"]
+              return float(meta["duration"]), int(meta.get("size", 0))
+
+          source_seconds, source_bytes = duration(source)
+          if source_bytes < 10000 or source_seconds <= 0:
+              raise SystemExit("Qwen3 WAV is missing or invalid.")
+          tempo = source_seconds / target
+          if not 0.85 <= tempo <= 1.18:
+              raise SystemExit(
+                  f"Natural pacing guard stopped the export: Qwen3 produced {source_seconds:.3f}s "
+                  f"(required time-stretch factor 0.85–1.18; calculated {tempo:.4f}). "
+                  "No words will be cut to force the duration."
+              )
+
+          audio_filter = (
+              f"atempo={tempo:.8f},"
+              "loudnorm=I=-16:TP=-1.5:LRA=11,"
+              "apad=pad_dur=2,"
+              "atrim=duration=121"
+          )
+          subprocess.run([
+              "ffmpeg", "-hide_banner", "-y", "-i", str(source),
+              "-af", audio_filter, "-ar", "24000", "-ac", "1",
+              "-c:a", "libmp3lame", "-b:a", "192k",
+              "-write_xing", "1", str(output)
+          ], check=True)
+
+          output_seconds, output_bytes = duration(output)
+          if output_bytes < 10000 or abs(output_seconds - target) > 0.08:
+              raise SystemExit(
+                  f"MP3 verification failed: measured {output_seconds:.3f}s; expected 121.000s."
+              )
+
+          source_manifest = json.loads(source.with_suffix(".json").read_text(encoding="utf-8"))
+          report = {
+              "status": "verified",
+              "format": "MP3",
+              "duration_seconds": round(output_seconds, 3),
+              "target_duration_seconds": 121,
+              "source_wav_duration_seconds": round(source_seconds, 3),
+              "time_stretch_factor": round(tempo, 5),
+              "sample_rate_hz": 24000,
+              "channels": 1,
+              "bitrate": "192 kbps",
+              "engine": source_manifest["engine"],
+              "model_id": source_manifest["model_id"],
+              "voice_profile": source_manifest["voice_profile"],
+              "emotions_used": source_manifest["emotions_used"],
+              "output": output.name,
+              "size_bytes": output_bytes
+          }
+          report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload verified narration files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Skyscraper-Construction-Qwen3-MP3-2m01s
+          path: |
+            build/skyscraper-construction/skyscraper-construction-narration-2m01s.mp3
+            build/skyscraper-construction/narration-raw-24k.wav
+            build/skyscraper-construction/narration-raw-24k.json
+            build/skyscraper-construction/audio-delivery-report.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
