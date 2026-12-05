@@ -31,8 +31,11 @@ def load_config() -> dict[str, Any]:
     allowed = set(config.get("allowed_emotions", []))
     if allowed != set(config.get("emotion_instructions", {})):
         raise ValueError("Allowed Qwen3 emotions and instructions do not match.")
-    if "cinematic_excited" in allowed or "cinematic_excited" in config.get("blocked_emotions", []):
-        raise ValueError("Cinematic-excited delivery is prohibited.")
+    blocked = {str(item).casefold() for item in config.get("blocked_emotions", [])}
+    if "cinematic_excited" in allowed or "excited" in allowed:
+        raise ValueError("A prohibited excited delivery cannot be enabled.")
+    if "cinematic_excited" not in blocked:
+        raise ValueError("Cinematic-excited delivery must remain explicitly blocked.")
     return config
 
 
