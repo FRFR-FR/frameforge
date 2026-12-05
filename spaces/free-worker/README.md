@@ -11,9 +11,9 @@ pinned: false
 
 # Frameforge ZeroGPU worker
 
-This directory is a deployable Hugging Face Gradio Space template. Upload the
-contents of this directory to a new Hugging Face Space configured for Gradio
-and ZeroGPU.
+This directory is deployed automatically by the Frameforge GitHub Actions
+workflow. The deployment script creates a **private** Gradio Space and uploads
+these files; only the Space owner and collaborators can access its app.
 
 ## API contract
 
@@ -30,16 +30,17 @@ VIDEO_MODEL_ID, but not every alternative will fit a free worker.
 
 ## Deploy
 
-1. Create a Hugging Face Gradio Space.
-2. In Space Settings → Hardware, select ZeroGPU.
-3. Upload app.py, requirements.txt, and this README.
-4. Wait for the Space to build and download model weights.
-5. Confirm both named endpoints appear in the Space's View API page.
-6. Set GitHub Actions variable HF_SPACE_ID to account-name/space-name.
-7. Add a Hugging Face read token as the GitHub Actions secret HF_TOKEN.
-   A token is needed to use your authenticated free-account quota (currently
-   5 GPU minutes/day). Without it, requests use the unauthenticated allowance
-   (currently 2 GPU minutes/day). Never paste the token into chat or commit it.
+1. Add GitHub Actions variable HF_SPACE_ID with value account-name/space-name.
+2. Add secret HF_TOKEN with a Hugging Face token that has write access to Spaces.
+3. Run the Deploy free AI worker workflow in GitHub Actions. It creates or
+   updates a private Gradio Space and uploads the worker files.
+4. In Space Settings → Hardware, select ZeroGPU.
+5. Wait for the Space to build and download the model weights.
+6. Confirm both named endpoints appear in the Space's View API page.
+
+The same token is used by the deployment workflow to upload files and by the
+generation workflow to authenticate requests to the private Space. Never paste
+the token into chat or commit it.
 
 ## Practical limits
 
