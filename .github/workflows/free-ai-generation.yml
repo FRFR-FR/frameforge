@@ -40,7 +40,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
 
       - name: Install lightweight client
         run: python -m pip install --upgrade pip gradio_client
@@ -65,11 +64,14 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_IMAGE_API_NAME: ${{ vars.HF_IMAGE_API_NAME }}
           HF_VIDEO_API_NAME: ${{ vars.HF_VIDEO_API_NAME }}
+          GENERATION_KIND: ${{ inputs.kind }}
+          GENERATION_PROMPT: ${{ inputs.prompt }}
+          GENERATION_SEED: ${{ inputs.seed }}
         run: |
           python tools/free_ai_generation/dispatch.py \
-            --kind "${{ inputs.kind }}" \
-            --prompt "${{ inputs.prompt }}" \
-            --seed "${{ inputs.seed }}" \
+            --kind "$GENERATION_KIND" \
+            --prompt "$GENERATION_PROMPT" \
+            --seed "$GENERATION_SEED" \
             --output-dir generated
 
       - name: Upload generated output
