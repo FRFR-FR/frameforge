@@ -3,6 +3,8 @@ import secrets
 import tempfile
 from pathlib import Path
 
+from PIL import Image
+
 import gradio as gr
 import spaces
 import torch
@@ -113,7 +115,7 @@ def generate_image(prompt: str, seed: int):
     if image.size != (IMAGE_WIDTH, IMAGE_HEIGHT):
         image = image.resize(
             (IMAGE_WIDTH, IMAGE_HEIGHT),
-            resample=__import__("PIL").Image.Resampling.LANCZOS,
+            resample=Image.Resampling.LANCZOS,
         )
 
     output_dir = Path(tempfile.mkdtemp(prefix="frameforge_image_"))
