@@ -14,8 +14,8 @@ on:
           - narration
           - render
       source_url:
-        description: URL to a creator-provided safe-only cut of the fan-made video
-        required: true
+        description: URL to a creator-provided safe-only cut of the fan-made video (required for render)
+        required: false
         type: string
 
 permissions:
@@ -158,6 +158,7 @@ jobs:
         if: inputs.operation == 'render'
         run: |
           set -euo pipefail
+          test -n "$SOURCE_URL" || { echo "A creator-provided safe-only cut URL is required; the uncut original is not imported."; exit 2; }
           mkdir -p build/the-grieving
           yt-dlp \
             --no-playlist \
