@@ -26,7 +26,7 @@ The viewer will learn what The Grieving is, how fan-made recreations helped the 
 ## Visual language
 
 - Horror tone comes from source footage, purposeful reframing, restrained sound design, pacing and contrast.
-- Main programme: only selected safe excerpts from the permissioned fan-made source, plus very brief official Gumball comparisons.
+- Main programme: only selected safe excerpts from a creator-provided safe-only cut of the fan-made source, plus very brief official Gumball comparisons. Do not ingest the uncut original upload.
 - No unrelated stock footage, no generated fake screenshots, no invented archive material and no fabricated claims.
 - Use moving footage throughout the main programme. No static chapter cards or title slides.
 - Do not repeat any exact source excerpt more than twice.
