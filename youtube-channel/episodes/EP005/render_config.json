@@ -1,0 +1,51 @@
+{
+  "episode": "EP005",
+  "title": "The Ocean's Hidden Water Factory: How Desalination Works",
+  "output": {
+    "container": "mp4",
+    "video_codec": "libx264",
+    "audio_codec": "aac",
+    "width": 1280,
+    "height": 720,
+    "aspect_ratio": "16:9",
+    "frame_rate_policy": "measure_runner_output; do_not_fake_or_force",
+    "max_encoded_intermediate_height": 720,
+    "pixel_format": "yuv420p",
+    "audio_sample_rate": 48000
+  },
+  "narration": {
+    "provider": "Kokoro",
+    "pipeline": "English",
+    "voice_id": "am_echo",
+    "wav_required": true,
+    "mp3_required": true,
+    "srt_required": true,
+    "fallback_policy": "No silent provider substitution; if Kokoro fails, stop audio approval and record exact error."
+  },
+  "editorial": {
+    "moving_relevant_broll_target_percent": [
+      75,
+      85
+    ],
+    "moving_relevant_broll_hard_minimum_percent": 70,
+    "explanatory_motion_graphics_percent": [
+      15,
+      25
+    ],
+    "diagram_only_cards_max_percent": 10,
+    "human_visual_review_required": true,
+    "rights_manifest_required": true,
+    "auto_publish": false
+  },
+  "qc": [
+    "ffprobe_streams_and_format",
+    "full_decode",
+    "audio_presence_and_duration",
+    "representative_frame_contact_sheet",
+    "freeze_and_duplicate_shot_detection",
+    "timeline_duration_broll_coverage",
+    "caption_timing_review",
+    "rights_manifest_completeness",
+    "human_release_approval"
+  ]
+}
