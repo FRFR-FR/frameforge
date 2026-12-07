@@ -63,18 +63,51 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install huggingface_hub gradio_client requests pillow numpy
 
-      - name: Validate the existing Hugging Face credentials without exposing them
+      - name: Resolve the existing Hugging Face Space using the configured API token
         run: |
           python - <<'PY'
           import os
           import re
-          space_id = os.environ.get("HF_SPACE_ID", "").strip()
+          from huggingface_hub import HfApi
+
           token = os.environ.get("HF_TOKEN", "").strip()
-          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*", space_id):
-              raise SystemExit("Missing or invalid Actions variable HF_SPACE_ID (expected owner/space-name).")
+          space_id = os.environ.get("HF_SPACE_ID", "").strip()
           if not token:
               raise SystemExit("Missing Actions secret HF_TOKEN.")
-          print("HF_SPACE_ID is configured; HF_TOKEN is present. Secret value was not printed.")
+
+          if not space_id:
+              api = HfApi(token=token)
+              identity = api.whoami()
+              owner = identity.get("name", "")
+              if not owner:
+                  raise SystemExit("Hugging Face token authenticated but returned no account name.")
+              owned_spaces = list(api.list_spaces(author=owner))
+              candidates = [
+                  item.id for item in owned_spaces
+                  if "frameforge" in item.id.casefold() and "worker" in item.id.casefold()
+              ]
+              exact = [item for item in candidates if item.rsplit("/", 1)[-1].casefold() == "frameforge-free-worker"]
+              if len(exact) == 1:
+                  space_id = exact[0]
+              elif len(candidates) == 1:
+                  space_id = candidates[0]
+              elif len(candidates) == 0:
+                  raise SystemExit(
+                      "No existing Frameforge worker Space was discoverable with HF_TOKEN. "
+                      "Set the Actions variable or secret HF_SPACE_ID to the existing Space's owner/name."
+                  )
+              else:
+                  raise SystemExit(
+                      "Multiple Frameforge worker Spaces were found; set HF_SPACE_ID explicitly to one of: "
+                      + ", ".join(sorted(candidates))
+                  )
+
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*", space_id):
+              raise SystemExit("Resolved HF_SPACE_ID is invalid; expected owner/space-name.")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"HF_SPACE_ID={space_id}\\n")
+          print(f"Resolved existing Hugging Face Space: {space_id}")
+          print("HF_TOKEN was present and was not printed.")
           PY
 
       - name: Compile worker and API client
