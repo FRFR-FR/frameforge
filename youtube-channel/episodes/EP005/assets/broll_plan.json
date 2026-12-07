@@ -1,0 +1,25 @@
+{
+  "episode": "EP005",
+  "policy": {
+    "download_sequentially": true,
+    "minimum_candidate_count": 0,
+    "no_bulk_scraping": true,
+    "human_review_required": true,
+    "minimum_relevant_moving_broll_percent": 70,
+    "target_relevant_moving_broll_percent": [75, 85],
+    "context_footage_must_be_labelled": true,
+    "never_mislabel_wastewater_as_desalination": true
+  },
+  "beats": [
+    {"id":"01","query":"seawater desalination plant ocean intake moving footage","fallback":"coastal desalination facility intake pumping station","visual_gate":"Must show an identified seawater intake or clearly label as generic coast context"},
+    {"id":"02","query":"desalination plant intake screens seawater pumps","fallback":"industrial seawater intake filtration screen","visual_gate":"Must show intake or screen operation"},
+    {"id":"03","query":"seawater desalination pretreatment filtration plant operating","fallback":"reverse osmosis pretreatment filter skid operating","visual_gate":"Do not substitute generic sewage treatment"},
+    {"id":"04","query":"seawater reverse osmosis high pressure pump hall","fallback":"industrial high pressure water pump room","visual_gate":"Generic pump room must be labelled illustrative context"},
+    {"id":"05","query":"reverse osmosis desalination membrane pressure vessel installation","fallback":"spiral wound RO membrane element maintenance","visual_gate":"Membrane element or clearly identified RO equipment"},
+    {"id":"06","query":"isobaric energy recovery device seawater desalination video","fallback":"reverse osmosis pressure exchanger equipment","visual_gate":"Must depict energy recovery equipment, not generic rotating machinery"},
+    {"id":"07","query":"desalination plant control room operators instrumentation","fallback":"water treatment plant operator control room","visual_gate":"Context footage only unless facility is identified as desalination"},
+    {"id":"08","query":"desalinated water remineralisation calcite contactor disinfection plant","fallback":"potable water post treatment process","visual_gate":"Do not imply all plants use same post-treatment"},
+    {"id":"09","query":"desalination brine outfall diffuser monitoring underwater","fallback":"identified desalination concentrate discharge environmental monitoring","visual_gate":"No generic ocean footage presented as a specific outfall"},
+    {"id":"10","query":"desalination plant finished water storage distribution pumping","fallback":"municipal drinking water pumping station reservoir","visual_gate":"Generic distribution footage labelled context"}
+  ]
+}
