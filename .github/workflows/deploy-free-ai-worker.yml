@@ -28,6 +28,6 @@ jobs:
 
       - name: Deploy worker to Hugging Face
         env:
-          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID || secrets.HF_SPACE_ID }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python tools/free_ai_generation/deploy_worker.py
