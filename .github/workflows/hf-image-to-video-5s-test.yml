@@ -1,0 +1,208 @@
+name: Frameforge — Hugging Face 5-second image-to-video test
+
+on:
+  push:
+    branches:
+      - ai-generation-free-gpu
+    paths:
+      - "spaces/free-worker/**"
+      - "tools/free_ai_generation/**"
+      - ".github/workflows/hf-image-to-video-5s-test.yml"
+  workflow_dispatch:
+    inputs:
+      image_url:
+        description: Public URL of the starting image (defaults to the official Hugging Face example)
+        required: false
+        type: string
+      prompt:
+        description: Motion-only instruction
+        required: false
+        type: string
+        default: "Animate the subject with a small natural head turn and subtle arm movement. Preserve the exact appearance, clothing, proportions and background from the starting image. Keep the camera locked, with no cuts, zooms, captions or overlays."
+      seed:
+        description: Reproducible seed
+        required: false
+        type: string
+        default: "42"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frameforge-hf-image-to-video-test
+  cancel-in-progress: false
+
+jobs:
+  image-to-video:
+    name: Deploy existing HF worker and render one 5-second I2V test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_IMAGE_TO_VIDEO_API_NAME: ${{ vars.HF_IMAGE_TO_VIDEO_API_NAME }}
+      INPUT_IMAGE_URL: ${{ inputs.image_url || 'https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/diffusers/astronaut.jpg' }}
+      MOTION_PROMPT: ${{ inputs.prompt || 'Animate the subject with a small natural head turn and subtle arm movement. Preserve the exact appearance, clothing, proportions and background from the starting image. Keep the camera locked, with no cuts, zooms, captions or overlays.' }}
+      GENERATION_SEED: ${{ inputs.seed || '42' }}
+
+    steps:
+      - name: Check out the existing Frameforge HF setup
+        uses: actions/checkout@v4
+        with:
+          ref: ai-generation-free-gpu
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and lightweight API client dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install huggingface_hub gradio_client requests pillow numpy
+
+      - name: Validate the existing Hugging Face credentials without exposing them
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          space_id = os.environ.get("HF_SPACE_ID", "").strip()
+          token = os.environ.get("HF_TOKEN", "").strip()
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*", space_id):
+              raise SystemExit("Missing or invalid Actions variable HF_SPACE_ID (expected owner/space-name).")
+          if not token:
+              raise SystemExit("Missing Actions secret HF_TOKEN.")
+          print("HF_SPACE_ID is configured; HF_TOKEN is present. Secret value was not printed.")
+          PY
+
+      - name: Compile worker and API client
+        run: |
+          python -m py_compile \
+            spaces/free-worker/app.py \
+            tools/free_ai_generation/dispatch.py \
+            tools/free_ai_generation/deploy_worker.py
+
+      - name: Download and validate the I2V starting frame
+        run: |
+          mkdir -p generated/input
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import requests
+          from PIL import Image
+          url = os.environ["INPUT_IMAGE_URL"].strip()
+          if not url.startswith("https://"):
+              raise SystemExit("image_url must use HTTPS.")
+          response = requests.get(url, timeout=60)
+          response.raise_for_status()
+          content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+          if not content_type.startswith("image/"):
+              raise SystemExit(f"Input URL did not return an image (content type: {content_type or 'unknown'}).")
+          if not response.content or len(response.content) > 20 * 1024 * 1024:
+              raise SystemExit("Input image must be non-empty and no larger than 20 MB.")
+          path = Path("generated/input/starting-image.jpg")
+          path.write_bytes(response.content)
+          with Image.open(path) as im:
+              im.verify()
+          print(f"Starting image downloaded and validated: {len(response.content):,} bytes")
+          PY
+
+      - name: Deploy updated worker to the existing private Hugging Face Space
+        run: python tools/free_ai_generation/deploy_worker.py
+
+      - name: Wait for the Hugging Face Space to become ready
+        timeout-minutes: 150
+        run: |
+          python - <<'PY'
+          import os, time
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space_id = os.environ["HF_SPACE_ID"]
+          deadline = time.monotonic() + 150 * 60
+          previous = None
+          while time.monotonic() < deadline:
+              runtime = api.get_space_runtime(repo_id=space_id)
+              stage = getattr(runtime, "stage", "UNKNOWN")
+              stage = getattr(stage, "value", stage)
+              stage = str(stage)
+              if stage != previous:
+                  print(f"Hugging Face Space stage: {stage}")
+                  previous = stage
+              if stage.upper() == "RUNNING":
+                  print("Hugging Face Space is running.")
+                  break
+              if "ERROR" in stage.upper():
+                  raise SystemExit(f"Hugging Face Space entered {stage}; inspect its Space build/runtime logs.")
+              time.sleep(30)
+          else:
+              raise SystemExit("Hugging Face Space did not reach RUNNING within 150 minutes.")
+          PY
+
+      - name: Call the existing Gradio API for image-to-video generation
+        run: |
+          python tools/free_ai_generation/dispatch.py \
+            --image generated/input/starting-image \
+            --prompt "$MOTION_PROMPT" \
+            --seed "$GENERATION_SEED" \
+            --output-dir generated
+
+      - name: Verify MP4 duration, dimensions and actual motion
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image, ImageChops
+          video = Path("generated/frameforge-image-to-video.mp4")
+          if not video.is_file() or video.stat().st_size < 100_000:
+              raise SystemExit("Generated MP4 is missing or implausibly small.")
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)],
+              check=True, capture_output=True, text=True
+          )
+          data = json.loads(probe.stdout)
+          stream = next((s for s in data["streams"] if s.get("codec_type") == "video"), None)
+          if not stream:
+              raise SystemExit("MP4 contains no video stream.")
+          duration = float(data["format"]["duration"])
+          try:
+              frames = int(stream.get("nb_frames", 0) or 0)
+          except (TypeError, ValueError):
+              frames = 0
+          width, height = int(stream["width"]), int(stream["height"])
+          if not 4.8 <= duration <= 5.4:
+              raise SystemExit(f"Expected approximately five seconds, got {duration:.3f}s.")
+          if frames not in (0, 81):
+              raise SystemExit(f"Expected 81 frames (or omitted frame metadata), got {frames}.")
+          if width < 640 or height < 360:
+              raise SystemExit(f"Generated frame resolution is unexpectedly small: {width}x{height}.")
+          extracted=[]
+          for i, seconds in enumerate((0.0, 2.5, 5.0)):
+              target=Path(f"generated/qa_frame_{i}.png")
+              subprocess.run(
+                  ["ffmpeg","-y","-ss",str(seconds),"-i",str(video),"-frames:v","1",str(target)],
+                  check=True, capture_output=True
+              )
+              extracted.append(Image.open(target).convert("RGB"))
+          diffs=[]
+          for a,b in zip(extracted,extracted[1:]):
+              aa=np.asarray(a,dtype=np.float32)
+              bb=np.asarray(b,dtype=np.float32)
+              diffs.append(float(np.abs(aa-bb).mean()))
+          if max(diffs) < 0.35:
+              raise SystemExit(f"Video appears frozen; frame mean differences={diffs}")
+          print(f"PASS: {duration:.3f}s, {frames or 'frame count unavailable'} frames, {width}x{height}")
+          print(f"Motion check passed; sampled mean pixel differences={diffs}")
+          print(f"MP4 size: {video.stat().st_size:,} bytes")
+          PY
+
+      - name: Upload the MP4 and QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frameforge-huggingface-i2v-5s
+          path: generated/
+          if-no-files-found: warn
+          retention-days: 14

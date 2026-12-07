@@ -1,17 +1,14 @@
-name: Free AI generation
+name: Free AI image-to-video generation
 
 on:
   workflow_dispatch:
     inputs:
-      kind:
-        description: Generate an image or a short video
+      image_url:
+        description: HTTPS URL of the starting image
         required: true
-        type: choice
-        options:
-          - image
-          - video
+        type: string
       prompt:
-        description: Detailed generation prompt
+        description: Describe the character movement; preserve the source image
         required: true
         type: string
       seed:
@@ -33,19 +30,21 @@ concurrency:
 jobs:
   generate:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issues' && startsWith(github.event.issue.title, '[AI-GENERATE]') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) }}
-    name: Remote image/video generation
+    name: Image-to-video generation through the existing Hugging Face Space
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 300
     steps:
-      - name: Check out repository
+      - name: Check out Frameforge
         uses: actions/checkout@v4
+        with:
+          ref: ai-generation-free-gpu
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install lightweight client
+      - name: Install the lightweight Gradio API client
         run: python -m pip install --upgrade pip gradio_client
 
       - name: Parse chat request from issue
@@ -54,20 +53,16 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           python - <<'PY'
-          import json
-          import os
-          import uuid
-
+          import json, os, uuid
           try:
               payload = json.loads(os.environ.get("ISSUE_BODY", ""))
           except json.JSONDecodeError as exc:
               raise SystemExit(f"Issue body must be raw JSON: {exc}")
-
-          kind = str(payload.get("kind", "")).strip().lower()
+          image_url = str(payload.get("image_url", "")).strip()
           prompt = str(payload.get("prompt", "")).strip()
           seed = str(payload.get("seed", -1))
-          if kind not in {"image", "video"}:
-              raise SystemExit("kind must be image or video")
+          if not image_url.startswith("https://"):
+              raise SystemExit("image_url must be an HTTPS URL")
           if not prompt or len(prompt) > 1200:
               raise SystemExit("prompt must contain 1 to 1,200 characters")
           try:
@@ -76,10 +71,9 @@ jobs:
               raise SystemExit("seed must be -1 or a non-negative integer")
           if int(seed) < -1:
               raise SystemExit("seed must be -1 or a non-negative integer")
-
-          delimiter = "__FRAMEFORGE_PROMPT_" + uuid.uuid4().hex + "__"
+          delimiter = "__FRAMEFORGE_VALUE_" + uuid.uuid4().hex + "__"
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"GENERATION_KIND={kind}\n")
+              env.write(f"GENERATION_IMAGE_URL={image_url}\n")
               env.write(f"GENERATION_SEED={seed}\n")
               env.write(f"GENERATION_PROMPT<<{delimiter}\n{prompt}\n{delimiter}\n")
           PY
@@ -87,19 +81,17 @@ jobs:
       - name: Parse manual workflow inputs
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
-          RAW_KIND: ${{ inputs.kind }}
+          RAW_IMAGE_URL: ${{ inputs.image_url }}
           RAW_PROMPT: ${{ inputs.prompt }}
           RAW_SEED: ${{ inputs.seed }}
         run: |
           python - <<'PY'
-          import os
-          import uuid
-
-          kind = os.environ.get("RAW_KIND", "").strip().lower()
+          import os, uuid
+          image_url = os.environ.get("RAW_IMAGE_URL", "").strip()
           prompt = os.environ.get("RAW_PROMPT", "").strip()
           seed = os.environ.get("RAW_SEED", "-1").strip() or "-1"
-          if kind not in {"image", "video"}:
-              raise SystemExit("kind must be image or video")
+          if not image_url.startswith("https://"):
+              raise SystemExit("image_url must be an HTTPS URL")
           if not prompt or len(prompt) > 1200:
               raise SystemExit("prompt must contain 1 to 1,200 characters")
           try:
@@ -108,51 +100,49 @@ jobs:
               raise SystemExit("seed must be -1 or a non-negative integer")
           if int(seed) < -1:
               raise SystemExit("seed must be -1 or a non-negative integer")
-
-          delimiter = "__FRAMEFORGE_PROMPT_" + uuid.uuid4().hex + "__"
+          delimiter = "__FRAMEFORGE_VALUE_" + uuid.uuid4().hex + "__"
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"GENERATION_KIND={kind}\n")
+              env.write(f"GENERATION_IMAGE_URL={image_url}\n")
               env.write(f"GENERATION_SEED={seed}\n")
               env.write(f"GENERATION_PROMPT<<{delimiter}\n{prompt}\n{delimiter}\n")
           PY
 
-      - name: Validate remote worker configuration
-        env:
-          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
-        run: |
-          python - <<'PY'
-          import os
-          value = os.environ.get("HF_SPACE_ID", "").strip()
-          if not value or "/" not in value:
-              raise SystemExit(
-                  "Missing Actions variable HF_SPACE_ID. Set it to owner/space-name."
-              )
-          print(f"Configured remote Space: {value}")
-          PY
-
-      - name: Generate remotely
+      - name: Validate existing Hugging Face configuration
         env:
           HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_IMAGE_API_NAME: ${{ vars.HF_IMAGE_API_NAME }}
-          HF_VIDEO_API_NAME: ${{ vars.HF_VIDEO_API_NAME }}
+        run: |
+          python - <<'PY'
+          import os
+          if "/" not in os.environ.get("HF_SPACE_ID", ""):
+              raise SystemExit("Missing Actions variable HF_SPACE_ID (owner/space-name).")
+          if not os.environ.get("HF_TOKEN", "").strip():
+              raise SystemExit("Missing Actions secret HF_TOKEN.")
+          print("Existing HF Space ID and token are configured; token value was not printed.")
+          PY
+
+      - name: Call the existing Hugging Face Gradio API
+        env:
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_IMAGE_TO_VIDEO_API_NAME: ${{ vars.HF_IMAGE_TO_VIDEO_API_NAME }}
         run: |
           python tools/free_ai_generation/dispatch.py \
-            --kind "$GENERATION_KIND" \
+            --image-url "$GENERATION_IMAGE_URL" \
             --prompt "$GENERATION_PROMPT" \
             --seed "$GENERATION_SEED" \
             --output-dir generated
 
-      - name: Upload generated output
+      - name: Upload generated video and metadata
         id: upload
         uses: actions/upload-artifact@v4
         with:
-          name: frameforge-generation-${{ github.run_number }}
+          name: frameforge-image-to-video-${{ github.run_number }}
           path: generated/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
 
-      - name: Post result link to the originating chat request
+      - name: Post result link to the originating request
         if: ${{ github.event_name == 'issues' && success() }}
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -160,5 +150,5 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          BODY="Generation completed. [Download the generated files]($ARTIFACT_URL). [View the workflow run]($RUN_URL). The artifact expires after seven days."
+          BODY="Image-to-video generation completed. [Download the generated video]($ARTIFACT_URL). [View the workflow run]($RUN_URL). The artifact expires after fourteen days."
           gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" --field body="$BODY"

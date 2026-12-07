@@ -1,68 +1,70 @@
+"""Private Hugging Face ZeroGPU image-to-video worker for Frameforge.
+
+The model is loaded from the public Wan repository, while this app is deployed
+to the existing private Gradio Space using the repository's HF_SPACE_ID/HF_TOKEN.
+"""
 import os
 import secrets
 import tempfile
 from pathlib import Path
 
-from PIL import Image
-
 import gradio as gr
 import spaces
 import torch
-from diffusers import AutoModel, AutoPipelineForText2Image, WanPipeline
+from PIL import Image, ImageOps
+from diffusers import AutoModel, AutoencoderKLWan, WanImageToVideoPipeline
 from diffusers.hooks.group_offloading import apply_group_offloading
 from diffusers.utils import export_to_video
-from transformers import UMT5EncoderModel
+from transformers import CLIPVisionModel, UMT5EncoderModel
 
-IMAGE_WIDTH = 1280
-IMAGE_HEIGHT = 720
-VIDEO_WIDTH = 1280
-VIDEO_HEIGHT = 720
+MODEL_ID = os.getenv(
+    "IMAGE_TO_VIDEO_MODEL_ID",
+    "Wan-AI/Wan2.1-I2V-14B-720P-Diffusers",
+)
+OUTPUT_AREA = 1280 * 720
 VIDEO_FPS = 16
-VIDEO_FRAMES = 17  # About 1.06 seconds at 16 fps; keep the free-tier job bounded.
+VIDEO_FRAMES = 81  # Wan frame constraint: 4n+1; 81 frames = 5.06 seconds.
+GPU_TIME_LIMIT_SECONDS = 240
 
-IMAGE_MODEL_ID = os.getenv(
-    "IMAGE_MODEL_ID", "stabilityai/stable-diffusion-xl-base-1.0"
-)
-VIDEO_MODEL_ID = os.getenv(
-    "VIDEO_MODEL_ID", "Wan-AI/Wan2.1-T2V-14B-Diffusers"
-)
-
-# SDXL Base is used at the requested 16:9 output size, not at 512x512.
-image_pipe = AutoPipelineForText2Image.from_pretrained(
-    IMAGE_MODEL_ID,
-    torch_dtype=torch.float16,
-    variant="fp16",
-)
-image_pipe.to("cuda")
-image_pipe.enable_vae_slicing()
-image_pipe.enable_vae_tiling()
-
-# Wan 2.1 T2V-14B is the Wan 2.1 text-to-video model documented for native 720p.
-# Group offloading reduces peak VRAM demand on ZeroGPU's 48 GB "large" allocation.
+# Load the full image-to-video model on the existing Space. The transformer,
+# text encoder and vision encoder are group-offloaded to lower peak VRAM use.
 text_encoder = UMT5EncoderModel.from_pretrained(
-    VIDEO_MODEL_ID,
+    MODEL_ID,
     subfolder="text_encoder",
     torch_dtype=torch.bfloat16,
 )
-vae = AutoModel.from_pretrained(
-    VIDEO_MODEL_ID,
+image_encoder = CLIPVisionModel.from_pretrained(
+    MODEL_ID,
+    subfolder="image_encoder",
+    torch_dtype=torch.float32,
+)
+vae = AutoencoderKLWan.from_pretrained(
+    MODEL_ID,
     subfolder="vae",
     torch_dtype=torch.float32,
 )
 transformer = AutoModel.from_pretrained(
-    VIDEO_MODEL_ID,
+    MODEL_ID,
     subfolder="transformer",
     torch_dtype=torch.bfloat16,
 )
 
 onload_device = torch.device("cuda")
 offload_device = torch.device("cpu")
+
 apply_group_offloading(
     text_encoder,
     onload_device=onload_device,
     offload_device=offload_device,
     offload_type="block_level",
     num_blocks_per_group=4,
+)
+apply_group_offloading(
+    image_encoder,
+    onload_device=onload_device,
+    offload_device=offload_device,
+    offload_type="block_level",
+    num_blocks_per_group=2,
 )
 transformer.enable_group_offload(
     onload_device=onload_device,
@@ -71,11 +73,12 @@ transformer.enable_group_offload(
     use_stream=True,
 )
 
-video_pipe = WanPipeline.from_pretrained(
-    VIDEO_MODEL_ID,
+video_pipe = WanImageToVideoPipeline.from_pretrained(
+    MODEL_ID,
+    text_encoder=text_encoder,
+    image_encoder=image_encoder,
     vae=vae,
     transformer=transformer,
-    text_encoder=text_encoder,
     torch_dtype=torch.bfloat16,
 )
 video_pipe.to("cuda")
@@ -86,7 +89,7 @@ video_pipe.vae.enable_tiling()
 def _validate(prompt: str, seed: int) -> tuple[str, int]:
     prompt = (prompt or "").strip()
     if not prompt:
-        raise gr.Error("Enter a prompt before starting generation.")
+        raise gr.Error("Enter a motion prompt.")
     if len(prompt) > 1200:
         raise gr.Error("Keep prompts to 1,200 characters or fewer.")
     seed = int(seed)
@@ -97,94 +100,81 @@ def _validate(prompt: str, seed: int) -> tuple[str, int]:
     return prompt, seed
 
 
-@spaces.GPU(duration=90)
-def generate_image(prompt: str, seed: int):
+def _fit_input_image(image_path: str):
+    if not image_path or not Path(image_path).is_file():
+        raise gr.Error("Upload a valid starting image.")
+    with Image.open(image_path) as source:
+        image = ImageOps.exif_transpose(source).convert("RGB")
+
+    if image.width < 64 or image.height < 64:
+        raise gr.Error("The starting image must be at least 64×64 pixels.")
+
+    aspect_ratio = image.height / image.width
+    patch = video_pipe.vae_scale_factor_spatial * video_pipe.transformer.config.patch_size[1]
+    height = max(patch, round((OUTPUT_AREA * aspect_ratio) ** 0.5) // patch * patch)
+    width = max(patch, round((OUTPUT_AREA / aspect_ratio) ** 0.5) // patch * patch)
+    image = image.resize((width, height), resample=Image.Resampling.LANCZOS)
+    return image, height, width
+
+
+@spaces.GPU(duration=GPU_TIME_LIMIT_SECONDS)
+def generate_video_from_image(image_path: str, prompt: str, seed: int):
     prompt, seed = _validate(prompt, seed)
+    image, height, width = _fit_input_image(image_path)
     generator = torch.Generator(device="cuda").manual_seed(seed)
-    image = image_pipe(
-        prompt=prompt,
-        height=IMAGE_HEIGHT,
-        width=IMAGE_WIDTH,
-        num_inference_steps=25,
-        guidance_scale=5.5,
-        generator=generator,
-    ).images[0]
 
-    # Enforce exact 1280x720 delivery dimensions if a pipeline version rounds
-    # the requested dimensions to its internal latent grid.
-    if image.size != (IMAGE_WIDTH, IMAGE_HEIGHT):
-        image = image.resize(
-            (IMAGE_WIDTH, IMAGE_HEIGHT),
-            resample=Image.Resampling.LANCZOS,
-        )
-
-    output_dir = Path(tempfile.mkdtemp(prefix="frameforge_image_"))
-    output_path = output_dir / f"image_{seed}_1280x720.png"
-    image.convert("RGB").save(output_path, format="PNG")
-    return str(output_path)
-
-
-@spaces.GPU(duration=240)
-def generate_video(prompt: str, seed: int):
-    prompt, seed = _validate(prompt, seed)
-    generator = torch.Generator(device="cuda").manual_seed(seed)
     result = video_pipe(
+        image=image,
         prompt=prompt,
         negative_prompt=(
-            "text, captions, subtitles, watermark, logo, low quality, "
-            "blurry, distorted motion, frozen subject"
+            "frozen subject, still image, no movement, flicker, jitter, "
+            "morphing, identity change, duplicate people, extra limbs, "
+            "deformed hands, distorted faces, warped background, camera shake, "
+            "text, captions, subtitles, watermark, logo, blurry, low quality"
         ),
-        height=VIDEO_HEIGHT,
-        width=VIDEO_WIDTH,
+        height=height,
+        width=width,
         num_frames=VIDEO_FRAMES,
-        num_inference_steps=12,
+        num_inference_steps=8,
         guidance_scale=5.0,
         generator=generator,
     )
     frames = result.frames[0]
 
-    output_dir = Path(tempfile.mkdtemp(prefix="frameforge_video_"))
-    output_path = output_dir / f"video_{seed}_1280x720.mp4"
+    output_dir = Path(tempfile.mkdtemp(prefix="frameforge_i2v_"))
+    output_path = output_dir / f"image_to_video_{seed}_{width}x{height}.mp4"
     export_to_video(frames, str(output_path), fps=VIDEO_FPS)
     return str(output_path)
 
 
-with gr.Blocks(title="Frameforge 720p Image and Video Worker") as demo:
+with gr.Blocks(title="Frameforge 720p Image-to-Video Animator") as demo:
     gr.Markdown(
-        "# Frameforge 720p image and video worker\n"
-        "Images: 1280×720. Videos: native 1280×720, approximately 1.06 seconds "
-        "per generation. Free GPU availability and quotas are controlled by Hugging Face."
+        "# Frameforge image-to-video animator\n"
+        "Upload a starting frame and describe only the motion. "
+        "The worker preserves the source composition as the generation reference "
+        "and returns an approximately five-second MP4."
     )
-    with gr.Tab("720p Image"):
-        image_prompt = gr.Textbox(
-            label="Prompt",
-            lines=4,
-            placeholder="Describe the image...",
-        )
-        image_seed = gr.Number(label="Seed (-1 = random)", value=-1, precision=0)
-        image_button = gr.Button("Generate 720p image")
-        image_output = gr.Image(label="1280×720 PNG", type="filepath")
-        image_button.click(
-            fn=generate_image,
-            inputs=[image_prompt, image_seed],
-            outputs=image_output,
-            api_name="generate_image",
-        )
+    source_image = gr.Image(
+        label="Starting image",
+        type="filepath",
+        sources=["upload"],
+    )
+    motion_prompt = gr.Textbox(
+        label="Motion prompt",
+        lines=4,
+        placeholder=(
+            "Only the characters move naturally; preserve their appearance, "
+            "clothing, positions and the original background. Keep the camera fixed."
+        ),
+    )
+    seed_input = gr.Number(label="Seed (-1 = random)", value=-1, precision=0)
+    generate_button = gr.Button("Animate image")
+    video_output = gr.Video(label="Approximately 5-second MP4", format="mp4")
+    generate_button.click(
+        fn=generate_video_from_image,
+        inputs=[source_image, motion_prompt, seed_input],
+        outputs=video_output,
+        api_name="generate_video_from_image",
+    )
 
-    with gr.Tab("720p Video"):
-        video_prompt = gr.Textbox(
-            label="Prompt",
-            lines=4,
-            placeholder="Describe a short moving scene...",
-        )
-        video_seed = gr.Number(label="Seed (-1 = random)", value=-1, precision=0)
-        video_button = gr.Button("Generate 720p video")
-        video_output = gr.Video(label="1280×720 MP4")
-        video_button.click(
-            fn=generate_video,
-            inputs=[video_prompt, video_seed],
-            outputs=video_output,
-            api_name="generate_video",
-        )
-
-demo.queue(max_size=2, default_concurrency_limit=1).launch(show_error=True)
+demo.queue(max_size=1, default_concurrency_limit=1).launch(show_error=True)
