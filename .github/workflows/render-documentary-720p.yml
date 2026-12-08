@@ -98,9 +98,17 @@ jobs:
           if [ -n "$REQUESTED" ]; then
             EPISODE_DIR="$REQUESTED"
           else
-            EPISODE_DIR="$(find youtube-channel/episodes -mindepth 2 -maxdepth 2 -name render_episode.py -printf '%h\n' | sort -V | tail -n 1)"
+            LATEST_EPISODE_DIR="$(find youtube-channel/episodes -mindepth 1 -maxdepth 1 -type d -name 'EP[0-9][0-9][0-9]' -printf '%f\n' | sort -V | tail -n 1)"
+            test -n "$LATEST_EPISODE_DIR" || { echo "::error::No EP### directory exists."; exit 1; }
+            EPISODE_DIR="youtube-channel/episodes/$LATEST_EPISODE_DIR"
+            if [ ! -f "$EPISODE_DIR/render_episode.py" ] || [ ! -f "$EPISODE_DIR/narration.md" ]; then
+              echo "::error::Latest episode is $LATEST_EPISODE_DIR but its render package is incomplete. Refusing to silently render an older episode."
+              echo "::error::Complete $EPISODE_DIR/render_episode.py and $EPISODE_DIR/narration.md, or explicitly dispatch an older episode directory."
+              exit 1
+            fi
           fi
-          test -n "$EPISODE_DIR" || { echo "::error::No episode folder containing render_episode.py was found."; exit 1; }
+          test -d "$EPISODE_DIR" || { echo "::error::Requested episode directory does not exist: $EPISODE_DIR"; exit 1; }
+          test -f "$EPISODE_DIR/render_episode.py" || { echo "::error::Missing render_episode.py in $EPISODE_DIR"; exit 1; }
           test -f "$EPISODE_DIR/narration.md" || { echo "::error::Missing narration.md in $EPISODE_DIR"; exit 1; }
           echo "dir=$EPISODE_DIR" >> "$GITHUB_OUTPUT"
           echo "artifact_name=$(basename "$EPISODE_DIR")" >> "$GITHUB_OUTPUT"
