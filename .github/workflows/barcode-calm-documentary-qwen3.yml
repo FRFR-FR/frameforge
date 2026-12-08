@@ -1,0 +1,175 @@
+name: FrameForge — Barcode Calm Documentary TTS
+run-name: Barcode narration — Qwen3 VoiceDesign Calm Documentary (30s)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/barcode-calm-documentary-qwen3.yml"
+      - "audio_requests/barcode_30s_narration_qwen3.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ff-barcode-qwen3-calm-documentary
+  cancel-in-progress: false
+
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      HUGGINGFACE_HUB_CACHE: ${{ github.workspace }}/.cache/huggingface/hub
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: frameforge-qwen3-voicedesign-1.7b-cpu-v1
+
+      - name: Install FFmpeg and Qwen3-TTS CPU runtime
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile numpy
+
+      - name: Generate Calm Documentary narration with the original VoiceDesign prompt
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from qwen_tts import Qwen3TTSModel
+
+          model_id = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+          instruction = (
+              "Create an original adult English-speaking male voice with a smooth, "
+              "resonant mid-low baritone and precise neutral American pronunciation. "
+              "Use a calm, measured, nearly monotone documentary delivery, steady "
+              "rhythm, minimal pitch variation and restrained emphasis. Sound clear "
+              "and credible."
+          )
+          source = Path("audio_requests/barcode_30s_narration_qwen3.txt")
+          out = Path("build/barcode-qwen3-calm-documentary")
+          out.mkdir(parents=True, exist_ok=True)
+          text = source.read_text(encoding="utf-8").strip()
+          if len(text) < 100:
+              raise SystemExit("Narration input is missing or unexpectedly short.")
+
+          torch.set_num_threads(4)
+          torch.set_grad_enabled(False)
+          print(f"Loading {model_id} on CPU.", flush=True)
+          model = Qwen3TTSModel.from_pretrained(
+              model_id, device_map="cpu", dtype=torch.float32
+          )
+          print("Generating Calm Documentary voice design...", flush=True)
+          wavs, sample_rate = model.generate_voice_design(
+              text=text, language="English", instruct=instruction
+          )
+          if not wavs:
+              raise SystemExit("Qwen3 returned no audio.")
+          audio = np.asarray(wavs[0], dtype=np.float32).reshape(-1)
+          if not audio.size or not np.isfinite(audio).all():
+              raise SystemExit("Qwen3 returned invalid audio samples.")
+
+          raw_wav = out / "barcode-narration-raw.wav"
+          sf.write(raw_wav, audio, int(sample_rate), subtype="PCM_16")
+          raw_seconds = len(audio) / int(sample_rate)
+          target_seconds = 30.0
+          atempo = raw_seconds / target_seconds
+          if not 0.80 <= atempo <= 1.25:
+              raise SystemExit(
+                  f"Natural pacing guard: model produced {raw_seconds:.2f}s; "
+                  f"refusing a time adjustment factor of {atempo:.3f}."
+              )
+
+          audio_filter = (
+              f"atempo={atempo:.8f},"
+              "loudnorm=I=-16:TP=-1.5:LRA=11,"
+              "apad=pad_dur=2,atrim=duration=30"
+          )
+          wav_out = out / "barcode-narration-calm-documentary-30s.wav"
+          mp3_out = out / "barcode-narration-calm-documentary-30s.mp3"
+          common = [
+              "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+              "-i", str(raw_wav), "-af", audio_filter,
+              "-ar", "24000", "-ac", "1"
+          ]
+          subprocess.run(
+              common + ["-c:a", "pcm_s16le", str(wav_out)], check=True
+          )
+          subprocess.run(
+              common + ["-c:a", "libmp3lame", "-b:a", "192k", str(mp3_out)],
+              check=True
+          )
+
+          def probe(path):
+              data = json.loads(subprocess.check_output([
+                  "ffprobe", "-v", "error", "-show_entries",
+                  "format=duration,size", "-of", "json", str(path)
+              ], text=True))["format"]
+              return {"duration_seconds": float(data["duration"]),
+                      "size_bytes": int(data.get("size", 0))}
+
+          wav_meta, mp3_meta = probe(wav_out), probe(mp3_out)
+          for name, meta in (("WAV", wav_meta), ("MP3", mp3_meta)):
+              if meta["size_bytes"] < 10000 or abs(meta["duration_seconds"] - 30.0) > 0.08:
+                  raise SystemExit(f"{name} verification failed: {meta}")
+
+          manifest = {
+              "status": "verified",
+              "model_id": model_id,
+              "model_mode": "VoiceDesign",
+              "voice_profile": "Calm Documentary Voice — Neutral / Monotone",
+              "voice_design_instruction": instruction,
+              "language": "English",
+              "target_duration_seconds": 30,
+              "model_generated_duration_seconds": round(raw_seconds, 3),
+              "time_adjustment_factor": round(atempo, 5),
+              "sample_rate_hz": 24000,
+              "channels": 1,
+              "mp3_bitrate": "192 kbps",
+              "source_text": str(source),
+              "outputs": {
+                  "wav": {"file": wav_out.name, **wav_meta},
+                  "mp3": {"file": mp3_out.name, **mp3_meta}
+              }
+          }
+          (out / "audio-delivery-report.json").write_text(
+              json.dumps(manifest, indent=2), encoding="utf-8"
+          )
+          print(json.dumps(manifest, indent=2), flush=True)
+          PY
+
+      - name: Upload verified narration
+        uses: actions/upload-artifact@v4
+        with:
+          name: Barcode-Qwen3-VoiceDesign-Calm-Documentary-30s
+          path: |
+            build/barcode-qwen3-calm-documentary/barcode-narration-calm-documentary-30s.mp3
+            build/barcode-qwen3-calm-documentary/barcode-narration-calm-documentary-30s.wav
+            build/barcode-qwen3-calm-documentary/barcode-narration-raw.wav
+            build/barcode-qwen3-calm-documentary/audio-delivery-report.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
