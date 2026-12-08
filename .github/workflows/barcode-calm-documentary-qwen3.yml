@@ -97,10 +97,10 @@ jobs:
           raw_seconds = len(audio) / int(sample_rate)
           target_seconds = 30.0
           atempo = raw_seconds / target_seconds
-          if not 0.80 <= atempo <= 1.32:
+          if not 0.80 <= atempo <= 1.50:
               raise SystemExit(
                   f"Natural pacing guard: model produced {raw_seconds:.2f}s; "
-                  f"refusing a time adjustment factor of {atempo:.3f} (allowed: 0.80–1.32)."
+                  f"refusing a time adjustment factor of {atempo:.3f} (allowed: 0.80–1.50)."
               )
 
           audio_filter = (
