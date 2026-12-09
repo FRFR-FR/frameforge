@@ -1,0 +1,123 @@
+name: FrameForge — Clock and Amazing-Man Qwen3 Neutral Documentary Narration
+run-name: Clock + Amazing-Man narration — Qwen3 VoiceDesign Neutral Documentary
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/clock-amazing-man-qwen3-neutral-documentary.yml"
+      - "tools/qwen3_voice_design_batch.py"
+      - "projects/the-clock-documentary/narration.txt"
+      - "projects/amazing-man-documentary/narration.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frameforge-clock-amazingman-qwen3-neutral-documentary
+  cancel-in-progress: false
+
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: \${{ github.workspace }}/.cache/huggingface
+      HUGGINGFACE_HUB_CACHE: \${{ github.workspace }}/.cache/huggingface/hub
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: frameforge-qwen3-voicedesign-1.7b-cpu-v1
+
+      - name: Install FFmpeg and Qwen3-TTS CPU runtime
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile numpy
+
+      - name: Validate scripts and renderer
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/qwen3_voice_design_batch.py
+          python - <<'PY'
+          from pathlib import Path
+          from tools.qwen3_voice_design_batch import extract_spoken_text, chunk_text
+          for key, source in (
+              ("the-clock", Path("projects/the-clock-documentary/narration.txt")),
+              ("amazing-man", Path("projects/amazing-man-documentary/narration.txt")),
+          ):
+              spoken = extract_spoken_text(source)
+              chunks = chunk_text(spoken)
+              assert len(spoken) > 1000 and chunks
+              assert "emotion:" not in spoken.lower()
+              print(f"{key}: {len(spoken)} spoken characters, {len(chunks)} chunks — PASS")
+          PY
+
+      - name: Generate both narrations with the approved Calm Documentary VoiceDesign
+        run: python tools/qwen3_voice_design_batch.py
+
+      - name: Verify both final MP3 and WAV files
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/clock-amazing-man-qwen3-neutral-documentary")
+          public = Path("audio_outputs/clock-amazing-man-qwen3-neutral-documentary")
+          report = json.loads((root / "delivery-report.json").read_text(encoding="utf-8"))
+          assert report["status"] == "verified"
+          assert set(report["narrations"]) == {"the-clock", "amazing-man"}
+          for key, item in report["narrations"].items():
+              for kind in ("wav", "mp3"):
+                  output = root / item["outputs"][kind]["file"]
+                  assert output.is_file() and output.stat().st_size > 10000, output
+              public_mp3 = public / item["outputs"]["mp3"]["file"]
+              assert public_mp3.is_file() and public_mp3.stat().st_size > 10000, public_mp3
+              assert item["outputs"]["mp3"]["duration_seconds"] > 20
+              print(f"{key}: MP3 {item['outputs']['mp3']['duration_seconds']} sec, "
+                    f"{item['outputs']['mp3']['size_bytes']} bytes — PASS")
+          print("PASS: both original scripts rendered and audio files verified.")
+          PY
+
+      - name: Upload verified WAV and MP3 deliverables
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrameForge-Clock-Amazing-Man-Qwen3-Neutral-Documentary
+          path: |
+            build/clock-amazing-man-qwen3-neutral-documentary/the-clock-qwen3-neutral-documentary.wav
+            build/clock-amazing-man-qwen3-neutral-documentary/the-clock-qwen3-neutral-documentary.mp3
+            build/clock-amazing-man-qwen3-neutral-documentary/amazing-man-qwen3-neutral-documentary.wav
+            build/clock-amazing-man-qwen3-neutral-documentary/amazing-man-qwen3-neutral-documentary.mp3
+            build/clock-amazing-man-qwen3-neutral-documentary/delivery-report.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Commit direct-download MP3 files to FrameForge
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio_outputs/clock-amazing-man-qwen3-neutral-documentary/
+          git diff --cached --quiet && { echo "No output changes to commit"; exit 0; }
+          git commit -m "Add Clock and Amazing-Man Qwen3 neutral documentary narration"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
