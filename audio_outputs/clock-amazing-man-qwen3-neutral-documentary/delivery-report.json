@@ -1,0 +1,217 @@
+{
+  "status": "verified",
+  "model_id": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "model_mode": "VoiceDesign",
+  "voice_profile": "Calm Documentary \u2014 Neutral American Male Baritone",
+  "language": "English",
+  "normalization": "EBU R128 loudnorm, -16 LUFS target, -1.5 dBTP",
+  "mp3_bitrate": "192 kbps",
+  "narrations": {
+    "the-clock": {
+      "status": "verified",
+      "source_script": "projects/the-clock-documentary/narration.txt",
+      "spoken_characters": 4656,
+      "chunks": 13,
+      "model_generated_duration_seconds": 331.2,
+      "sample_rate_hz": 24000,
+      "channels": 1,
+      "voice_design_instruction": "Create an original adult English-speaking male voice with a smooth, resonant mid-low baritone and precise neutral American pronunciation. Use a calm, measured, nearly monotone documentary delivery, steady rhythm, minimal pitch variation and restrained emphasis. Sound clear and credible.",
+      "outputs": {
+        "wav": {
+          "file": "the-clock-qwen3-neutral-documentary.wav",
+          "duration_seconds": 331.2,
+          "size_bytes": 15897678
+        },
+        "mp3": {
+          "file": "the-clock-qwen3-neutral-documentary.mp3",
+          "duration_seconds": 331.248,
+          "size_bytes": 6625485
+        },
+        "public_mp3_path": "audio_outputs/clock-amazing-man-qwen3-neutral-documentary/the-clock-qwen3-neutral-documentary.mp3"
+      },
+      "chunk_report": [
+        {
+          "chunk": 1,
+          "characters": 376,
+          "duration_seconds": 25.76,
+          "start_seconds": 0.0
+        },
+        {
+          "chunk": 2,
+          "characters": 380,
+          "duration_seconds": 26.16,
+          "start_seconds": 25.88
+        },
+        {
+          "chunk": 3,
+          "characters": 380,
+          "duration_seconds": 32.56,
+          "start_seconds": 52.16
+        },
+        {
+          "chunk": 4,
+          "characters": 379,
+          "duration_seconds": 24.64,
+          "start_seconds": 84.84
+        },
+        {
+          "chunk": 5,
+          "characters": 368,
+          "duration_seconds": 29.36,
+          "start_seconds": 109.6
+        },
+        {
+          "chunk": 6,
+          "characters": 380,
+          "duration_seconds": 28.16,
+          "start_seconds": 139.08
+        },
+        {
+          "chunk": 7,
+          "characters": 373,
+          "duration_seconds": 24.08,
+          "start_seconds": 167.36
+        },
+        {
+          "chunk": 8,
+          "characters": 376,
+          "duration_seconds": 25.12,
+          "start_seconds": 191.56
+        },
+        {
+          "chunk": 9,
+          "characters": 380,
+          "duration_seconds": 25.92,
+          "start_seconds": 216.8
+        },
+        {
+          "chunk": 10,
+          "characters": 377,
+          "duration_seconds": 26.56,
+          "start_seconds": 242.84
+        },
+        {
+          "chunk": 11,
+          "characters": 376,
+          "duration_seconds": 26.72,
+          "start_seconds": 269.52
+        },
+        {
+          "chunk": 12,
+          "characters": 378,
+          "duration_seconds": 27.6,
+          "start_seconds": 296.36
+        },
+        {
+          "chunk": 13,
+          "characters": 121,
+          "duration_seconds": 7.12,
+          "start_seconds": 324.08
+        }
+      ]
+    },
+    "amazing-man": {
+      "status": "verified",
+      "source_script": "projects/amazing-man-documentary/narration.txt",
+      "spoken_characters": 4653,
+      "chunks": 13,
+      "model_generated_duration_seconds": 325.44,
+      "sample_rate_hz": 24000,
+      "channels": 1,
+      "voice_design_instruction": "Create an original adult English-speaking male voice with a smooth, resonant mid-low baritone and precise neutral American pronunciation. Use a calm, measured, nearly monotone documentary delivery, steady rhythm, minimal pitch variation and restrained emphasis. Sound clear and credible.",
+      "outputs": {
+        "wav": {
+          "file": "amazing-man-qwen3-neutral-documentary.wav",
+          "duration_seconds": 325.44,
+          "size_bytes": 15621198
+        },
+        "mp3": {
+          "file": "amazing-man-qwen3-neutral-documentary.mp3",
+          "duration_seconds": 325.488,
+          "size_bytes": 6510285
+        },
+        "public_mp3_path": "audio_outputs/clock-amazing-man-qwen3-neutral-documentary/amazing-man-qwen3-neutral-documentary.mp3"
+      },
+      "chunk_report": [
+        {
+          "chunk": 1,
+          "characters": 379,
+          "duration_seconds": 28.48,
+          "start_seconds": 0.0
+        },
+        {
+          "chunk": 2,
+          "characters": 373,
+          "duration_seconds": 27.68,
+          "start_seconds": 28.6
+        },
+        {
+          "chunk": 3,
+          "characters": 379,
+          "duration_seconds": 25.28,
+          "start_seconds": 56.4
+        },
+        {
+          "chunk": 4,
+          "characters": 377,
+          "duration_seconds": 26.48,
+          "start_seconds": 81.8
+        },
+        {
+          "chunk": 5,
+          "characters": 379,
+          "duration_seconds": 25.04,
+          "start_seconds": 108.4
+        },
+        {
+          "chunk": 6,
+          "characters": 374,
+          "duration_seconds": 27.44,
+          "start_seconds": 133.56
+        },
+        {
+          "chunk": 7,
+          "characters": 375,
+          "duration_seconds": 28.08,
+          "start_seconds": 161.12
+        },
+        {
+          "chunk": 8,
+          "characters": 379,
+          "duration_seconds": 23.92,
+          "start_seconds": 189.32
+        },
+        {
+          "chunk": 9,
+          "characters": 378,
+          "duration_seconds": 23.84,
+          "start_seconds": 213.36
+        },
+        {
+          "chunk": 10,
+          "characters": 377,
+          "duration_seconds": 26.32,
+          "start_seconds": 237.32
+        },
+        {
+          "chunk": 11,
+          "characters": 379,
+          "duration_seconds": 26.32,
+          "start_seconds": 263.76
+        },
+        {
+          "chunk": 12,
+          "characters": 380,
+          "duration_seconds": 26.8,
+          "start_seconds": 290.2
+        },
+        {
+          "chunk": 13,
+          "characters": 112,
+          "duration_seconds": 8.32,
+          "start_seconds": 317.12
+        }
+      ]
+    }
+  }
+}
