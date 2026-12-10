@@ -1,0 +1,83 @@
+name: Theranos Documentary — Qwen3 Neutral VoiceDesign 320 kbps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/theranos-qwen3-neutral-320k.yml"
+      - "projects/theranos-documentary/narration.txt"
+      - "projects/theranos-documentary/voice-design.json"
+      - "tools/generate_theranos_qwen3_neutral.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theranos-qwen3-neutral-voice
+  cancel-in-progress: false
+
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      HUGGINGFACE_HUB_CACHE: ${{ github.workspace }}/.cache/huggingface/hub
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache/huggingface
+          key: frameforge-theranos-qwen3-voicedesign-1.7b-cpu-v1
+
+      - name: Install FFmpeg and Qwen3 CPU runtime
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          python -m pip install qwen-tts soundfile numpy
+
+      - name: Validate narration and fixed neutral configuration
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/generate_theranos_qwen3_neutral.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("projects/theranos-documentary/voice-design.json").read_text())
+          text = Path("projects/theranos-documentary/narration.txt").read_text()
+          assert config["engine"] == "qwen3"
+          assert config["model_id"] == "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+          assert config["delivery"] == "neutral_documentary_only"
+          assert config["output"]["bitrate_kbps"] == 320
+          assert "[[emotion:" not in text.lower()
+          assert len(text.split()) > 1000
+          print(f"PASS: {len(text.split())} words; one neutral VoiceDesign prompt; 320 kbps target.")
+          PY
+
+      - name: Generate neutral documentary narration and export 320 kbps MP3
+        run: python tools/generate_theranos_qwen3_neutral.py
+
+      - name: Upload verified narration files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Theranos-Qwen3-Neutral-Documentary-320kbps
+          path: |
+            build/theranos-documentary/theranos-narration-neutral-documentary-320k.mp3
+            build/theranos-documentary/theranos-narration-qwen3-raw-24k.wav
+            build/theranos-documentary/delivery-report.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
