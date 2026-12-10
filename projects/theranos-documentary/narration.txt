@@ -1,0 +1,117 @@
+What if a tiny sample could unlock a whole menu of medical tests? That was the promise that made Silicon Valley look twice.
+
+The company behind it was Theranos. Its founder said a new kind of analyzer could make blood testing faster, simpler and more accessible.
+
+The pitch was not just one convenient test. Theranos presented a future with a broad range of blood tests from very small samples.
+
+At its peak, Theranos was valued at around nine billion dollars. The story looked less like a science experiment and more like a revolution.
+
+But a machine can look revolutionary and still face a much harder test: can it deliver reliable results, again and again?
+
+To understand the rise, rewind to 2003, when nineteen-year-old Elizabeth Holmes founded the company with a very ambitious idea.
+
+The goal was to improve blood testing and lower its cost. In theory, that could make useful health information easier to reach.
+
+Holmes left Stanford during her second year to build the company. The bet was that a new diagnostic platform could change an old industry.
+
+The early years were spent developing proprietary testing technology and working on diagnostics. The company kept much of its work closely guarded.
+
+The company developed a proprietary analyzer, later widely known as the Edison. The device became the centerpiece of the public story.
+
+A diagnostic result is not just a number. The whole process must work: sample handling, measurement, calibration, quality checks and reporting.
+
+The pitch was easy to understand and hard to ignore: make blood testing smaller, faster and more convenient, then bring it to more people.
+
+The company gained influential supporters and a high-profile public image. Its story began to travel far beyond the laboratory.
+
+A partnership with Walgreens gave the idea a public-facing stage. Customers could encounter Theranos testing inside familiar retail stores.
+
+The promise was now tangible. Instead of a distant laboratory, a customer might see a testing option just steps from the pharmacy aisle.
+
+And here was the question hiding in plain sight: how much of the work was this small machine actually doing?
+
+The demonstrations were designed to make the technology feel simple. But a demonstration is not the same as proving every test works reliably.
+
+Later evidence showed that the proprietary Edison handled only a limited set of tests, while many tests offered by the company used conventional analyzers.
+
+The issue was not that conventional machines existed. The gap was between the public impression of the technology and what the evidence showed it could do.
+
+A Wall Street Journal reporter began checking the claims. The story was no longer just about a clever product; it was about evidence.
+
+On October 15, 2015, the Journal published a major investigation that challenged how Theranos described its blood-testing technology.
+
+The central question sharpened: did the company’s public story match the day-to-day reality inside its laboratories?
+
+The company disputed critical reporting, but scrutiny was now coming from more than journalists. Regulators were examining the laboratory too.
+
+And that brings us to the turning point: this story was about the entire testing system, not just one futuristic-looking box.
+
+Enjoying the investigation? Like the video and subscribe to Dengazide. It helps us make more documentaries like this. Now, back to the evidence.
+
+In January 2016, federal laboratory regulators reported serious compliance deficiencies at a Theranos laboratory in California.
+
+The findings included problems with laboratory practices and quality controls. In testing, consistency is not a bonus; it is the foundation.
+
+CMS described the deficient practices as posing immediate jeopardy to patient health and safety. That was a regulatory finding, not a dramatic metaphor.
+
+In May 2016, the company disclosed that it had voided Edison results from 2014 and 2015, while also revising other reports.
+
+For customers and doctors, a voided or corrected report meant earlier information needed to be reconsidered with a healthcare professional.
+
+On June 12, 2016, Walgreens announced it was terminating the relationship and closing all forty Arizona Theranos Wellness Centers.
+
+The retail rollout had become a liability. The company was losing the everyday public presence that once made its vision feel real.
+
+On March 14, 2018, the SEC charged Theranos, Holmes and former president Sunny Balwani, alleging more than seven hundred million dollars was raised through fraud.
+
+Important distinction: the SEC matter was civil. Holmes settled those charges without admitting or denying the allegations. The criminal trial came later.
+
+The SEC settlement included a five-hundred-thousand-dollar penalty, the return of shares and a ten-year bar from serving as an officer or director of a public company.
+
+Federal criminal charges were filed in June 2018. The questions about the company would now be tested in a courtroom.
+
+The trial finally put the company’s public claims, investor materials and technical evidence in front of a jury.
+
+Prosecutors argued that Holmes made materially false representations to investors about the analyzer, the business and the company’s prospects.
+
+The technical evidence focused on what the proprietary equipment could actually do, and how its results compared with established laboratory methods.
+
+The four counts of conviction involved investor wire transfers totaling more than one hundred and forty million dollars.
+
+After a long trial, the jury had to separate the evidence count by count. The verdict would not be a simple all-or-nothing answer.
+
+On January 3, 2022, the jury found Holmes guilty of one conspiracy count and three wire-fraud counts involving investors.
+
+The jury acquitted Holmes on the patient-related counts it considered, and could not reach a unanimous verdict on three other investor counts.
+
+Balwani was tried separately and was also convicted. His case had its own verdict and sentence, separate from Holmes’s.
+
+On November 18, 2022, Holmes was sentenced to 135 months in federal prison: eleven years and three months.
+
+By 2018, the company was winding down. The business that once promised a new testing model was no longer operating as a rising startup.
+
+The lasting lesson is not that medical innovation should stop. It is that every new test must earn trust through validation and reliable quality controls.
+
+Blood-test results enter real decisions. Trust depends on people, processes, instruments and oversight working together.
+
+A trustworthy test is a chain, not a gadget. If one link fails, the final number can lose its meaning.
+
+A bold idea can be worth pursuing. But the proof has to catch up before the promise is sold as a finished product.
+
+Investors need more than a persuasive presentation. They need independent evidence that the technology works as described.
+
+Transparency matters because science is strongest when methods, limits and results can be examined—not hidden behind a polished story.
+
+From a small startup in 2003 to the courtroom verdicts of 2022, the Theranos story unfolded in a series of very public turning points.
+
+The Edison was a machine. The larger story was about what people were told to believe about it.
+
+The lesson is not to distrust every breakthrough. It is to ask for the evidence that makes a breakthrough real.
+
+One tiny sample can carry a big promise. But the promise only matters when the science behind it stands up to scrutiny.
+
+The real breakthrough is not a perfect pitch. It is a product that works, a process that can be checked and results people can trust.
+
+Theranos became one of the most recognisable cautionary stories in modern technology—and a reminder that trust has to be earned.
+
+For more deeply researched documentaries, subscribe to Dengazide. Thanks for watching.
