@@ -1,0 +1,21 @@
+{
+  "engine": "qwen3",
+  "model_id": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "model_mode": "VoiceDesign",
+  "voice_profile": "neutral_documentary_male_baritone",
+  "language": "English",
+  "sample_rate_hz": 24000,
+  "delivery": "neutral_documentary_only",
+  "emotion_markers": "ignored_and_not_permitted",
+  "voice_design_instruction": "Create one original adult English-speaking male documentary narrator with a smooth, resonant mid-low baritone and precise neutral American pronunciation. Use a calm, measured, neutral documentary delivery with a natural conversational rhythm, subtle natural pitch movement, relaxed phrasing, and restrained emphasis. Keep the voice clear, credible, and human-sounding, with natural sentence-level pauses. Maintain the same perceived vocal identity, accent, pitch range, timbre, and age throughout the entire narration. Avoid robotic cadence, exaggerated emotion, theatrical delivery, whispering, and a flat monotone.",
+  "chunk_characters": 380,
+  "inter_chunk_silence_seconds": 0.12,
+  "normalization": "EBU R128 loudnorm, -16 LUFS target, -1.5 dBTP, LRA 11",
+  "output": {
+    "format": "MP3",
+    "bitrate_kbps": 320,
+    "bitrate_mode": "CBR",
+    "sample_rate_hz": 48000,
+    "channels": 1
+  }
+}
