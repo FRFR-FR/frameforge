@@ -67,9 +67,8 @@ def main():
     concat.write_text("".join("file '"+str(p).replace("'","'\\''")+"'\n" for p in paths),encoding="utf-8")
     # Scene files must already share 1280x720, frame rate and codec parameters.
     run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-i",str(NARRATION),
-         "-vf",f"subtitles={str(CAPTIONS).replace(':','\\:')}",
          "-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","medium","-crf","19",
-         "-vf","scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1",
+         "-vf",f"scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,subtitles={str(CAPTIONS).replace(chr(58), chr(92)+chr(58))}",
          "-c:a","aac","-b:a","192k","-ar","48000","-pix_fmt","yuv420p","-movflags","+faststart",str(OUT)])
     meta=probe(OUT)
     run(["ffmpeg","-v","error","-i",str(OUT),"-f","null","-"])
