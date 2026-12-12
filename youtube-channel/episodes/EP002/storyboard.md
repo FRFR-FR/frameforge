@@ -1,27 +1,22 @@
-# EP002 storyboard — The Machine That Prints the Future
+# EP002 storyboard — The Machine That Prints the World's Most Advanced Chips
 
-**Visual rule:** real moving industrial B-roll first. Do not represent generic cleanroom footage as a specific ASML or TSMC facility. Use diagrams only where a camera cannot show the physical process. Aim for 75–85% moving relevant footage; 70% is the release minimum.
+**Canonical narration:** `narration.md`. This storyboard follows its ten sections. Footage must be moving and relevant; generic cleanroom footage must never be labelled as a specific ASML or Intel facility unless the source verifies it.
 
-| Beat | Narrative | Moving B-roll search query | Editorial treatment |
+| Beat | Narration section | Moving footage search query | Visual treatment / caveat |
 |---|---|---|---|
-| 1 | Cold open: scale of lithography | ASML EUV lithography scanner factory installation moving machine assembly | Verified machine footage; no invented facility claims |
-| 2 | Silicon wafer | silicon wafer handling semiconductor cleanroom robot close up | Natural footage, macro inserts |
-| 3 | Fab environment | semiconductor fabrication cleanroom wafer transport robots wide tracking shot | Moving tracking footage, natural colours |
-| 4 | Deposition and coating | semiconductor wafer deposition equipment thin film process factory | Actual tool footage where verified |
-| 5 | Lithography | photolithography wafer scanner reticle cleanroom operation | Machine operation and wafer-stage footage |
-| 6 | EUV source | ASML EUV tin droplet laser produced plasma source official video | Attribute ASML; explain this is their described system |
-| 7 | Mirrors and vacuum | EUV lithography optical column multilayer mirrors vacuum chamber official footage | Use official technical footage; restrained explanatory cutaway |
-| 8 | Etch and implant | semiconductor plasma etch ion implantation wafer fabrication equipment operation | Verify equipment shown; avoid generic chemistry claims |
-| 9 | Metrology and inspection | semiconductor wafer defect inspection electron microscope metrology production | Moving inspection equipment and operators |
-| 10 | Wafer testing and dicing | semiconductor wafer probe testing diamond saw wafer dicing packaging factory | Show actual process, not generic circuit animation |
-| 11 | Advanced packaging | semiconductor chip advanced packaging die bonding stacking production line | Verify package process shown |
-| 12 | Global supply chain / payoff | semiconductor fab exterior cargo logistics cleanroom equipment delivery | Accurate location captions only when documented |
+| 1 | Tin-droplet flash | ASML EUV lithography source tin droplet laser plasma official video | Use official ASML material where permission/terms allow; distinguish explanatory footage from actual internal recording |
+| 2 | Wafer and layered chip | silicon wafer robot handling semiconductor cleanroom tracking footage | Moving wafer handling; no generic still slides |
+| 3 | DUV and EUV | semiconductor DUV lithography scanner operating wafer fab video | Explain wavelength difference with short animated cutaway |
+| 4 | Tin droplet source | ASML EUV laser produced plasma tin droplet source official video | Attribute source explanation to ASML |
+| 5 | Mirrors and vacuum | ZEISS EUV multilayer mirror optical system cleanroom official video | Attribute mirror stack and reflectivity claims to ZEISS |
+| 6 | Reticle to wafer | EUV reticle wafer stage lithography scanner operation | Avoid suggesting reticle is transparent; EUV reticle is reflective |
+| 7 | Wafer stage | ASML EUV wafer stage precision positioning official footage | Manufacturer specification must be attributed, not generalized |
+| 8 | Repeated layers | semiconductor deposition etch photoresist wafer process equipment moving footage | Relevant process-specific clips; no repeated generic cleanroom filler |
+| 9 | High-NA milestone | Intel Fab 25 Oregon ASML EXE:5000 High NA EUV tool official footage | Intel/ASML announced selected-layer production for a subset of Core Ultra Series 3; do not imply all layers/products |
+| 10 | Wider ecosystem | semiconductor fab packaging wafer test equipment suppliers cleanroom production | Show fabrication, packaging and testing as separate stages |
 
-## Motion graphics budget
-- 15–25% of runtime reserved for explanatory motion graphics.
-- Diagram-only cards normally below 10%.
-- Animate wafer cross-section layers, lithography projection and process sequence; do not use static slide layouts.
-- Any geographic map must use accurate sourced locations and animate routes only where the route data is documented.
+## B-roll and graphics allocation
+Target 75–85% moving relevant real-world B-roll, with 70% as the hard release minimum. Use 3D only for source, optical path, reticle projection, stage coordination and layer-stack explanations that cameras cannot show. Keep explanatory motion graphics within 15–25% and diagram-only cards below 10%.
 
-## Search fallback policy
-If an exact process search fails, broaden to the same process and equipment class (for example, “wafer metrology tool operation”), not unrelated electronics or city footage. If a clip cannot be verified or licensed, exclude it and record the coverage gap.
+## Footage verification
+Search the named publisher's official media first for proprietary equipment. If unavailable, use relevant generic footage only with accurate generic labelling. Each clip must have a verified page URL, creator, license/permission, access/download date and intended scene. No systematic scraping or bulk downloads.
