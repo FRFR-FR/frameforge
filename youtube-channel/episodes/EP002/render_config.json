@@ -1,7 +1,8 @@
 {
   "episode": "EP002",
-  "title": "The Machine That Prints the Future",
+  "title": "The Machine That Prints the World's Most Advanced Chips",
   "branch": "youtube-docs/hidden-worlds-blueprint",
+  "canonical_script": "narration.md",
   "output": {
     "container": "mp4",
     "video_codec": "libx264",
@@ -20,6 +21,7 @@
     "voice_id": "am_echo",
     "wav_required": true,
     "mp3_required": true,
+    "captions_required": true,
     "fallback": "No silent provider substitution; if Kokoro fails, record exact error and withhold audio approval"
   },
   "editorial": {
@@ -30,6 +32,7 @@
     "palette": {"red": "#D62839", "white": "#FFFFFF", "blue": "#1746A2", "navy": "#102B52"},
     "preserve_footage_natural_colours": true,
     "human_visual_review_required": true,
+    "rights_manifest_required": true,
     "auto_publish": false
   },
   "quality_control": ["rights_manifest_validation", "human_visual_review", "timeline_duration_broll_measurement", "ffprobe", "full_decode", "audio_presence", "representative_frame_review", "frozen_and_repeated_shot_detection", "caption_timing_review", "human_release_approval"]
