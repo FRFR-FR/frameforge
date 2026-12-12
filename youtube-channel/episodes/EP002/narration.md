@@ -2,8 +2,8 @@
 
 Channel: Underneath Everything
 Target export: 1280×720, 16:9, H.264 + AAC
-Voice: Kokoro-82M, American English Echo (am_echo)
-Captions: none
+Voice provider: Kokoro English pipeline; voice ID: am_echo (American English Echo)
+Captions: required; generate timed subtitles from the approved Kokoro narration and review them before assembly
 
 ## 01 — The flash that helps build a chip
 
