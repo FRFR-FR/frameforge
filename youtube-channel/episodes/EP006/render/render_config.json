@@ -1,0 +1,55 @@
+{
+  "episode": "EP006",
+  "title": "The Invisible Clock in Your Pocket: How GPS Knows Where You Are",
+  "output": {
+    "landscape_width": 1280,
+    "landscape_height": 720,
+    "aspect_ratio": "16:9",
+    "container": "mp4",
+    "video_codec": "libx264",
+    "audio_codec": "aac",
+    "vertical_width": 720,
+    "vertical_height": 1280,
+    "forbid_encoded_video_above_720p": true
+  },
+  "frame_rate": {
+    "target_min": 24,
+    "target_max": 30,
+    "must_measure_actual": true,
+    "never_fabricate_or_interpolate_to_claim_target": true
+  },
+  "runtime_seconds": {"target_min":480,"target_max":720,"do_not_pad":true},
+  "narration": {
+    "provider": "Kokoro",
+    "pipeline": "English",
+    "voice_id": "am_echo",
+    "required_outputs": ["narration.wav","narration.mp3"],
+    "segment_by_paragraph": true,
+    "join_with_natural_pauses": true,
+    "no_silent_provider_substitution": true
+  },
+  "visuals": {
+    "broll_target_percent": 80,
+    "broll_release_minimum_percent": 70,
+    "graphics_target_percent": 20,
+    "text_only_cards_soft_max_percent": 10,
+    "measure_broll_by_timeline_durations": true,
+    "preserve_natural_footage_colour": true,
+    "palette": {"red":"#D62839","white":"#FFFFFF","blue":"#1746A2","deep_navy":"#102B52"}
+  },
+  "release_gates": [
+    "all_used_assets_have_source_url_creator_license_download_date_and_scene_use",
+    "all_clips_content_verified_against_storyboard",
+    "human_visual_approval_recorded_for_every_used_clip",
+    "timeline_broll_duration_is_at_least_70_percent",
+    "kokoro_am_echo_wav_and_mp3_exist_and_are_nonempty",
+    "captions_exist_and_are_reviewed",
+    "ffprobe_confirms_exact_resolution_and_h264_aac",
+    "full_decode_passes",
+    "audio_stream_is_present_and_decodable",
+    "representative_frames_reviewed_across_full_runtime",
+    "frozen_and_repeated_shot_checks_pass",
+    "human_release_approval_recorded"
+  ],
+  "publish": false
+}

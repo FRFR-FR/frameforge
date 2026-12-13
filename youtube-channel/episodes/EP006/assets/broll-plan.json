@@ -1,0 +1,38 @@
+{
+  "episode": "EP006",
+  "title": "The Invisible Clock in Your Pocket: How GPS Knows Where You Are",
+  "acquisition_policy": {
+    "sequential_downloads": true,
+    "minimum_clips_only": true,
+    "bulk_scraping": false,
+    "cache_pixabay_searches_hours": 24,
+    "require_source_page_url": true,
+    "require_creator": true,
+    "require_license_or_permission_evidence": true,
+    "require_download_date": true,
+    "require_visual_content_verification": true,
+    "require_human_approval": true,
+    "no_unverified_incident_or_location_claims": true
+  },
+  "coverage": {
+    "target_broll_percent": 80,
+    "hard_minimum_broll_percent": 70,
+    "graphics_target_percent": 20,
+    "text_only_card_soft_max_percent": 10,
+    "measure_by_timeline_duration": true
+  },
+  "beats": [
+    {"id":"B01","query":"GPS navigation phone pedestrian city night moving footage","fallback_query":"pedestrian navigation smartphone street walking footage","use":"cold open; generic contemporary navigation use"},
+    {"id":"B02","query":"GPS satellite deployment official US Space Force video","fallback_query":"navigation satellite spacecraft solar array orbit NASA video","use":"space segment; identify spacecraft only if source confirms GPS"},
+    {"id":"B03","query":"NIST atomic clock laboratory video","fallback_query":"atomic clock precision timing laboratory equipment video","use":"satellite and receiver timekeeping context; do not imply footage is onboard GPS hardware"},
+    {"id":"B04","query":"GNSS surveying receiver field survey video","fallback_query":"GPS geodesy field measurements moving footage","use":"receiver measurements and ranging"},
+    {"id":"B05","query":"GNSS receiver electronics antenna testing video","fallback_query":"GPS receiver antenna hardware testing footage","use":"user segment hardware"},
+    {"id":"B06","query":"GPS control segment monitor station official video","fallback_query":"GPS ground antenna satellite control official footage","use":"control segment; facility must be identified by source"},
+    {"id":"B07","query":"urban canyon GPS multipath GNSS measurement field video","fallback_query":"ionosphere research radio propagation experiment video","use":"signal obstruction, reflection and atmospheric propagation"},
+    {"id":"B08","query":"marine bridge electronic navigation GNSS video","fallback_query":"car navigation smartphone driving city moving footage","use":"navigation applications"},
+    {"id":"B09","query":"telecommunications network timing synchronization equipment video","fallback_query":"NIST GPS time transfer laboratory video","use":"timing applications"},
+    {"id":"B10","query":"GNSS antenna remote field deployment video","fallback_query":"survey GNSS antenna open sky fieldwork footage","use":"limits, resilience and closing payoff"}
+  ],
+  "source_priority": ["GPS.gov","US Space Force","FAA","NIST","US Coast Guard Navigation Center","NASA public-use media","other reusable sources only with documented license"],
+  "status": "planning_only_no_assets_downloaded_or_approved"
+}
