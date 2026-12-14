@@ -49,3 +49,11 @@ The previous production notes identify a workflow/assembler interface mismatch i
 8. Complete ffprobe, full decode, audio verification, representative-frame review, frozen/repeated-shot checks and human release approval.
 
 No final deliverable is being represented as complete.
+
+
+## Actions execution observed on 2026-12-14
+- Documentary render workflow run: [49231577197](https://github.com/FRFR-FR/frameforge/actions/runs/49231577197).
+- Package validator run: [49231577224](https://github.com/FRFR-FR/frameforge/actions/runs/49231577224).
+- At the time of this report, the render job had checked out the branch and was still installing dependencies. Episode selection and all production stages were still pending.
+- The active workflow requires each selected episode to contain both `render_episode.py` and `narration.md`; EP007 currently has neither because this is deliberately a pre-production package. It also invokes the episode-local script with `--cutaways-only`, while the shared assembly tool is a different script. Do not infer that this workflow has produced narration, footage or a video.
+- The workflow's subsequent acquisition stage is not authorized by this package alone: no footage is approved, and clip acquisition must remain sequential and rights-verified. Keep the release gates intact.
