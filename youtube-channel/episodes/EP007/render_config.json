@@ -1,0 +1,52 @@
+{
+  "episode": "EP007",
+  "title": "The Grid's Giant Water Battery",
+  "status": "preproduction_only",
+  "export_lock": {
+    "landscape_width": 1280,
+    "landscape_height": 720,
+    "aspect_ratio": "16:9",
+    "container": "mp4",
+    "video_codec": "H.264",
+    "audio_codec": "AAC",
+    "max_encoded_intermediate_width": 1280,
+    "max_encoded_intermediate_height": 720,
+    "shorts_width": 720,
+    "shorts_height": 1280,
+    "fps_min": 24,
+    "fps_max": 30,
+    "measure_actual_fps": true
+  },
+  "narration": {
+    "provider": "Kokoro",
+    "pipeline": "English",
+    "voice_id": "am_echo",
+    "required_outputs": ["narration.wav", "narration.mp3"],
+    "fallback_policy": "No silent provider substitution; if Kokoro fails, record exact error and do not approve audio."
+  },
+  "visual_policy": {
+    "target_moving_relevant_broll_percent": [75, 85],
+    "release_minimum_moving_relevant_broll_percent": 70,
+    "motion_graphics_percent_max": 25,
+    "text_diagram_only_percent_normally_max": 10,
+    "no_slides_or_still_photo_ken_burns": true,
+    "palette": {"red": "#D62839", "white": "#FFFFFF", "blue": "#1746A2", "deep_navy": "#102B52"},
+    "preserve_footage_natural_color": true
+  },
+  "quality_control": {
+    "require_ffprobe": true,
+    "require_full_decode": true,
+    "verify_audio_stream": true,
+    "inspect_representative_frames_across_runtime": true,
+    "detect_frozen_or_repeated_shots": true,
+    "measure_broll_from_timeline_durations": true,
+    "human_rights_approval_required": true,
+    "human_release_approval_required": true
+  },
+  "media_policy": {
+    "keep_large_media_out_of_git_history": true,
+    "use_actions_artifacts_or_approved_artifact_store": true,
+    "sequential_downloads_only": true,
+    "no_bulk_scraping": true
+  }
+}
