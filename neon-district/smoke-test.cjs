@@ -126,8 +126,10 @@ const { chromium } = require("playwright");
     assert.equal(await page.locator("#pauseOverlay").evaluate(el => el.hidden), true, "Resume button did not close the pause menu.");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(200);
-    assert.equal(await page.locator("#touchControls").evaluate(el => el.hidden), false, "Touch controls did not appear at mobile width.");
+    await page.waitForFunction(() => window.__NEON_DISTRICT_TOUCH_STATE?.width === 390, null, { timeout: 5000 });
+    await page.waitForFunction(() => window.__NEON_DISTRICT_TOUCH_STATE?.shouldShow === true && window.__NEON_DISTRICT_TOUCH_STATE?.hidden === false, null, { timeout: 5000 });
+    const touchDiagnostic = await page.evaluate(() => window.__NEON_DISTRICT_TOUCH_STATE);
+    assert.equal(await page.locator("#touchControls").evaluate(el => el.hidden), false, "Touch controls did not appear at mobile width: " + JSON.stringify(touchDiagnostic));
     assert(await page.locator("#touchControls button").count() >= 5, "Mobile driving controls are incomplete.");
     await page.setViewportSize({ width: 1440, height: 900 });
 
