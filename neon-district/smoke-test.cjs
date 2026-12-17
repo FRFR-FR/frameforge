@@ -116,6 +116,12 @@ const { chromium } = require("playwright");
     await page.click("#resumeButton");
     assert.equal(await page.locator("#pauseOverlay").evaluate(el => el.hidden), true, "Resume button did not close the pause menu.");
 
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator("#touchControls").evaluate(el => el.hidden), false, "Touch controls did not appear at mobile width.");
+    assert(await page.locator("#touchControls button").count() >= 5, "Mobile driving controls are incomplete.");
+    await page.setViewportSize({ width: 1440, height: 900 });
+
     assert.deepEqual(importantFailedRequests, [], "A critical module or car asset failed to load.");
     assert.deepEqual(pageErrors, [], "Browser reported unhandled JavaScript errors.");
 
