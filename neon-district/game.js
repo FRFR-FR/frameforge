@@ -12,10 +12,10 @@ const choose = (items) => items[Math.floor(Math.random() * items.length)];
 const colorFrom = (hex) => new THREE.Color(hex);
 
 const CAR_PRESETS = [
-  { name: "PULSE GT", tagline: "BALANCED GRAND TOURER", topSpeed: 72, accel: 23, grip: 7.1, steer: 1.05, color: "#08a8c7", handling: "BALANCED" },
-  { name: "VORTEX", tagline: "LIGHTWEIGHT DRIFT SPEC", topSpeed: 68, accel: 25, grip: 5.2, steer: 1.42, color: "#f04452", handling: "DRIFT" },
-  { name: "TITAN", tagline: "HEAVY STREET MUSCLE", topSpeed: 63, accel: 20, grip: 8.2, steer: 0.88, color: "#e8a13a", handling: "STABLE" },
-  { name: "AERO", tagline: "ELECTRIC HYPER COUPE", topSpeed: 82, accel: 29, grip: 7.7, steer: 1.12, color: "#8c70ed", handling: "QUICK" }
+  { name: "PULSE GT", tagline: "BALANCED PULSE RACER", topSpeed: 72, accel: 23, steer: 1.05, color: "#08a8c7", handling: "BALANCED" },
+  { name: "VORTEX", tagline: "AGILE PULSE SPEC", topSpeed: 68, accel: 25, steer: 1.35, color: "#f04452", handling: "DRIFT" },
+  { name: "TITAN", tagline: "HEAVY ARCADE RACER", topSpeed: 63, accel: 20, steer: 0.88, color: "#e8a13a", handling: "STABLE" },
+  { name: "AERO", tagline: "ELECTRIC PULSE COUPE", topSpeed: 82, accel: 29, steer: 1.12, color: "#8c70ed", handling: "QUICK" }
 ];
 const PAINTS = ["#08a8c7", "#f04452", "#e8a13a", "#8c70ed", "#e7edf0", "#31b978"];
 
@@ -845,11 +845,12 @@ function updateFirstMinuteGuide() {
 }
 
 function updateHud() {
-  const kmh=Math.round(Math.abs(state.speed)*3.6);
-  $("speedValue").textContent=String(kmh).padStart(3,"0");
-  $("speedFill").style.width=(Math.min(kmh/(CAR_PRESETS[state.selectedCar].topSpeed*3.6),1)*100)+"%";
-  $("gearLabel").textContent=state.speed<0?"REVERSE":"GEAR "+String(Math.max(1,Math.min(6,Math.floor(kmh/42)+1)));
-  $("maxSpeedLabel").textContent=Math.round(CAR_PRESETS[state.selectedCar].topSpeed*3.6)+" KM/H";
+  const speedUnits=Math.round(Math.abs(state.speed)*1.65);
+  const maxUnits=Math.round(CAR_PRESETS[state.selectedCar].topSpeed*1.65);
+  $("speedValue").textContent=String(speedUnits).padStart(3,"0");
+  $("speedFill").style.width=(Math.min(speedUnits/Math.max(maxUnits,1),1)*100)+"%";
+  $("gearLabel").textContent=state.speed<0?"BACK":"PULSE "+String(Math.max(1,Math.min(6,Math.floor(speedUnits/22)+1)));
+  $("maxSpeedLabel").textContent="MAX "+maxUnits+" SPD";
   $("pulseScore").textContent=String(state.pulseScore).padStart(6,"0");
   $("pulseState").textContent=state.boostActive?"PULSE ACTIVE":state.boostEnergy>=99?"BOOST CHARGED":`CHARGE ${Math.round(state.boostEnergy)}%`;
   $("districtName").textContent=districtAt(carGroup.position.x,carGroup.position.z);
