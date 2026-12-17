@@ -47,6 +47,9 @@ const { chromium } = require("playwright");
     assert.equal(initial.carChoices, 4, "Expected four garage choices.");
     assert.equal(initial.rendererReady, true, "WebGL context was not created.");
     assert.equal(initial.modelLoaded, true, "Blender GLB did not load.");
+    assert.equal(await page.locator("#boostFill").count(), 1, "Boost energy meter is missing.");
+    assert.equal(await page.locator("#shardCount").count(), 1, "Shard counter is missing.");
+    assert.equal(await page.locator("#pauseButton").count(), 1, "Pause button is missing.");
 
     await page.locator("#startScreen").screenshot({ path: "output/neon-district-browser-smoke.png", timeout: 60000 });
 
@@ -60,6 +63,14 @@ const { chromium } = require("playwright");
     await page.waitForTimeout(250);
     const speed = Number(await page.locator("#speedValue").innerText());
     assert(speed > 0, "Vehicle did not accelerate when W was held.");
+
+    await page.keyboard.down("Space");
+    await page.waitForTimeout(750);
+    await page.keyboard.up("Space");
+    const pulseScore = Number(await page.locator("#pulseScore").innerText());
+    const boostWidth = Number(await page.locator("#boostFill").evaluate(el => el.style.width.replace("%", "")));
+    assert(pulseScore > 0, "Pulse boost did not increase the score.");
+    assert(boostWidth < 100, "Boost meter did not spend energy.");
 
     await page.keyboard.press("c");
     assert.match(await page.locator("#cameraButton").innerText(), /HOOD/i, "Camera cycle did not switch to hood view.");
@@ -77,10 +88,15 @@ const { chromium } = require("playwright");
     await page.selectOption("#weatherSelect", "clear");
     assert.equal(await page.locator("#weatherSelect").inputValue(), "clear", "Weather selector failed.");
 
+    await page.click("#pauseButton");
+    assert.equal(await page.locator("#pauseOverlay").evaluate(el => el.hidden), false, "Pause button did not pause the game.");
+    await page.click("#resumeButton");
+    assert.equal(await page.locator("#pauseOverlay").evaluate(el => el.hidden), true, "Resume button did not close the pause menu.");
+
     assert.deepEqual(importantFailedRequests, [], "A critical module or car asset failed to load.");
     assert.deepEqual(pageErrors, [], "Browser reported unhandled JavaScript errors.");
 
-    console.log("NEON_DISTRICT_BROWSER_SMOKE_PASS", JSON.stringify({ ...initial, speedAfterAccelerationUnits: speed }));
+    console.log("NEON_DISTRICT_BROWSER_SMOKE_PASS", JSON.stringify({ ...initial, speedAfterAccelerationUnits: speed, pulseScore, boostEnergyRemainingPercent: boostWidth }));
   } finally {
     await browser.close();
   }
