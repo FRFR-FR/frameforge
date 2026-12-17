@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111b">
+  <meta name="description" content="NEON DISTRICT — an open-world night drive through a rain-soaked neon city.">
+  <title>NEON DISTRICT — Night Drive</title>
+  <link rel="stylesheet" href="./game.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game" aria-label="NEON DISTRICT 3D driving game"></canvas>
+
+  <div id="brandTag" class="brand-tag" hidden></div>
+
+  <div id="startScreen" class="screen-layer">
+    <div class="start-backdrop"></div>
+    <div class="menu-shell">
+      <div class="menu-kicker"><span class="pulse-dot"></span> OPEN WORLD NIGHT DRIVE <span>JOHANNESBURG // 01</span></div>
+      <div class="hero-lockup">
+        <div class="hero-overline">THE CITY IS YOURS</div>
+        <h1>NEON<br><em>DISTRICT</em></h1>
+        <p>Four cars. Three districts. One sleepless city.</p>
+      </div>
+      <div class="menu-grid">
+        <section class="garage-panel">
+          <div class="panel-topline"><span>01 / GARAGE</span><span>SELECT YOUR RIDE</span></div>
+          <div id="carChoices" class="car-choices"></div>
+          <div class="config-row">
+            <label>PAINT
+              <select id="paintSelect">
+                <option value="#08a8c7">Electric cyan</option>
+                <option value="#f04452">Signal red</option>
+                <option value="#e8a13a">Solar amber</option>
+                <option value="#8c70ed">Ultraviolet</option>
+                <option value="#e7edf0">Pearl white</option>
+                <option value="#31b978">Neon green</option>
+              </select>
+            </label>
+            <label>WEATHER
+              <select id="startWeather">
+                <option value="heavy">Heavy rain</option>
+                <option value="light">Light rain</option>
+                <option value="clear">Clear night</option>
+              </select>
+            </label>
+          </div>
+        </section>
+        <section class="brief-panel">
+          <div class="panel-topline"><span>02 / CITY GUIDE</span><span>2.4 KM²</span></div>
+          <div class="district-line"><b>01</b><div><strong>NEON CORE</strong><small>Downtown · tall towers · bright avenues</small></div></div>
+          <div class="district-line"><b>02</b><div><strong>INDUSTRIAL HARBOR</strong><small>Waterfront · warehouses · bridge</small></div></div>
+          <div class="district-line"><b>03</b><div><strong>OLD HEIGHTS</strong><small>Hillside roads · tunnels · overlooks</small></div></div>
+          <div class="controls-brief">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> DRIVE</span>
+            <span><kbd>SPACE</kbd> HANDBRAKE</span>
+            <span><kbd>C</kbd> CAMERA</span>
+            <span><kbd>V</kbd> CITY TOUR</span>
+          </div>
+        </section>
+      </div>
+      <div class="menu-footer">
+        <button id="startButton" class="start-button"><span>START ENGINE</span><b>↗</b></button>
+        <div class="menu-footnote">CODE-GENERATED WORLD · ORIGINAL VEHICLE · SOUND SYNTHESISED LIVE</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loader-ring"></div>
+    <strong>BUILDING THE CITY</strong>
+    <span id="loadingDetail">Loading vehicle and city geometry…</span>
+  </div>
+
+  <div id="hud" class="hud" hidden>
+    <div class="hud-top">
+      <div class="district-badge"><span class="hud-label">CURRENT DISTRICT</span><strong id="districtName">NEON CORE</strong></div>
+      <div class="hud-center-mark"><span class="pulse-dot"></span> NEON DISTRICT</div>
+      <div class="hud-top-right">
+        <label class="weather-picker"><span>WEATHER</span><select id="weatherSelect"><option value="heavy">HEAVY RAIN</option><option value="light">LIGHT RAIN</option><option value="clear">CLEAR</option></select></label>
+        <button id="cameraButton" class="hud-button" title="Change camera (C)">CAM <b>C</b></button>
+        <button id="tourButton" class="hud-button" title="Slow cinematic tour (V)">TOUR <b>V</b></button>
+        <button id="garageButton" class="hud-button" title="Garage (G)">GARAGE <b>G</b></button>
+      </div>
+    </div>
+
+    <div class="hud-left">
+      <div class="map-frame">
+        <div class="map-caption">CITY MAP <span>LIVE</span></div>
+        <canvas id="minimap" width="220" height="220"></canvas>
+        <div class="map-legend"><span>◆ YOU</span><span>— ROADS</span></div>
+      </div>
+      <div id="tipPanel" class="tip-panel"><small>DRIVING TIP</small><span id="tipText">Build speed, then ease into the turn.</span></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="speed-panel">
+        <div class="speed-top"><span>VELOCITY</span><span id="gearLabel">GEAR 1</span></div>
+        <div class="speed-value"><strong id="speedValue">000</strong><span>KM/H</span></div>
+        <div class="speed-track"><i id="speedFill"></i></div>
+        <div class="speed-bottom"><span>0</span><span id="maxSpeedLabel">260 KM/H</span></div>
+      </div>
+      <div class="drift-panel"><span>DRIFT SCORE</span><strong id="driftScore">000000</strong><small id="driftState">READY WHEN YOU ARE</small></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="drive-status"><span class="status-pip"></span><span id="statusText">ENGINE RUNNING</span><b id="fpsValue">60 FPS</b></div>
+      <div class="control-reminder"><kbd>W</kbd> ACCELERATE <kbd>S</kbd> BRAKE <kbd>A</kbd><kbd>D</kbd> STEER <kbd>SPACE</kbd> DRIFT</div>
+      <button id="soundButton" class="hud-button sound-button">SOUND <b>ON</b></button>
+    </div>
+
+    <div id="tourBanner" class="tour-banner" hidden><small>SCENIC MODE</small><strong>CITY TOUR</strong><span>Press V to return to driving</span></div>
+  </div>
+
+  <div id="garageOverlay" class="modal-overlay" hidden>
+    <section class="modal-card">
+      <div class="modal-head"><div><small>NEON DISTRICT / GARAGE</small><h2>CHOOSE YOUR MACHINE</h2></div><button id="closeGarage" class="close-button" aria-label="Close garage">×</button></div>
+      <div id="garageChoices" class="car-choices garage-choices"></div>
+      <div class="config-row">
+        <label>PAINT<select id="garagePaintSelect"><option value="#08a8c7">Electric cyan</option><option value="#f04452">Signal red</option><option value="#e8a13a">Solar amber</option><option value="#8c70ed">Ultraviolet</option><option value="#e7edf0">Pearl white</option><option value="#31b978">Neon green</option></select></label>
+        <label>WEATHER<select id="garageWeatherSelect"><option value="heavy">Heavy rain</option><option value="light">Light rain</option><option value="clear">Clear night</option></select></label>
+      </div>
+      <button id="applyGarage" class="start-button"><span>APPLY SETUP</span><b>↗</b></button>
+    </section>
+  </div>
+
+  <div id="pauseOverlay" class="modal-overlay" hidden>
+    <section class="modal-card pause-card"><small>DRIVE PAUSED</small><h2>TAKE A BREATHER.</h2><p>Your car is safe. The city keeps shining.</p><button id="resumeButton" class="start-button"><span>RESUME DRIVE</span><b>↗</b></button></section>
+  </div>
+
+  <div class="touch-controls" id="touchControls" hidden>
+    <div class="touch-steer"><button data-touch="left">◀</button><button data-touch="right">▶</button></div>
+    <div class="touch-pedals"><button data-touch="brake">BRAKE</button><button data-touch="handbrake">DRIFT</button><button data-touch="throttle">GAS</button></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="fatalError" class="fatal-error" hidden></div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
