@@ -78,12 +78,15 @@ const { chromium } = require("playwright");
     assert(speed > 0, "Vehicle did not accelerate when W was held. Input state: " + JSON.stringify(inputDiagnostic));
 
     await page.keyboard.down("Space");
-    await page.waitForTimeout(750);
+    await page.waitForFunction(() => window.__NEON_DISTRICT_INPUT_STATE?.boost === true, null, { timeout: 5000 });
+    await page.waitForFunction(() => Number(document.querySelector("#pulseScore")?.textContent || 0) > 0, null, { timeout: 5000 });
     await page.keyboard.up("Space");
+    await page.waitForTimeout(180);
     const pulseScore = Number(await page.locator("#pulseScore").innerText());
     const boostWidth = Number(await page.locator("#boostFill").evaluate(el => el.style.width.replace("%", "")));
-    assert(pulseScore > 0, "Pulse boost did not increase the score.");
-    assert(boostWidth < 100, "Boost meter did not spend energy.");
+    const boostDiagnostic = await page.evaluate(() => window.__NEON_DISTRICT_INPUT_STATE);
+    assert(pulseScore > 0, "Pulse boost did not increase the score. Input state: " + JSON.stringify(boostDiagnostic));
+    assert(boostWidth < 100, "Boost meter did not spend energy. Input state: " + JSON.stringify(boostDiagnostic));
 
     await page.keyboard.press("c");
     assert.match(await page.locator("#cameraButton").innerText(), /HOOD/i, "Camera cycle did not switch to hood view.");
