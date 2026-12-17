@@ -136,15 +136,20 @@ function updateAdaptiveQuality(dt) {
   }
 }
 
+function updateTouchControlsVisibility() {
+  if(!state.started)return;
+  const show=window.innerWidth<720||window.matchMedia("(pointer:coarse)").matches;
+  const controls=$("touchControls");
+  if(controls.hidden===show)controls.hidden=!show;
+}
+
 function onResize() {
   if (!renderer || !camera) return;
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, renderQuality==="LOW"?0.9:1.35));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  if(state.started){
-    $("touchControls").hidden=!(window.matchMedia("(pointer:coarse)").matches||window.innerWidth<720);
-  }
+  updateTouchControlsVisibility();
 }
 
 function mat(color, roughness = 0.7, metalness = 0, emissive = null, emissiveIntensity = 0) {
@@ -1466,6 +1471,7 @@ function loop() {
   if(!renderer||!scene)return;
   const dt=Math.min(clock.getDelta(),0.05);
   state.elapsed+=dt;
+  updateTouchControlsVisibility();
   state.fps=THREE.MathUtils.lerp(state.fps,1/Math.max(dt,0.001),0.08);
   updateAdaptiveQuality(dt);
   updatePhysics(dt);
@@ -1550,7 +1556,7 @@ function startGame() {
   window.__NEON_DISTRICT_GAME_STARTED = true;
   updateFirstMinuteGuide();
   $("startScreen").hidden=true;$("hud").hidden=false;$("loadingScreen").classList.add("fade-away");
-  $("touchControls").hidden=!(window.matchMedia("(pointer:coarse)").matches||window.innerWidth<720);
+  updateTouchControlsVisibility();
   rebuildPlayerCar();
   initAudio();
   if(brandName){$("brandTag").hidden=false;$("brandTag").textContent=brandName.replace(/[<>]/g,"").slice(0,32).toUpperCase()+" · BRANDED GAME";}
