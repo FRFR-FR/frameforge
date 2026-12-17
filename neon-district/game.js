@@ -285,41 +285,54 @@ function buildGround() {
     }
   }
   createRoadPuddles();
-  // Crosswalks near the central intersections.
+  // Crosswalk stripes are instanced for a low draw-call budget.
   const crossMat = mat(0xb3c4c9, 0.7, 0, 0x122d36, 0.1);
+  const crossGeo = new THREE.BoxGeometry(1.1,0.035,5.4);
+  const crossCount = 5*5*6*2;
+  const crosswalks = new THREE.InstancedMesh(crossGeo,crossMat,crossCount);
+  const crossTemp = new THREE.Object3D();
+  let crossIndex=0;
   for (const cx of [-540, -270, 0, 270, 540]) {
     for (const cz of [-540, -270, 0, 270, 540]) {
       for (let stripe = 0; stripe < 6; stripe++) {
-        addBox(scene, cx - 7 + stripe * 2.2, 0.075, cz - 10, 1.1, 0.035, 5.4, crossMat);
-        addBox(scene, cx - 7 + stripe * 2.2, 0.075, cz + 10, 1.1, 0.035, 5.4, crossMat);
+        for (const side of [-1,1]) {
+          crossTemp.position.set(cx-7+stripe*2.2,0.075,cz+side*10);
+          crossTemp.rotation.set(0,0,0);crossTemp.scale.set(1,1,1);crossTemp.updateMatrix();
+          crosswalks.setMatrixAt(crossIndex++,crossTemp.matrix);
+        }
       }
     }
   }
+  crosswalks.count=crossIndex;
+  crosswalks.instanceMatrix.needsUpdate=true;
+  scene.add(crosswalks);
 }
 
 function createRoadPuddles() {
-  puddleGroup=new THREE.Group();
   puddleMaterial=new THREE.MeshPhysicalMaterial({
     color:0x142f40,roughness:0.045,metalness:0.68,clearcoat:1,
     clearcoatRoughness:0.015,envMapIntensity:1.65,
     transparent:true,opacity:0.43,depthWrite:false
   });
+  const count=115;
   const geometry=new THREE.CircleGeometry(1,20);
-  for(let i=0;i<115;i++){
+  puddleGroup=new THREE.InstancedMesh(geometry,puddleMaterial,count);
+  const temp=new THREE.Object3D();
+  for(let i=0;i<count;i++){
     const road=choose(world.roadCoords);
     const along=rand(-1110,1110);
     const vertical=Math.random()>0.5;
-    const puddle=new THREE.Mesh(geometry,puddleMaterial);
-    puddle.rotation.x=-Math.PI/2;
-    puddle.position.set(
+    temp.position.set(
       vertical?road+choose([-5.1,5.1])+rand(-1.2,1.2):along,
       0.038,
       vertical?along:road+choose([-5.1,5.1])+rand(-1.2,1.2)
     );
-    puddle.scale.set(rand(1.2,4.7),rand(0.55,1.9),1);
-    puddle.rotation.y=rand(-0.35,0.35);
-    puddleGroup.add(puddle);
+    temp.rotation.set(-Math.PI/2,rand(-0.35,0.35),0);
+    temp.scale.set(rand(1.2,4.7),rand(0.55,1.9),1);
+    temp.updateMatrix();
+    puddleGroup.setMatrixAt(i,temp.matrix);
   }
+  puddleGroup.instanceMatrix.needsUpdate=true;
   scene.add(puddleGroup);
 }
 
