@@ -47,6 +47,13 @@ const { chromium } = require("playwright");
     assert.equal(initial.carChoices, 4, "Expected four garage choices.");
     assert.equal(initial.rendererReady, true, "WebGL context was not created.");
     assert.equal(initial.modelLoaded, true, "Blender GLB did not load.");
+    await page.waitForFunction(() => window.__NEON_DISTRICT_STATS?.drawCalls > 0, null, { timeout: 15000 });
+    const rendererStats = await page.evaluate(() => window.__NEON_DISTRICT_STATS);
+    assert(rendererStats.triangles > 1000, "Scene did not render enough geometry.");
+    assert(rendererStats.buildings > 20, "City block generation appears incomplete.");
+    assert(rendererStats.traffic >= 10, "Traffic population is too low.");
+    assert(rendererStats.collectibles === 12, "Expected all twelve pulse shards.");
+
     assert.equal(await page.locator("#boostFill").count(), 1, "Boost energy meter is missing.");
     assert.equal(await page.locator("#shardCount").count(), 1, "Shard counter is missing.");
     assert.equal(await page.locator("#pauseButton").count(), 1, "Pause button is missing.");
