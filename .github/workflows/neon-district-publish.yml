@@ -3,12 +3,13 @@ name: NEON DISTRICT - Validate and Publish
 on:
   push:
     paths:
-      - 'neon-district/index.html'
-      - 'neon-district/game.css'
-      - 'neon-district/game.js'
       - 'car_lab/build_pulse_gt.py'
       - '.github/workflows/neon-district-publish.yml'
   workflow_dispatch:
+
+concurrency:
+  group: neon-district-asset-publish
+  cancel-in-progress: true
 
 permissions:
   contents: write
