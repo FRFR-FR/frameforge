@@ -1470,6 +1470,7 @@ function start() {
   createTreesAndStreetFurniture();
   createStreetShelters();
   createHarborAndHills();
+  buildPulsePickups();
   buildTraffic();
   buildRain();
   createPlayerCar();
