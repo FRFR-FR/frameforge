@@ -51,8 +51,6 @@ const { chromium } = require("playwright");
     assert.equal(await page.locator("#shardCount").count(), 1, "Shard counter is missing.");
     assert.equal(await page.locator("#pauseButton").count(), 1, "Pause button is missing.");
 
-    await page.locator("#startScreen").screenshot({ path: "output/neon-district-browser-smoke.png", timeout: 60000 });
-
     await page.click("#startButton");
     await page.waitForFunction(() => window.__NEON_DISTRICT_GAME_STARTED === true, null, { timeout: 10000 });
     await page.waitForFunction(() => document.querySelector("#hud")?.hidden === false, null, { timeout: 10000 });
