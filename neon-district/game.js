@@ -13,7 +13,7 @@ const colorFrom = (hex) => new THREE.Color(hex);
 
 const CAR_PRESETS = [
   { name: "PULSE GT", tagline: "BALANCED PULSE RACER", topSpeed: 72, accel: 23, steer: 1.05, color: "#08a8c7", handling: "BALANCED" },
-  { name: "VORTEX", tagline: "AGILE PULSE SPEC", topSpeed: 68, accel: 25, steer: 1.35, color: "#f04452", handling: "DRIFT" },
+  { name: "VORTEX", tagline: "AGILE PULSE SPEC", topSpeed: 68, accel: 25, steer: 1.35, color: "#f04452", handling: "AGILE" },
   { name: "TITAN", tagline: "HEAVY ARCADE RACER", topSpeed: 63, accel: 20, steer: 0.88, color: "#e8a13a", handling: "STABLE" },
   { name: "AERO", tagline: "ELECTRIC PULSE COUPE", topSpeed: 82, accel: 29, steer: 1.12, color: "#8c70ed", handling: "QUICK" }
 ];
@@ -936,7 +936,7 @@ function startGame() {
   if(brandName){$("brandTag").hidden=false;$("brandTag").textContent=brandName.replace(/[<>]/g,"").slice(0,32).toUpperCase()+" · BRANDED GAME";}
   $("statusText").textContent="ENGINE RUNNING";
   toast("Welcome to NEON DISTRICT. Find a road and make it yours.");
-  setTimeout(()=>toast("SPACE = HANDBRAKE · C = CAMERA · V = CITY TOUR",2500),4500);
+  setTimeout(()=>toast("SPACE = PULSE BOOST · C = CAMERA · V = CITY TOUR",2500),4500);
 }
 
 function setupEvents() {
