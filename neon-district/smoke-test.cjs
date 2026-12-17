@@ -78,15 +78,17 @@ const { chromium } = require("playwright");
     assert(speed > 0, "Vehicle did not accelerate when W was held. Input state: " + JSON.stringify(inputDiagnostic));
 
     await page.keyboard.down("Space");
-    await page.waitForFunction(() => window.__NEON_DISTRICT_INPUT_STATE?.boost === true, null, { timeout: 5000 });
-    await page.waitForFunction(() => Number(document.querySelector("#pulseScore")?.textContent || 0) > 0, null, { timeout: 5000 });
+    await page.waitForFunction(() => window.__NEON_DISTRICT_BOOST_STATE?.inputBoost === true, null, { timeout: 5000 });
+    await page.waitForFunction(() => Number(window.__NEON_DISTRICT_BOOST_STATE?.score || 0) > 0, null, { timeout: 5000 });
     await page.keyboard.up("Space");
-    await page.waitForTimeout(180);
+    await page.waitForTimeout(250);
+    const boostDiagnostic = await page.evaluate(() => window.__NEON_DISTRICT_BOOST_STATE);
     const pulseScore = Number(await page.locator("#pulseScore").innerText());
     const boostWidth = Number(await page.locator("#boostFill").evaluate(el => el.style.width.replace("%", "")));
-    const boostDiagnostic = await page.evaluate(() => window.__NEON_DISTRICT_INPUT_STATE);
-    assert(pulseScore > 0, "Pulse boost did not increase the score. Input state: " + JSON.stringify(boostDiagnostic));
-    assert(boostWidth < 100, "Boost meter did not spend energy. Input state: " + JSON.stringify(boostDiagnostic));
+    assert(boostDiagnostic.score > 0, "Pulse boost did not increase the underlying score: " + JSON.stringify(boostDiagnostic));
+    assert(boostDiagnostic.energy < 100, "Pulse boost did not consume energy: " + JSON.stringify(boostDiagnostic));
+    assert(pulseScore > 0, "HUD did not display the updated pulse score.");
+    assert(boostWidth < 100, "HUD did not display the spent boost energy.");
 
     await page.keyboard.press("c");
     assert.match(await page.locator("#cameraButton").innerText(), /HOOD/i, "Camera cycle did not switch to hood view.");
