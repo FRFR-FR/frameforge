@@ -1,0 +1,69 @@
+name: NEON DISTRICT - PULSE GT Blender Build
+
+on:
+  push:
+    paths:
+      - 'car_lab/**'
+      - '.github/workflows/neon-car-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-pulse-gt:
+    name: Build and audit PULSE GT
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes blender
+          blender --version
+
+      - name: Check Python syntax
+        run: python3 -m py_compile car_lab/build_pulse_gt.py
+
+      - name: Build Blender project, GLB and inspection renders
+        run: |
+          set -euo pipefail
+          mkdir -p output/neon_car
+          blender --background --python-exit-code 1 \
+            --python car_lab/build_pulse_gt.py -- \
+            --mode build --output-dir output/neon_car
+
+      - name: Verify deliverables and audit status
+        run: |
+          set -euo pipefail
+          test -s output/neon_car/PULSE_GT.blend
+          test -s output/neon_car/PULSE_GT.glb
+          test -s output/neon_car/PULSE_GT_AUDIT.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('output/neon_car/PULSE_GT_AUDIT.json').read_text())
+          print(json.dumps(report, indent=2))
+          assert report['status'] == 'PASS', 'Car asset audit did not pass'
+          assert report['geometry']['wheel_anchor_count'] == 4
+          assert report['geometry']['evaluated_triangle_count'] > 1000
+          for name in report['deliverables']:
+              path = Path('output/neon_car') / name
+              assert path.is_file() and path.stat().st_size > 0, f'Missing deliverable: {name}'
+          PY
+          echo '--- Output sizes ---'
+          du -h output/neon_car/*
+
+      - name: Upload PULSE GT build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEON-DISTRICT-PULSE-GT-${{ github.run_number }}
+          path: output/neon_car/
+          if-no-files-found: warn
+          retention-days: 14
+
