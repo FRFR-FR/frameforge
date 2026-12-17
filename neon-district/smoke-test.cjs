@@ -50,6 +50,7 @@ const { chromium } = require("playwright");
     assert.equal(await page.locator("#boostFill").count(), 1, "Boost energy meter is missing.");
     assert.equal(await page.locator("#shardCount").count(), 1, "Shard counter is missing.");
     assert.equal(await page.locator("#pauseButton").count(), 1, "Pause button is missing.");
+    assert.equal(await page.locator("#qualityValue").count(), 1, "Adaptive graphics indicator is missing.");
 
     await page.click("#startButton");
     await page.waitForFunction(() => window.__NEON_DISTRICT_GAME_STARTED === true, null, { timeout: 10000 });
@@ -82,6 +83,20 @@ const { chromium } = require("playwright");
     assert.equal(await page.locator("#garageOverlay").evaluate(el => el.hidden), false, "Garage did not open.");
     await page.click("#closeGarage");
     assert.equal(await page.locator("#garageOverlay").evaluate(el => el.hidden), true, "Garage did not close.");
+
+    await page.click("#garageButton");
+    const expectedDesigns = [
+      ["1", "VORTEX"],
+      ["2", "TITAN"],
+      ["3", "AERO"],
+      ["0", "PULSE GT"]
+    ];
+    for (const [index, design] of expectedDesigns) {
+      await page.locator(`#garageChoices [data-car="${index}"]`).click();
+      const actualDesign = await page.evaluate(() => window.__NEON_DISTRICT_VEHICLE_DESIGN);
+      assert.equal(actualDesign, design, `Expected distinct vehicle model ${design}, got ${actualDesign}`);
+    }
+    await page.click("#closeGarage");
 
     await page.selectOption("#weatherSelect", "clear");
     assert.equal(await page.locator("#weatherSelect").inputValue(), "clear", "Weather selector failed.");
