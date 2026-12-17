@@ -1034,6 +1034,12 @@ function updateMinimap() {
     const tx=w/2+c.group.position.x*scale,tz=h/2+c.group.position.z*scale;
     ctx.fillRect(tx-1.5,tz-1.5,3,3);
   }
+  ctx.fillStyle="#39e8f2";
+  for(const item of pickupItems){
+    if(!item.active)continue;
+    const sx=w/2+item.group.position.x*scale,sz=h/2+item.group.position.z*scale;
+    ctx.save();ctx.translate(sx,sz);ctx.rotate(Math.PI/4);ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
+  }
 }
 
 function updateFirstMinuteGuide() {
@@ -1043,7 +1049,7 @@ function updateFirstMinuteGuide() {
     "20–30s · FEEL THE CAR: ease off W, brake with S, then accelerate again.",
     "30–40s · PULSE BOOST: tap Space to spend a little energy for a short arcade burst.",
     "40–50s · CHANGE PERSPECTIVE: press C for hood, cockpit and cinematic cameras.",
-    "50–60s · EXPLORE: head east for the harbor bridge or north for Old Heights."
+    "50–60s · COLLECT: follow the cyan shard markers to recharge your pulse energy."
   ];
   const index = Math.floor(state.playTime / 10);
   $("tipText").textContent = index < steps.length ? steps[index] : "FREE DRIVE · change weather, choose a car or press V for the city tour.";
