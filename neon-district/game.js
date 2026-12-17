@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
+window.__NEON_DISTRICT_READY = false;
+window.__NEON_DISTRICT_MODEL_LOADED = false;
+window.__NEON_DISTRICT_GAME_STARTED = false;
+
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -34,6 +38,7 @@ const state = {
   driftChain: 0,
   driftActive: false,
   elapsed: 0,
+  playTime: 0,
   lastHud: 0,
   fps: 60,
   fpsSamples: [],
@@ -466,9 +471,12 @@ function createPlayerCar() {
   const loader = new GLTFLoader();
   loader.load(new URL("./assets/PULSE_GT.glb", import.meta.url).href, (gltf) => {
     carModelTemplate = gltf.scene;
+    window.__NEON_DISTRICT_MODEL_LOADED = true;
     rebuildPlayerCar();
     setLoading("PULSE GT loaded — finishing city lighting…");
   }, undefined, (error) => {
+    window.__NEON_DISTRICT_MODEL_LOADED = false;
+    window.__NEON_DISTRICT_MODEL_ERROR = String(error);
     console.warn("PULSE GT GLB not loaded; using procedural fallback car.", error);
   });
 }
@@ -824,6 +832,19 @@ function updateMinimap() {
   }
 }
 
+function updateFirstMinuteGuide() {
+  const steps = [
+    "0–10s · ROLL OUT: hold W to pull away from the Neon Core starting point.",
+    "10–20s · FIND YOUR LINE: use A and D to steer through the first wide junction.",
+    "20–30s · FEEL THE CAR: ease off W, brake with S, then accelerate again.",
+    "30–40s · TRY A DRIFT: hold Space while steering through a broad turn.",
+    "40–50s · CHANGE PERSPECTIVE: press C for hood, cockpit and cinematic cameras.",
+    "50–60s · EXPLORE: head east for the harbor bridge or north for Old Heights."
+  ];
+  const index = Math.floor(state.playTime / 10);
+  $("tipText").textContent = index < steps.length ? steps[index] : "FREE DRIVE · change weather, choose a car or press V for the city tour.";
+}
+
 function updateHud() {
   const kmh=Math.round(Math.abs(state.speed)*3.6);
   $("speedValue").textContent=String(kmh).padStart(3,"0");
@@ -844,6 +865,7 @@ function loop() {
   state.elapsed+=dt;
   state.fps=THREE.MathUtils.lerp(state.fps,1/Math.max(dt,0.001),0.08);
   updatePhysics(dt);
+  if(state.started&&!state.paused&&!state.tour){state.playTime+=dt;updateFirstMinuteGuide();}
   updateTraffic(dt);
   updateRain(dt);
   updateCamera(dt);
@@ -904,7 +926,9 @@ function togglePause() {
 function startGame() {
   state.selectedPaint=$("paintSelect").value;
   setWeather($("startWeather").value);
-  state.started=true;state.paused=false;
+  state.started=true;state.paused=false;state.playTime=0;
+  window.__NEON_DISTRICT_GAME_STARTED = true;
+  updateFirstMinuteGuide();
   $("startScreen").hidden=true;$("hud").hidden=false;$("loadingScreen").classList.add("fade-away");
   $("touchControls").hidden=!(window.matchMedia("(pointer:coarse)").matches||window.innerWidth<720);
   rebuildPlayerCar();
@@ -994,6 +1018,7 @@ function start() {
     $("brandTag").textContent=brandName.replace(/[<>]/g,"").slice(0,32).toUpperCase()+" · DEMO WORLD";
   }
   loop();
+  window.__NEON_DISTRICT_READY = true;
   console.info("NEON DISTRICT initialised", {buildings:buildingsCount,cars:CAR_PRESETS.length,three:THREE.REVISION});
 }
 
