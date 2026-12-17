@@ -1,0 +1,42 @@
+name: Build meme + MCU catalogue ZIP
+
+on:
+  workflow_dispatch:
+    inputs:
+      openverse_queries:
+        description: "How many targeted Openverse searches to run (1-6)"
+        required: false
+        default: "6"
+      max_records:
+        description: "Maximum unique metadata records to keep"
+        required: false
+        default: "250"
+
+permissions:
+  contents: read
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect public metadata only
+        run: |
+          python tools/media_library/collect_public_metadata.py \
+            --openverse-queries "${{ inputs.openverse_queries }}" \
+            --limit "${{ inputs.max_records }}"
+      - name: Build ZIP (metadata + manually approved local media only)
+        run: python tools/media_library/build_library_zip.py
+      - name: Upload catalogue ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: meme-mcu-reference-library
+          path: meme_mcu_reference_library.zip
+          if-no-files-found: error
+          retention-days: 14
