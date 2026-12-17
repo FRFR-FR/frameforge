@@ -139,8 +139,11 @@ function onResize() {
   if (!renderer || !camera) return;
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, renderQuality==="LOW"?0.9:1.35));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
+  if(state.started){
+    $("touchControls").hidden=!(window.matchMedia("(pointer:coarse)").matches||window.innerWidth<720);
+  }
 }
 
 function mat(color, roughness = 0.7, metalness = 0, emissive = null, emissiveIntensity = 0) {
