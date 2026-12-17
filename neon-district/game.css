@@ -77,7 +77,7 @@ kbd{font:800 9px var(--font);color:#dff8fa;border:1px solid rgba(141,200,225,.28
 .tip-panel small{font-size:7px;letter-spacing:.16em;color:var(--gold);font-weight:900}
 .tip-panel span{font-size:9px;line-height:1.4;color:#bdd0d6}
 .hud-right{position:absolute;right:24px;top:116px;width:195px;display:grid;gap:10px}
-.speed-panel,.drift-panel{background:rgba(4,15,25,.72);border:1px solid rgba(149,201,218,.18);padding:11px 12px;backdrop-filter:blur(6px)}
+.speed-panel,.pulse-panel{background:rgba(4,15,25,.72);border:1px solid rgba(149,201,218,.18);padding:11px 12px;backdrop-filter:blur(6px)}
 .speed-top,.speed-bottom{display:flex;justify-content:space-between;color:#8ba5b3;font-size:7px;letter-spacing:.17em;font-weight:900}
 .speed-value{display:flex;align-items:baseline;gap:7px;margin:2px 0 8px}
 .speed-value strong{font-size:47px;letter-spacing:-.08em;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
@@ -85,10 +85,10 @@ kbd{font:800 9px var(--font);color:#dff8fa;border:1px solid rgba(141,200,225,.28
 .speed-track{height:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .speed-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 12px var(--cyan)}
 .speed-bottom{margin-top:5px;font-size:7px}
-.drift-panel{display:grid;gap:3px}
-.drift-panel span{font-size:7px;color:#91aab6;letter-spacing:.18em;font-weight:900}
-.drift-panel strong{font-size:23px;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.drift-panel small{font-size:7px;color:#7e97a4;letter-spacing:.13em}
+.pulse-panel{display:grid;gap:3px}
+.pulse-panel span{font-size:7px;color:#91aab6;letter-spacing:.18em;font-weight:900}
+.pulse-panel strong{font-size:23px;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.pulse-panel small{font-size:7px;color:#7e97a4;letter-spacing:.13em}
 .hud-bottom{position:absolute;left:23px;right:23px;bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .drive-status{display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.14em;font-weight:900;color:#c5d9df;text-shadow:0 2px 8px #000}
 .status-pip{width:6px;height:6px;border-radius:50%;background:#64f3af;box-shadow:0 0 12px #64f3af}
@@ -142,7 +142,7 @@ kbd{font:800 9px var(--font);color:#dff8fa;border:1px solid rgba(141,200,225,.28
   .map-frame{padding:6px}
   .hud-right{right:12px;top:95px;width:148px}
   .speed-value strong{font-size:36px}
-  .speed-panel,.drift-panel{padding:8px}
+  .speed-panel,.pulse-panel{padding:8px}
   .tip-panel{max-width:126px}
   .hud-bottom{left:12px;right:12px;bottom:10px;align-items:flex-end}
   .control-reminder{display:none}
