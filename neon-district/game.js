@@ -1297,6 +1297,12 @@ function updatePhysics(dt) {
     if(boostFxGroup)boostFxGroup.visible=false;
     state.boostChain=0;
   }
+  window.__NEON_DISTRICT_BOOST_STATE={
+    active:state.boostActive,
+    score:state.pulseScore,
+    energy:state.boostEnergy,
+    inputBoost:input.boost
+  };
   speed=clamp(speed,-8,preset.topSpeed);
   speed*=Math.exp(-(input.throttle?0.12:0.48)*dt);
 
