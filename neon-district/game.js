@@ -34,9 +34,10 @@ const state = {
   yaw: 0,
   speed: 0,
   velocity: new THREE.Vector3(),
-  driftScore: 0,
-  driftChain: 0,
-  driftActive: false,
+  pulseScore: 0,
+  boostChain: 0,
+  boostActive: false,
+  boostEnergy: 100,
   elapsed: 0,
   playTime: 0,
   lastHud: 0,
@@ -657,8 +658,8 @@ function initAudio() {
   engine.connect(engineFilter);engineFilter.connect(engineGain);engineGain.connect(master);engine.start();
   const engine2=ctx.createOscillator();engine2.type="triangle";engine2.frequency.value=116;
   const engineGain2=ctx.createGain();engineGain2.gain.value=0.035;engine2.connect(engineGain2);engineGain2.connect(master);engine2.start();
-  const squeal=ctx.createOscillator();squeal.type="sine";squeal.frequency.value=860;
-  const squealGain=ctx.createGain();squealGain.gain.value=0;squeal.connect(squealGain);squealGain.connect(master);squeal.start();
+  const boostTone=ctx.createOscillator();boostTone.type="triangle";boostTone.frequency.value=520;
+  const boostToneGain=ctx.createGain();boostToneGain.gain.value=0;boostTone.connect(boostToneGain);boostToneGain.connect(master);boostTone.start();
   const noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
   const noiseData=noiseBuffer.getChannelData(0);
   for(let i=0;i<noiseData.length;i++)noiseData[i]=Math.random()*2-1;
@@ -668,13 +669,13 @@ function initAudio() {
   noise.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(master);noise.start();
   const cityOsc=ctx.createOscillator();cityOsc.type="sine";cityOsc.frequency.value=48;
   const cityGain=ctx.createGain();cityGain.gain.value=0.018;cityOsc.connect(cityGain);cityGain.connect(master);cityOsc.start();
-  audioNodes={ctx,master,engine,engine2,engineFilter,engineGain,engineGain2,squeal,squealGain,rainGain,cityOsc,cityGain};
+  audioNodes={ctx,master,engine,engine2,engineFilter,engineGain,engineGain2,boostTone,boostToneGain,rainGain,cityOsc,cityGain};
   if(ctx.state==="suspended")ctx.resume();
 }
 
 function updateAudio() {
   if(!audioNodes)return;
-  const {ctx,engine,engine2,engineFilter,engineGain,engineGain2,squeal,squealGain,master}=audioNodes;
+  const {ctx,engine,engine2,engineFilter,engineGain,engineGain2,boostTone,boostToneGain,master}=audioNodes;
   const speed=Math.abs(state.speed);
   const now=ctx.currentTime;
   engine.frequency.setTargetAtTime(46+speed*3.6,now,0.07);
@@ -682,7 +683,8 @@ function updateAudio() {
   engineFilter.frequency.setTargetAtTime(180+speed*17,now,0.10);
   engineGain.gain.setTargetAtTime(0.055+Math.min(speed/70,1)*0.16,now,0.12);
   engineGain2.gain.setTargetAtTime(0.015+Math.min(speed/80,1)*0.035,now,0.12);
-  squealGain.gain.setTargetAtTime(state.driftActive?0.075:0,now,0.06);
+  boostTone.frequency.setTargetAtTime(420+Math.abs(state.speed)*3,now,0.05);
+  boostToneGain.gain.setTargetAtTime(state.boostActive?0.075:0,now,0.06);
   if(!state.soundEnabled)master.gain.setTargetAtTime(0,now,0.05);
   else master.gain.setTargetAtTime(0.58,now,0.08);
 }
@@ -693,39 +695,44 @@ function currentInput() {
   const brake=(k.KeyS||k.ArrowDown||t.brake)?1:0;
   const left=(k.KeyA||k.ArrowLeft||t.left)?1:0;
   const right=(k.KeyD||k.ArrowRight||t.right)?1:0;
-  return {throttle,brake,steer:right-left,handbrake:!!(k.Space||t.handbrake)};
+  return {throttle,brake,steer:right-left,boost:!!(k.Space||t.boost)};
 }
 
 function updatePhysics(dt) {
   if(!state.started||state.paused||state.tour)return;
   const preset=CAR_PRESETS[state.selectedCar];
   const input=currentInput();
-  const forward=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
-  const right=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));
-  let longitudinal=state.velocity.dot(forward);
-  let lateral=state.velocity.dot(right);
-  if(input.throttle) longitudinal+=preset.accel*input.throttle*dt;
-  if(input.brake){
-    if(longitudinal>1)longitudinal-=36*dt;
-    else longitudinal-=preset.accel*0.42*dt;
+  const previous=carGroup.position.clone();
+  let speed=state.speed;
+
+  // Deliberately simplified arcade movement: direct steering and a fictional
+  // energy pulse replace real-world vehicle dynamics or stunt mechanics.
+  if(input.throttle) speed+=preset.accel*dt;
+  if(input.brake) speed-=30*dt;
+  if(input.boost&&state.boostEnergy>0&&speed>=0){
+    state.boostEnergy=Math.max(0,state.boostEnergy-42*dt);
+    speed+=28*dt;
+    state.boostActive=true;
+    const points=Math.max(1,Math.round((12+Math.max(speed,0)*0.35)*dt));
+    state.pulseScore+=points;
+    state.boostChain+=points;
+  }else{
+    state.boostEnergy=Math.min(100,state.boostEnergy+15*dt);
+    state.boostActive=false;
+    state.boostChain=0;
   }
-  longitudinal=clamp(longitudinal,-14,preset.topSpeed);
-  const drag=input.throttle?0.10:0.60;
-  longitudinal*=Math.exp(-drag*dt);
-  const speedAbs=Math.abs(longitudinal);
-  const grip=input.handbrake?1.25:preset.grip;
-  lateral+=(-input.steer*speedAbs*0.12)*dt;
-  lateral*=Math.exp(-grip*dt);
-  const turnStrength=(0.18+Math.min(speedAbs/18,1.45))*preset.steer;
-  state.yaw+=input.steer*turnStrength*dt*(longitudinal>=0?1:-1)*(input.handbrake?1.65:1);
-  const f=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
-  const r=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));
-  state.velocity.copy(f).multiplyScalar(longitudinal).addScaledVector(r,lateral);
-  const prev=carGroup.position.clone();
+  speed=clamp(speed,-8,preset.topSpeed);
+  speed*=Math.exp(-(input.throttle?0.12:0.48)*dt);
+
+  const turnRate=0.92*preset.steer;
+  state.yaw+=input.steer*turnRate*dt*(speed<0?-1:1);
+  const forward=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
+  state.velocity.copy(forward).multiplyScalar(speed);
   carGroup.position.addScaledVector(state.velocity,dt);
   carGroup.rotation.y=state.yaw;
-  state.speed=longitudinal;
-  // Building, bridge-rail and city-edge collision response.
+  state.speed=speed;
+
+  // Arcade collision response: stop and gently bounce back from city props.
   let collided=false;
   for(const b of cityColliders){
     if(Math.abs(carGroup.position.x-b.x)>b.w/2+3.1||Math.abs(carGroup.position.z-b.z)>b.d/2+3.1)continue;
@@ -733,43 +740,35 @@ function updatePhysics(dt) {
     const cz=clamp(carGroup.position.z,b.z-b.d/2,b.z+b.d/2);
     const dx=carGroup.position.x-cx,dz=carGroup.position.z-cz;
     if(dx*dx+dz*dz<2.9*2.9){
-      const normal=new THREE.Vector3(dx,0,dz).normalize();
-      if(normal.lengthSq()<0.1)normal.set(-f.x,0,-f.z);
-      carGroup.position.addScaledVector(normal,0.55);
-      longitudinal*= -0.12;lateral*=0.25;
-      state.velocity.copy(f).multiplyScalar(longitudinal).addScaledVector(r,lateral);
-      collided=true;break;
+      collided=true;
+      break;
     }
   }
-  for(const traffic of trafficCars){
-    const dx=carGroup.position.x-traffic.group.position.x,dz=carGroup.position.z-traffic.group.position.z;
-    if(dx*dx+dz*dz<12.2){state.velocity.multiplyScalar(0.32);collided=true;break;}
+  if(!collided){
+    for(const traffic of trafficCars){
+      const dx=carGroup.position.x-traffic.group.position.x,dz=carGroup.position.z-traffic.group.position.z;
+      if(dx*dx+dz*dz<12.2){collided=true;break;}
+    }
+  }
+  if(collided){
+    carGroup.position.copy(previous);
+    state.speed*= -0.12;
+    state.velocity.copy(forward).multiplyScalar(state.speed);
+    toast("CITY BUMPER — your pulse car is reset.",850);
   }
   carGroup.position.x=clamp(carGroup.position.x,-1205,1205);
   carGroup.position.z=clamp(carGroup.position.z,-1205,1205);
-  if(collided)toast("IMPACT — ease off and regain control.",850);
-  const drift=Math.abs(lateral)>4.8&&speedAbs>13&&input.handbrake;
-  state.driftActive=drift;
-  if(drift){
-    const amount=Math.floor((speedAbs*0.55+Math.abs(lateral)*1.2)*dt*12);
-    state.driftScore+=amount;
-    state.driftChain+=amount;
-  }else if(state.driftChain>0){
-    if(state.driftChain>120)toast("DRIFT BANKED  +" + state.driftChain.toLocaleString(),1300);
-    state.driftChain=0;
-  }
-  // Animate steering and spinning wheel pivots when present in the GLB.
-  const wheelSpin=longitudinal*dt*0.75;
+
+  // Animate named wheel pivots for visual feedback only.
+  const wheelSpin=state.speed*dt*0.75;
   for(const ref of wheelNodes){
-    if(ref.front)ref.node.rotation.y=input.steer*0.34;
+    if(ref.front)ref.node.rotation.y=input.steer*0.24;
     ref.node.rotation.x+=wheelSpin;
   }
-  // Keep the car above the road while crossing the raised harbor bridge.
   if(carGroup.position.x>1035&&carGroup.position.x<1295&&Math.abs(carGroup.position.z)<9)carGroup.position.y=4.6;
   else carGroup.position.y=0.02;
-  if(prev.distanceTo(carGroup.position)>8)carGroup.position.copy(prev);
+  if(previous.distanceTo(carGroup.position)>12)carGroup.position.copy(previous);
 }
-
 function updateCamera(dt) {
   if(!carGroup)return;
   if(state.tour){
@@ -837,7 +836,7 @@ function updateFirstMinuteGuide() {
     "0–10s · ROLL OUT: hold W to pull away from the Neon Core starting point.",
     "10–20s · FIND YOUR LINE: use A and D to steer through the first wide junction.",
     "20–30s · FEEL THE CAR: ease off W, brake with S, then accelerate again.",
-    "30–40s · TRY A DRIFT: hold Space while steering through a broad turn.",
+    "30–40s · PULSE BOOST: tap Space to spend a little energy for a short arcade burst.",
     "40–50s · CHANGE PERSPECTIVE: press C for hood, cockpit and cinematic cameras.",
     "50–60s · EXPLORE: head east for the harbor bridge or north for Old Heights."
   ];
@@ -851,8 +850,8 @@ function updateHud() {
   $("speedFill").style.width=(Math.min(kmh/(CAR_PRESETS[state.selectedCar].topSpeed*3.6),1)*100)+"%";
   $("gearLabel").textContent=state.speed<0?"REVERSE":"GEAR "+String(Math.max(1,Math.min(6,Math.floor(kmh/42)+1)));
   $("maxSpeedLabel").textContent=Math.round(CAR_PRESETS[state.selectedCar].topSpeed*3.6)+" KM/H";
-  $("driftScore").textContent=String(state.driftScore).padStart(6,"0");
-  $("driftState").textContent=state.driftActive?"SLIDE IN PROGRESS":state.driftChain>0?"DRIFT BANKED":"READY WHEN YOU ARE";
+  $("pulseScore").textContent=String(state.pulseScore).padStart(6,"0");
+  $("pulseState").textContent=state.boostActive?"PULSE ACTIVE":state.boostEnergy>=99?"BOOST CHARGED":`CHARGE ${Math.round(state.boostEnergy)}%`;
   $("districtName").textContent=districtAt(carGroup.position.x,carGroup.position.z);
   $("fpsValue").textContent=Math.round(state.fps)+" FPS";
   updateMinimap();
