@@ -21,27 +21,27 @@ API = "https://api.polyhaven.com/files/{}"
 USER_AGENT = "FrameForge-NeonDistrict-AssetSync/1.0"
 
 TEXTURE_PACKS = {
-    "asphalt_02": ("4k", {
-        "diff": ("diffuse", "albedo", "color"),
-        "nor_gl": ("nor_gl", "normal (gl)", "normal_gl"),
-        "rough": ("rough",),
-    }),
-    "concrete_floor_02": ("2k", {
-        "diff": ("diffuse", "albedo", "color"),
-        "nor_gl": ("nor_gl", "normal (gl)", "normal_gl"),
-        "rough": ("rough",),
-    }),
-    "concrete_wall_001": ("2k", {
-        "diff": ("diffuse", "albedo", "color"),
-        "nor_gl": ("nor_gl", "normal (gl)", "normal_gl"),
-        "rough": ("rough",),
-    }),
-    "metal_plate_02": ("2k", {
-        "diff": ("diffuse", "albedo", "color"),
-        "nor_gl": ("nor_gl", "normal (gl)", "normal_gl"),
-        "rough": ("rough",),
-        "metal": ("metalness", "metal"),
-    }),
+    "asphalt_02": {
+        "diff": ("4k", ("diffuse", "albedo", "color")),
+        "nor_gl": ("2k", ("nor_gl", "normal (gl)", "normal_gl")),
+        "rough": ("2k", ("rough",)),
+    },
+    "concrete_floor_02": {
+        "diff": ("2k", ("diffuse", "albedo", "color")),
+        "nor_gl": ("2k", ("nor_gl", "normal (gl)", "normal_gl")),
+        "rough": ("2k", ("rough",)),
+    },
+    "concrete_wall_001": {
+        "diff": ("2k", ("diffuse", "albedo", "color")),
+        "nor_gl": ("2k", ("nor_gl", "normal (gl)", "normal_gl")),
+        "rough": ("2k", ("rough",)),
+    },
+    "metal_plate_02": {
+        "diff": ("2k", ("diffuse", "albedo", "color")),
+        "nor_gl": ("2k", ("nor_gl", "normal (gl)", "normal_gl")),
+        "rough": ("2k", ("rough",)),
+        "metal": ("2k", ("metalness", "metal")),
+    },
 }
 
 def request_bytes(url: str, attempts: int = 4) -> bytes:
@@ -119,31 +119,24 @@ def main():
         "assets": [],
     }
 
-    for asset_id, (resolution, maps) in TEXTURE_PACKS.items():
-        for map_name, aliases in maps.items():
+    for asset_id, maps in TEXTURE_PACKS.items():
+        for map_name, (resolution, aliases) in maps.items():
             record, _ = download_asset(asset_id, resolution, map_name, aliases)
             manifest["assets"].append(record)
             print(f"ASSET_OK {record['file']} {record['bytes']} bytes")
 
-    # A genuine photographic 4K night-city panorama by Greg Zaal.
-    # Poly Haven exposes the equirectangular JPG under its 4K HDRI file entry.
-    hdri_meta = json.loads(request_bytes(API.format("modern_buildings_night")))
-    hdri_url = find_url(hdri_meta, "4k", ("hdri", "jpg"))
-    if not hdri_url:
-        # In some API responses the channel is implicit; the asset endpoint
-        # contains only HDRI formats, so selecting its 4K JPG is unambiguous.
-        hdri_url = find_url(hdri_meta, "4k", ("jpg",))
-    if not hdri_url:
-        raise RuntimeError("Poly Haven modern_buildings_night 4K JPG was not found")
+    # Official 8K tonemapped equirectangular night-city panorama by Greg Zaal.
+    # Poly Haven exposes this as the dedicated tonemapped JPG download.
+    hdri_url = "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/modern_buildings_night.jpg"
     hdri_data = request_bytes(hdri_url)
     if len(hdri_data) < 100_000 or not hdri_data.startswith(bytes.fromhex("ffd8ff")):
         raise RuntimeError("Night-city HDRI download is not a valid JPEG")
-    hdri_path = DEST / "modern_buildings_night_4k.jpg"
+    hdri_path = DEST / "modern_buildings_night_8k.jpg"
     hdri_path.write_bytes(hdri_data)
     manifest["assets"].append({
         "asset": "modern_buildings_night",
         "map": "equirectangular_hdri",
-        "resolution": "4K",
+        "resolution": "8K",
         "file": hdri_path.name,
         "bytes": len(hdri_data),
         "sha256": hashlib.sha256(hdri_data).hexdigest(),
