@@ -89,6 +89,7 @@
         <button id="cameraButton" class="hud-button" title="Change camera (C)">CAM <b>C</b></button>
         <button id="tourButton" class="hud-button" title="Slow cinematic tour (V)">TOUR <b>V</b></button>
         <button id="garageButton" class="hud-button" title="Garage (G)">GARAGE <b>G</b></button>
+        <button id="pauseButton" class="hud-button" title="Pause (Esc)">PAUSE <b>ESC</b></button>
       </div>
     </div>
 
@@ -108,7 +109,12 @@
         <div class="speed-track"><i id="speedFill"></i></div>
         <div class="speed-bottom"><span>0</span><span id="maxSpeedLabel">120 SPD</span></div>
       </div>
-      <div class="pulse-panel"><span>PULSE SCORE</span><strong id="pulseScore">000000</strong><small id="pulseState">READY WHEN YOU ARE</small></div>
+      <div class="pulse-panel">
+        <div class="pulse-panel-top"><span>PULSE SCORE</span><span>SHARDS <b id="shardCount">00</b></span></div>
+        <strong id="pulseScore">000000</strong>
+        <small id="pulseState">BOOST CHARGED</small>
+        <div class="boost-meter"><div class="boost-meter-label"><span>BOOST ENERGY</span><span>SPACE</span></div><div class="boost-track"><i id="boostFill" style="width:100%"></i></div></div>
+      </div>
     </div>
 
     <div class="hud-bottom">
