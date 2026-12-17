@@ -696,9 +696,158 @@ function recolorObject(object, hex) {
   });
 }
 
+function buildProceduralCarVariant(index) {
+  const root=new THREE.Group();
+  const bodyMat=mat(state.selectedPaint,0.24,0.72);
+  const darkMat=mat(0x0a121b,0.36,0.55);
+  const glassMat=mat(0x082536,0.11,0.42);
+  const metalMat=mat(0xa9c5ce,0.22,0.88);
+  const headMat=mat(0xeafaff,0.14,0.1,0x9eeeff,3.4);
+  const tailMat=mat(0xff284d,0.17,0.08,0xff123a,2.6);
+
+  // Each model has its own body plan and cabin proportions. These are
+  // separate procedural designs, not recolours of the PULSE GT mesh.
+  const designs=[
+    null,
+    {
+      label:"VORTEX",
+      stations:[[2.28,.48,.68],[1.90,.78,.78],[1.15,.88,.81],[.20,.86,.78],[-.95,.96,.75],[-1.78,.77,.70],[-2.22,.48,.62]],
+      canopy:{shape:"capsule",scale:[.62,.29,.96],position:[0,.97,-.18]},
+      groundClearance:.40,wheelRadius:.35,track:.91,wheelBase:1.42
+    },
+    {
+      label:"TITAN",
+      stations:[[2.20,.74,.88],[1.75,1.02,.98],[.90,1.08,1.02],[-.55,1.10,.98],[-1.55,1.04,.91],[-2.05,.78,.84]],
+      canopy:{shape:"box",scale:[1.50,.59,1.92],position:[0,1.12,-.24]},
+      groundClearance:.49,wheelRadius:.43,track:1.02,wheelBase:1.48
+    },
+    {
+      label:"AERO",
+      stations:[[2.35,.40,.63],[1.85,.70,.73],[.92,.82,.75],[-.30,.78,.72],[-1.35,.66,.68],[-2.12,.42,.61]],
+      canopy:{shape:"capsule",scale:[.58,.31,.98],position:[0,.91,-.12]},
+      groundClearance:.36,wheelRadius:.33,track:.85,wheelBase:1.38
+    }
+  ];
+  const spec=designs[index]||designs[1];
+  const ring=[
+    [-.84,.55],[-1.0,.74],[-.70,.94],[0,1.02],
+    [.70,.94],[1.0,.74],[.84,.55],[0,.47]
+  ];
+  const vertices=[],faces=[];
+  for(const [z,width,height] of spec.stations){
+    for(const [xf,yf] of ring){
+      vertices.push([xf*width, spec.groundClearance+(yf*height), z]);
+    }
+  }
+  const ringSize=ring.length;
+  for(let s=0;s<spec.stations.length-1;s++){
+    for(let i=0;i<ringSize;i++){
+      const a=s*ringSize+i,b=s*ringSize+(i+1)%ringSize;
+      const d=(s+1)*ringSize+i,e=(s+1)*ringSize+(i+1)%ringSize;
+      faces.push([a,b,e,d]);
+    }
+  }
+  faces.push([...Array(ringSize).keys()].reverse());
+  const last=(spec.stations.length-1)*ringSize;
+  faces.push([...Array(ringSize).keys()].map(i=>last+i));
+  const positions=vertices.flat();
+  const indices=faces.flat();
+  const hullGeometry=new THREE.BufferGeometry();
+  hullGeometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  hullGeometry.setIndex(indices);
+  hullGeometry.computeVertexNormals();
+  const hull=new THREE.Mesh(hullGeometry,bodyMat);
+  hull.castShadow=true;hull.receiveShadow=true;root.add(hull);
+
+  // Cabin silhouettes intentionally differ: a low glass capsule, a tall
+  // squared touring cabin, and a teardrop canopy.
+  const canopyGeometry=spec.canopy.shape==="box"
+    ? new THREE.BoxGeometry(1,1,1)
+    : new THREE.SphereGeometry(1,20,14);
+  const canopy=new THREE.Mesh(canopyGeometry,glassMat);
+  canopy.scale.set(...spec.canopy.scale);
+  canopy.position.set(...spec.canopy.position);
+  canopy.castShadow=true;root.add(canopy);
+
+  // Contrasting roof spine and front/rear aero details.
+  const roofSpine=addBox(root,0,spec.canopy.position[1]+spec.canopy.scale[1]*0.80,-0.20,
+    index===2?0.10:0.055,0.035,index===1?1.55:1.15,metalMat,false);
+  if(index===1){
+    // Vortex: low wedge, oversize rear wing and side canards.
+    addBox(root,0,.91,-1.94,1.92,.10,.27,darkMat);
+    for(const side of [-1,1]){
+      addBox(root,side*.70,1.08,-1.90,.08,.34,.09,darkMat);
+      addBox(root,side*.96,.62,1.25,.25,.08,.58,bodyMat);
+      addBox(root,side*.98,.52,1.55,.20,.05,.38,metalMat);
+    }
+    addBox(root,0,.47,2.18,1.78,.10,.38,darkMat);
+    addBox(root,0,.55,-2.18,1.58,.08,.25,tailMat);
+  }else if(index===2){
+    // Titan: squared roofline, broad bumpers, chunky arch surrounds and roof bars.
+    addBox(root,0,.60,2.12,2.05,.18,.38,darkMat);
+    addBox(root,0,.68,-2.08,2.08,.20,.35,darkMat);
+    for(const side of [-1,1]){
+      for(const z of [-1.47,1.43]){
+        const arch=new THREE.Mesh(new THREE.TorusGeometry(.51,.075,8,24,Math.PI),darkMat);
+        arch.rotation.z=Math.PI;
+        arch.position.set(side*1.0,.52,z);
+        root.add(arch);
+      }
+      addBox(root,side*.82,1.52,-.28,.09,.09,1.8,metalMat);
+    }
+    addBox(root,0,1.50,-.28,1.85,.08,.09,metalMat);
+  }else{
+    // Aero: tapered nose, split rear fins and illuminated side pods.
+    const glowMat=mat(state.selectedPaint,.22,.35,state.selectedPaint,1.8);
+    for(const side of [-1,1]){
+      addBox(root,side*.72,.48,-1.82,.11,.08,.72,glowMat);
+      const fin=addBox(root,side*.62,.72,-1.62,.055,.34,.70,bodyMat);
+      fin.rotation.x=-.10;
+      addBox(root,side*.45,.48,1.75,.28,.07,.52,darkMat);
+    }
+    addBox(root,0,.55,2.24,1.42,.07,.18,headMat);
+  }
+
+  // Four separate visual wheel assemblies for animation and variant-specific stance.
+  wheelNodes=[];
+  const tireMat=mat(0x070b10,.82,.02);
+  const rimMat=mat(index===1?0xd0e7ec:index===2?0xd59a48:0x9eeeff,.22,.90);
+  for(const side of [-1,1]){
+    for(const z of [-spec.wheelBase,spec.wheelBase]){
+      const wheelGroup=new THREE.Group();
+      wheelGroup.position.set(side*spec.track,spec.wheelRadius,z);
+      const tire=new THREE.Mesh(new THREE.CylinderGeometry(spec.wheelRadius,spec.wheelRadius,.24,24),tireMat);
+      tire.rotation.z=Math.PI/2;tire.castShadow=true;wheelGroup.add(tire);
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(spec.wheelRadius*.57,spec.wheelRadius*.57,.255,20),rimMat);
+      rim.rotation.z=Math.PI/2;wheelGroup.add(rim);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.27,16),metalMat);
+      hub.rotation.z=Math.PI/2;wheelGroup.add(hub);
+      root.add(wheelGroup);
+      wheelNodes.push({node:wheelGroup,front:z>0});
+      if(index===2){
+        const fender=addBox(root,side*spec.track,.93,z, .28,.22,.95,darkMat);
+        fender.position.x=side*spec.track;
+      }
+    }
+    const lamp=addBox(root,side*.62,.73,2.18,.32,.095,.07,headMat);
+    const tail=addBox(root,side*.66,.73,-2.16,.42,.09,.07,tailMat);
+  }
+  // Name the model root to support diagnostics and future selectable skins.
+  root.name=spec.label+"_PROCEDURAL_MODEL";
+  root.userData.vehicleDesign=spec.label;
+  root.userData.proceduralVariant=true;
+  carGroup.add(root);
+  carVisual=root;
+  attachCarEffects();
+}
+
 function rebuildPlayerCar() {
   if (!carGroup) return;
-  carGroup.clear(); wheelNodes=[];
+  carGroup.clear(); wheelNodes=[];boostFxGroup=null;
+  if (state.selectedCar!==0) {
+    buildProceduralCarVariant(state.selectedCar);
+    return;
+  }
   if (!carModelTemplate) { buildFallbackCar(); return; }
   const model=carModelTemplate.clone(true);
   model.rotation.y=Math.PI/2;
@@ -720,18 +869,6 @@ function rebuildPlayerCar() {
       wheelNodes.push({node:obj,front:obj.name==="Wheel_FL"||obj.name==="Wheel_FR"});
     }
   });
-  // Variant-specific add-ons keep the four garage picks visibly distinct.
-  const preset=CAR_PRESETS[state.selectedCar];
-  if(state.selectedCar===1){
-    const wing=addBox(carGroup,0,1.28,-1.75,1.75,0.09,0.28,mat(state.selectedPaint,0.26,0.7),true);
-    addBox(carGroup,-0.62,1.08,-1.72,0.08,0.35,0.08,mat(0x101a22,0.3,0.8));
-    addBox(carGroup,0.62,1.08,-1.72,0.08,0.35,0.08,mat(0x101a22,0.3,0.8));
-  } else if(state.selectedCar===2){
-    addBox(carGroup,0,0.34,0,2.0,0.12,3.0,mat(0x070d14,0.4,0.65));
-  } else if(state.selectedCar===3){
-    const glow=mat(state.selectedPaint,0.24,0.45,state.selectedPaint,1.5);
-    addBox(carGroup,0,0.22,-0.1,1.6,0.06,2.8,glow);
-  }
   attachCarEffects();
 }
 
