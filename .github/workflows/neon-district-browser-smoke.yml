@@ -46,14 +46,5 @@ jobs:
       - name: Test game load, GLB, controls, cameras, weather and garage
         run: |
           set -euo pipefail
-          mkdir -p output
           node neon-district/smoke-test.cjs
 
-      - name: Upload browser screenshot
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: NEON-DISTRICT-BROWSER-SMOKE-${{ github.run_number }}
-          path: output/neon-district-browser-smoke.png
-          if-no-files-found: warn
-          retention-days: 7
