@@ -1,0 +1,421 @@
+{
+  "project": "NEON DISTRICT",
+  "source_repository": "https://github.com/Hidencod/tge-assets",
+  "source_catalog": "https://github.com/Hidencod/tge-assets/blob/main/catalog.json",
+  "license": "CC0-1.0",
+  "geometry_policy": "Imported GLB geometry only. The game may clone/instance imported models, but must not create replacement 3D meshes procedurally.",
+  "model_count": 41,
+  "total_bytes": 5031084,
+  "models": [
+    {
+      "file": "city-kit-commercial/building-a.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-a.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 119976,
+      "sha256": "63345c203050c6f75a6c2897fa409c67db09fe333b2b855021b6b9c15090570c",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-commercial/building-c.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-c.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 113828,
+      "sha256": "834acf7c9a5fa99899d66645e35aa79a1bfca8930c6ed50fb135cf272bc2289f",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-commercial/building-e.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-e.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 139248,
+      "sha256": "a69e8c8b7a7a65a965ee29a03035a13cb75630cb85b68918a12b994fd30c266c",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-commercial/building-i.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-i.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 220772,
+      "sha256": "83f86305491eeae7979062fe919bab84e89c640f7c9fa5677879b6fda0c5e112",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-commercial/building-skyscraper-a.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-skyscraper-a.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 122376,
+      "sha256": "affb365f6e19725e4e53d71191c1ef306df7d65035f8d770ab166aa8bb5c5923",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-commercial/building-skyscraper-b.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-skyscraper-b.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 149524,
+      "sha256": "783151cd937cbd9ebacf3af5dc30f4ef090c9a7ceb9741366c65bc1171dbd4d1",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-commercial/building-skyscraper-c.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-skyscraper-c.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 160564,
+      "sha256": "d5a31496b27a5befe83e74e49b3b35e782a1c7ff5718b818deaa284169866478",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-commercial/building-skyscraper-d.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-commercial/building-skyscraper-d.glb",
+      "source_pack": "city-kit-commercial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 178188,
+      "sha256": "158729f4bf10d5076532eb00c279bcbf72769dc4a86a77a1b07d3a181b562b2a",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-industrial/building-a.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-industrial/building-a.glb",
+      "source_pack": "city-kit-industrial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 189336,
+      "sha256": "789ff944f0ef933cb5e550b41ff389308de6f5629122b93dfb3dba277f261edd",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-industrial/building-e.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-industrial/building-e.glb",
+      "source_pack": "city-kit-industrial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 141416,
+      "sha256": "1c77a06868a3e4a10ef779df45cd09a5cbfa33252fde54dfdebd10b6f0cc1859",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-industrial/building-i.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-industrial/building-i.glb",
+      "source_pack": "city-kit-industrial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 85868,
+      "sha256": "7e9d5a3ecd42a70ff2e6b6dbc584c663580eda0b3aea32eff3a54dd49ad7da9e",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-industrial/building-m.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-industrial/building-m.glb",
+      "source_pack": "city-kit-industrial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 150940,
+      "sha256": "ce4da8c110f1f255b34b61fd5d5293d00e21567f2bea4f6e27da100270bd4ce8",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-industrial/shipping-container-a.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-industrial/shipping-container-a.glb",
+      "source_pack": "city-kit-industrial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 48648,
+      "sha256": "79605f8aea0f9bf748f4f79d0ef48cbed31e34d5c9c4da369b46c9496a308248",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-industrial/shipping-container-b.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-industrial/shipping-container-b.glb",
+      "source_pack": "city-kit-industrial",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 49072,
+      "sha256": "3c03ce418c54959247243e13a98606f02eeaefb63421545be4035369b825f843",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-roads/road-straight.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-roads/road-straight.glb",
+      "source_pack": "city-kit-roads",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 16696,
+      "sha256": "07180f2bd7d7931c7be35d1de3c842408cfa04fcd1f7e73d8a9980567dc950a0",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-roads/road-crossroad.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-roads/road-crossroad.glb",
+      "source_pack": "city-kit-roads",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 21532,
+      "sha256": "63713a5830f5c793743fc7cd1f79600ec4054f363c0ed7f08473c3945aa06f70",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-roads/road-crossing.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-roads/road-crossing.glb",
+      "source_pack": "city-kit-roads",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 20152,
+      "sha256": "193cbf8e1ff42a8646b6917363523f5a470976432bc011df8bbde6c9f8877cfa",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-roads/road-bend.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-roads/road-bend.glb",
+      "source_pack": "city-kit-roads",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 31616,
+      "sha256": "8f08f560529d2f2a59f0a733221e010c973a83cf4457ebdc76afccff6badd2ee",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-roads/road-bridge.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-roads/road-bridge.glb",
+      "source_pack": "city-kit-roads",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 36256,
+      "sha256": "d1b2663f718cad54ce7402c089220cd16a4e835b0b4acc44984745246db37445",
+      "embedded_materials": true
+    },
+    {
+      "file": "city-kit-roads/traffic-light.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/city-kit-roads/traffic-light.glb",
+      "source_pack": "city-kit-roads",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 31796,
+      "sha256": "d5bcaaabb3983ff4162c0ba52d878859b1425d38199bd291f54714c9bc560fef",
+      "embedded_materials": true
+    },
+    {
+      "file": "car-kit/sedan-sports.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/sedan-sports.glb",
+      "source_pack": "car-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 189920,
+      "sha256": "aba8186e85d3aa828cb9af5c735f640c893315fb45662cf1eabf1ed9676fa99f",
+      "embedded_materials": true
+    },
+    {
+      "file": "car-kit/hatchback-sports.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/hatchback-sports.glb",
+      "source_pack": "car-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 210092,
+      "sha256": "9fc0e0c1e216d8b5670905f02b4de09230d44baeed2879f32d39791a483fb508",
+      "embedded_materials": true
+    },
+    {
+      "file": "car-kit/race-future.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/race-future.glb",
+      "source_pack": "car-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 185448,
+      "sha256": "7ff61de1e17e7e113e727b307bd9831571da7fdd277ce053638549faffee990a",
+      "embedded_materials": true
+    },
+    {
+      "file": "car-kit/race.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/race.glb",
+      "source_pack": "car-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 179560,
+      "sha256": "8ba837f4a6f5cd8ba4af8aff234d90c891ccc1575381ed3cad33193623d2f641",
+      "embedded_materials": true
+    },
+    {
+      "file": "car-kit/suv-luxury.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/suv-luxury.glb",
+      "source_pack": "car-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 188200,
+      "sha256": "f0ee60ea243a36efcd83354bc468bc5ab9e9f960c5f5b4b68755f595f1b25d41",
+      "embedded_materials": true
+    },
+    {
+      "file": "car-kit/van.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/van.glb",
+      "source_pack": "car-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 187952,
+      "sha256": "58ee6d0b068ed0f8f1b5d12b0377300ae81ded67c3053f5cd844f7885d96728d",
+      "embedded_materials": true
+    },
+    {
+      "file": "mini-characters/character-male-a.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/mini-characters/character-male-a.glb",
+      "source_pack": "mini-characters",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 253400,
+      "sha256": "b9e4a5e2c7761f08c759ca9e013a2f57b986ac4e46961569f634d80084c3e5d7",
+      "embedded_materials": true
+    },
+    {
+      "file": "mini-characters/character-male-c.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/mini-characters/character-male-c.glb",
+      "source_pack": "mini-characters",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 269588,
+      "sha256": "7f50a8347a0e91fa0406637169ae0a42d1e5bb48b8001dd141652f107405ac8a",
+      "embedded_materials": true
+    },
+    {
+      "file": "mini-characters/character-male-e.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/mini-characters/character-male-e.glb",
+      "source_pack": "mini-characters",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 249188,
+      "sha256": "74c7868e7387beea4c7bd0afdc6753751bc2da785928ae9cb6d69e863c6b4f76",
+      "embedded_materials": true
+    },
+    {
+      "file": "mini-characters/character-female-a.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/mini-characters/character-female-a.glb",
+      "source_pack": "mini-characters",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 279936,
+      "sha256": "7a7f1015ebbb22d515babf6ce36fc41f5b0ce91c4886d5d963764585f709faa6",
+      "embedded_materials": true
+    },
+    {
+      "file": "mini-characters/character-female-c.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/mini-characters/character-female-c.glb",
+      "source_pack": "mini-characters",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 258532,
+      "sha256": "c5d377275e2227dd4c883062c6ddbc7de1349a2cd866c9c189746eb9aedec920",
+      "embedded_materials": true
+    },
+    {
+      "file": "mini-characters/character-female-e.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/mini-characters/character-female-e.glb",
+      "source_pack": "mini-characters",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 254504,
+      "sha256": "e1a5814b059cde7425b2c33a5638f27341a42c549ac61c19f34139e5ddb28e32",
+      "embedded_materials": true
+    },
+    {
+      "file": "nature-kit/tree-detailed.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/nature-kit/tree-detailed.glb",
+      "source_pack": "nature-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 31412,
+      "sha256": "60647f77a24f572b1407df47b10f03a2d0e2bd8ac2e6bd493547878e4bda62ad",
+      "embedded_materials": true
+    },
+    {
+      "file": "nature-kit/tree-oak.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/nature-kit/tree-oak.glb",
+      "source_pack": "nature-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 14644,
+      "sha256": "e40de0c66501792d5d3b5e99bad6cf63b0bb0a263d868c7571086ebefc871456",
+      "embedded_materials": true
+    },
+    {
+      "file": "nature-kit/tree-palm.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/nature-kit/tree-palm.glb",
+      "source_pack": "nature-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 13616,
+      "sha256": "2a2b90f0028cd273e87fc1fd5787d199c30290a09c81952301821c5521e20dba",
+      "embedded_materials": true
+    },
+    {
+      "file": "nature-kit/tree-pinedefaulta.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/nature-kit/tree-pinedefaulta.glb",
+      "source_pack": "nature-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 17220,
+      "sha256": "78337fb973f91cfd318aa9a87dc3beb4e411d122ed348439b0082dbb0379c073",
+      "embedded_materials": true
+    },
+    {
+      "file": "furniture-kit/bench.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/furniture-kit/bench.glb",
+      "source_pack": "furniture-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 10756,
+      "sha256": "ba05a6d23a5a5a44da016757632070e47ff7587ce10e2f6d6d52328b4cf5489b",
+      "embedded_materials": true
+    },
+    {
+      "file": "furniture-kit/trashcan.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/furniture-kit/trashcan.glb",
+      "source_pack": "furniture-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 6452,
+      "sha256": "e0ccc1fe50cbd05386477fdff527171d1cf7c0de2ba7ff3233f8d9561feb2561",
+      "embedded_materials": true
+    },
+    {
+      "file": "factory-kit/crane.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/factory-kit/crane.glb",
+      "source_pack": "factory-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 65200,
+      "sha256": "c9acf307fce48000bd02d8eccfc686c585fcae8dab004308e84e8042a2fcacb1",
+      "embedded_materials": true
+    },
+    {
+      "file": "watercraft-kit/ship-cargo-a.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/watercraft-kit/ship-cargo-a.glb",
+      "source_pack": "watercraft-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 106788,
+      "sha256": "4b2174bad4f36847e967f6f46cb04128a4fe0645ebf931eacb24411f19547258",
+      "embedded_materials": true
+    },
+    {
+      "file": "prototype-kit/coin.glb",
+      "source_url": "https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/prototype-kit/coin.glb",
+      "source_pack": "prototype-kit",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "bytes": 30872,
+      "sha256": "ed1b5ea506a5c0ce538a7b351d454bae894c6370b1dc679e2c83528cf471f30b",
+      "embedded_materials": true
+    }
+  ]
+}
