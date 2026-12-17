@@ -420,6 +420,58 @@ function createBillboard() {
   scene.add(glow);
 }
 
+function buildPulsePickups() {
+  pickupItems=[];
+  const points=[
+    [-810,-810],[-540,0],[-270,540],[0,-540],[270,810],[540,-270],
+    [810,270],[-1080,810],[1080,-810],[-810,270],[0,810],[540,540]
+  ];
+  const shardMaterial=new THREE.MeshStandardMaterial({
+    color:0x9dfbff,emissive:0x16cce8,emissiveIntensity:2.4,
+    metalness:0.5,roughness:0.18
+  });
+  const ringMaterial=new THREE.MeshBasicMaterial({
+    color:0x2de4f0,transparent:true,opacity:0.82,
+    blending:THREE.AdditiveBlending,depthWrite:false
+  });
+  for(let i=0;i<points.length;i++){
+    const group=new THREE.Group();
+    const shard=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),shardMaterial);
+    shard.scale.set(0.75,1.1,0.75);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.45,0.055,8,28),ringMaterial);
+    ring.rotation.x=Math.PI/2.4;
+    group.add(shard,ring);
+    group.position.set(points[i][0],2.5,points[i][1]);
+    scene.add(group);
+    pickupItems.push({group,ring,shard,baseY:2.5,phase:rand(0,Math.PI*2),active:true,respawnAt:0});
+  }
+}
+
+function updatePulsePickups(dt) {
+  if(!carGroup)return;
+  for(const item of pickupItems){
+    if(item.active){
+      item.group.rotation.y+=dt*0.85;
+      item.ring.rotation.z+=dt*0.6;
+      item.group.position.y=item.baseY+Math.sin(state.elapsed*2.3+item.phase)*0.22;
+      const dx=carGroup.position.x-item.group.position.x;
+      const dz=carGroup.position.z-item.group.position.z;
+      if(dx*dx+dz*dz<30){
+        item.active=false;
+        item.group.visible=false;
+        item.respawnAt=state.elapsed+26;
+        state.shardsCollected++;
+        state.pulseScore+=250;
+        state.boostEnergy=Math.min(100,state.boostEnergy+24);
+        toast("PULSE SHARD +250 · BOOST RECHARGED",1500);
+      }
+    }else if(state.elapsed>=item.respawnAt){
+      item.active=true;
+      item.group.visible=true;
+    }
+  }
+}
+
 function createTreesAndStreetFurniture() {
   const trunkMat = mat(0x473d34, 0.9);
   const leavesMat = mat(0x0b514f, 0.7, 0.0, 0x032b31, 0.25);
@@ -562,6 +614,43 @@ function createPlayerCar() {
   });
 }
 
+function attachCarEffects() {
+  boostFxGroup=new THREE.Group();
+  boostFxGroup.visible=false;
+  const plumeMat=new THREE.MeshBasicMaterial({
+    color:0x25d9f4,transparent:true,opacity:0.56,
+    blending:THREE.AdditiveBlending,depthWrite:false
+  });
+  const coreMat=new THREE.MeshBasicMaterial({
+    color:0xb6fbff,transparent:true,opacity:0.75,
+    blending:THREE.AdditiveBlending,depthWrite:false
+  });
+  for(const x of [-0.48,0.48]){
+    const plume=new THREE.Mesh(new THREE.ConeGeometry(0.22,3.25,12),plumeMat);
+    plume.rotation.x=-Math.PI/2;
+    plume.position.set(x,0.62,-3.12);
+    boostFxGroup.add(plume);
+    const core=new THREE.Mesh(new THREE.ConeGeometry(0.085,2.2,10),coreMat);
+    core.rotation.x=-Math.PI/2;
+    core.position.set(x,0.62,-3.48);
+    boostFxGroup.add(core);
+  }
+  carGroup.add(boostFxGroup);
+  const target=new THREE.Object3D();
+  target.position.set(0,0.25,42);
+  carGroup.add(target);
+  for(const x of [-0.58,0.58]){
+    const headlight=new THREE.SpotLight(0xbcefff,115,90,0.42,0.55,1.35);
+    headlight.position.set(x,0.82,2.02);
+    headlight.target=target;
+    headlight.castShadow=false;
+    carGroup.add(headlight);
+  }
+  const rearGlow=new THREE.PointLight(0xf52b54,13,8,2);
+  rearGlow.position.set(0,0.58,-2.15);
+  carGroup.add(rearGlow);
+}
+
 function buildFallbackCar() {
   const root=new THREE.Group();
   const body=mat(state.selectedPaint,0.22,0.78);
@@ -585,7 +674,7 @@ function buildFallbackCar() {
       root.add(wheelG);wheelNodes.push({node:wheelG,front:z>0});
     }
   }
-  carVisual=root;carGroup.add(root);
+  carVisual=root;carGroup.add(root);attachCarEffects();
 }
 
 function recolorObject(object, hex) {
@@ -643,6 +732,7 @@ function rebuildPlayerCar() {
     const glow=mat(state.selectedPaint,0.24,0.45,state.selectedPaint,1.5);
     addBox(carGroup,0,0.22,-0.1,1.6,0.06,2.8,glow);
   }
+  attachCarEffects();
 }
 
 function buildRain() {
@@ -691,6 +781,7 @@ function buildWorld() {
   buildCityBlocks();
   createTreesAndStreetFurniture();
   createHarborAndHills();
+  buildPulsePickups();
   buildTraffic();
   buildRain();
   createPlayerCar();
@@ -728,6 +819,22 @@ function updateRain(dt) {
   }
   rainPoints.position.set(x,0,z);
   pos.needsUpdate=true;
+}
+
+function updateStorm(dt) {
+  if(!stormLight)return;
+  if(state.weather!=="heavy"){stormLight.intensity=0;return;}
+  if(!state.nextLightningAt)state.nextLightningAt=state.elapsed+rand(18,32);
+  if(state.elapsed>=state.nextLightningAt){
+    state.lightningUntil=state.elapsed+0.32;
+    state.nextLightningAt=state.elapsed+rand(22,38);
+  }
+  if(state.lightningUntil&&state.elapsed<state.lightningUntil){
+    const t=(state.lightningUntil-state.elapsed)/0.32;
+    stormLight.intensity=2.6+Math.sin(state.elapsed*95)*0.8+Math.max(0,t)*0.8;
+  }else{
+    stormLight.intensity=0;
+  }
 }
 
 function initAudio() {
@@ -797,12 +904,18 @@ function updatePhysics(dt) {
     state.boostEnergy=Math.max(0,state.boostEnergy-42*dt);
     speed+=28*dt;
     state.boostActive=true;
+    if(boostFxGroup){
+      boostFxGroup.visible=true;
+      const pulse=0.88+Math.sin(state.elapsed*32)*0.12;
+      boostFxGroup.scale.setScalar(pulse);
+    }
     const points=Math.max(1,Math.round((12+Math.max(speed,0)*0.35)*dt));
     state.pulseScore+=points;
     state.boostChain+=points;
   }else{
     state.boostEnergy=Math.min(100,state.boostEnergy+15*dt);
     state.boostActive=false;
+    if(boostFxGroup)boostFxGroup.visible=false;
     state.boostChain=0;
   }
   speed=clamp(speed,-8,preset.topSpeed);
@@ -885,6 +998,9 @@ function updateCamera(dt) {
   const alpha=1-Math.exp(-(state.cameraMode===2?12:5.5)*dt);
   camera.position.lerp(wanted,alpha);
   camera.lookAt(target);
+  const targetFov=state.boostActive?76:68;
+  camera.fov=THREE.MathUtils.lerp(camera.fov,targetFov,1-Math.exp(-3.8*dt));
+  camera.updateProjectionMatrix();
 }
 
 function updateMinimap() {
@@ -937,6 +1053,8 @@ function updateHud() {
   $("maxSpeedLabel").textContent="MAX "+maxUnits+" SPD";
   $("pulseScore").textContent=String(state.pulseScore).padStart(6,"0");
   $("pulseState").textContent=state.boostActive?"PULSE ACTIVE":state.boostEnergy>=99?"BOOST CHARGED":`CHARGE ${Math.round(state.boostEnergy)}%`;
+  $("boostFill").style.width=state.boostEnergy+"%";
+  $("shardCount").textContent=String(state.shardsCollected).padStart(2,"0");
   $("districtName").textContent=districtAt(carGroup.position.x,carGroup.position.z);
   $("fpsValue").textContent=Math.round(state.fps)+" FPS";
   updateMinimap();
@@ -952,6 +1070,8 @@ function loop() {
   if(state.started&&!state.paused&&!state.tour){state.playTime+=dt;updateFirstMinuteGuide();}
   updateTraffic(dt);
   updateRain(dt);
+  updatePulsePickups(dt);
+  updateStorm(dt);
   updateCamera(dt);
   if(state.started&&!state.paused&&!state.tour){
     if(state.elapsed-state.lastHud>0.12){updateHud();state.lastHud=state.elapsed;}
