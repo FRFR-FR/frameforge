@@ -702,16 +702,42 @@ function createHarborAndHills() {
     addBox(scene,1040,0.25,z,22,0.5,105,dockMat,true);
     for (const side of [-1,1]) addCylinder(scene,1040,-1.2,z+side*42,0.7,0.7,3,mat(0x31414a,0.85),8);
   }
-  // Container rows along the freight yard.
-  const containerMats = [mat(0x983f4d,0.62,0.35),mat(0x1b6b7e,0.58,0.4),mat(0xb17a37,0.7,0.25),mat(0x355b66,0.66,0.3)];
+  // Instanced freight containers and ribs keep the harbor detailed with low draw calls.
+  const containerCount=8*28;
+  const containerGeo=new THREE.BoxGeometry(1,1,1);
+  const containerMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.62,metalness:.32});
+  const containerBodies=new THREE.InstancedMesh(containerGeo,containerMat,containerCount);
+  containerBodies.castShadow=true;containerBodies.receiveShadow=true;
+  const ribCount=containerCount*5;
+  const ribGeo=new THREE.BoxGeometry(.09,1,.08);
+  const ribMat=mat(0x9eabb0,.6,.45);
+  const containerRibs=new THREE.InstancedMesh(ribGeo,ribMat,ribCount);
+  const containerPalette=[0x983f4d,0x1b6b7e,0xb17a37,0x355b66];
+  const tempContainer=new THREE.Object3D();
+  let bodyIndex=0,ribIndex=0;
   for(let x=650;x<1000;x+=48) {
     for(let z=-820;z<820;z+=60) {
-      const m=choose(containerMats);
       const h=rand(2.5,4.4);
-      addBox(scene,x,h/2,z,38,h,24,m,true);
-      for(let k=0;k<5;k++) addBox(scene,x-15+k*7.5,h/2,z+12.08,0.09,h*0.78,0.08,mat(0x9eabb0,0.6,0.45));
+      tempContainer.position.set(x,h/2,z);
+      tempContainer.scale.set(38,h,24);
+      tempContainer.rotation.set(0,0,0);
+      tempContainer.updateMatrix();
+      containerBodies.setMatrixAt(bodyIndex,tempContainer.matrix);
+      containerBodies.setColorAt(bodyIndex,new THREE.Color(choose(containerPalette)));
+      bodyIndex++;
+      for(let k=0;k<5;k++) {
+        tempContainer.position.set(x-15+k*7.5,h/2,z+12.08);
+        tempContainer.scale.set(1,h*.78,1);
+        tempContainer.updateMatrix();
+        containerRibs.setMatrixAt(ribIndex++,tempContainer.matrix);
+      }
     }
   }
+  containerBodies.instanceMatrix.needsUpdate=true;
+  containerBodies.instanceColor.needsUpdate=true;
+  containerRibs.count=ribIndex;
+  containerRibs.instanceMatrix.needsUpdate=true;
+  scene.add(containerBodies,containerRibs);
   // East-west bridge links the city to the far harbor bank.
   addPlane(scene, 1165, 4.6, 0, 260, 18, roadMaterial);
   const railMat = mat(0x536a76,0.32,0.7);
