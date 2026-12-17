@@ -114,6 +114,96 @@ function initRenderer() {
   window.addEventListener("resize", onResize);
 }
 
+let worldPbr = null;
+
+async function loadTextureSafe(filename, isColor = false) {
+  const loader = new THREE.TextureLoader();
+  const source = new URL("./assets/textures/" + filename, import.meta.url).href;
+  try {
+    const texture = await Promise.race([
+      loader.loadAsync(source),
+      new Promise(resolve => setTimeout(() => resolve(null), 12000))
+    ]);
+    if (!texture) {
+      console.warn("Optional high-resolution asset timed out:", filename);
+      return null;
+    }
+    texture.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() || 1);
+    texture.needsUpdate = true;
+    return texture;
+  } catch (error) {
+    console.warn("Optional high-resolution asset could not load:", filename, error);
+    return null;
+  }
+}
+
+async function loadPbrSet(asset, resolution, includeMetal = false) {
+  const jobs = [
+    loadTextureSafe(asset + "_diff_" + resolution + ".jpg", true),
+    loadTextureSafe(asset + "_nor_gl_" + resolution + ".jpg"),
+    loadTextureSafe(asset + "_rough_" + resolution + ".jpg"),
+    includeMetal ? loadTextureSafe(asset + "_metal_" + resolution + ".jpg") : Promise.resolve(null)
+  ];
+  const [diffuse, normal, roughness, metalness] = await Promise.all(jobs);
+  return { diffuse, normal, roughness, metalness };
+}
+
+async function loadWorldPbrAssets() {
+  setLoading("Loading real photographic 2K and 4K materials…");
+  const [asphalt, concreteFloor, concreteWall, metalPlate, nightCity] = await Promise.all([
+    loadPbrSet("asphalt_02", "4k"),
+    loadPbrSet("concrete_floor_02", "2k"),
+    loadPbrSet("concrete_wall_001", "2k"),
+    loadPbrSet("metal_plate_02", "2k", true),
+    loadTextureSafe("modern_buildings_night_4k.jpg", true)
+  ]);
+  worldPbr = { asphalt, concreteFloor, concreteWall, metalPlate, nightCity };
+  window.__NEON_DISTRICT_ASSETS_READY = true;
+  window.__NEON_DISTRICT_ASSET_STATUS = {
+    asphalt: Boolean(asphalt.diffuse && asphalt.normal),
+    concreteFloor: Boolean(concreteFloor.diffuse),
+    concreteWall: Boolean(concreteWall.diffuse),
+    metalPlate: Boolean(metalPlate.diffuse),
+    nightCityHDRI: Boolean(nightCity),
+    resolutions: { asphalt: "4K", concreteFloor: "2K", concreteWall: "2K", metalPlate: "2K", nightCityHDRI: "4K" }
+  };
+}
+
+function cloneRepeatedTexture(source, repeatX = 1, repeatY = 1) {
+  if (!source) return null;
+  const texture = source.clone();
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(Math.max(0.01, repeatX), Math.max(0.01, repeatY));
+  texture.anisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() || 1);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function applyPbrMaps(material, set, repeatX = 1, repeatY = 1) {
+  if (!set) return material;
+  if (set.diffuse) material.map = cloneRepeatedTexture(set.diffuse, repeatX, repeatY);
+  if (set.normal) {
+    material.normalMap = cloneRepeatedTexture(set.normal, repeatX, repeatY);
+    material.normalScale?.set(0.62, 0.62);
+  }
+  if (set.roughness) material.roughnessMap = cloneRepeatedTexture(set.roughness, repeatX, repeatY);
+  if (set.metalness) material.metalnessMap = cloneRepeatedTexture(set.metalness, repeatX, repeatY);
+  material.needsUpdate = true;
+  return material;
+}
+
+function makeRoadMaterial(width, depth) {
+  const material = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.25, metalness: 0.28,
+    clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.2
+  });
+  return applyPbrMaps(material, worldPbr?.asphalt, width / 6, depth / 6);
+}
+
 function applyRenderQuality(level) {
   if(!renderer)return;
   renderQuality=level;
@@ -195,6 +285,13 @@ function addPlane(parent, x, y, z, width, depth, material) {
 }
 
 function createNightEnvironment() {
+  if (worldPbr?.nightCity) {
+    worldPbr.nightCity.mapping = THREE.EquirectangularReflectionMapping;
+    scene.background = worldPbr.nightCity;
+    scene.environment = worldPbr.nightCity;
+    scene.environmentIntensity = 0.86;
+    return;
+  }
   const canvas=document.createElement("canvas");
   canvas.width=1024;canvas.height=512;
   const ctx=canvas.getContext("2d");
@@ -266,14 +363,14 @@ function buildLighting() {
 }
 
 function buildGround() {
-  const groundMat = mat(0x101c26, 0.94, 0.05);
+  const groundMat = applyPbrMaps(mat(0xffffff, 0.94, 0.05), worldPbr?.concreteFloor, 420, 420);
   addPlane(scene, 0, -0.2, 0, 2520, 2520, groundMat);
-  roadMaterial = new THREE.MeshPhysicalMaterial({ color:0x111920, roughness:0.16, metalness:0.42, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:1.25 });
   for (const c of world.roadCoords) {
-    addPlane(scene, c, 0.015, 0, 17, 2520, roadMaterial);
-    addPlane(scene, 0, 0.015, c, 2520, 17, roadMaterial);
+    addPlane(scene, c, 0.015, 0, 17, 2520, makeRoadMaterial(17, 2520));
+    addPlane(scene, 0, 0.015, c, 2520, 17, makeRoadMaterial(2520, 17));
     roadSegments.push({ x: c, z: 0, vertical: true }, { x: 0, z: c, vertical: false });
   }
+  roadMaterial = makeRoadMaterial(260, 18);
   const lineMat = new THREE.MeshStandardMaterial({ color: 0x91a6ad, roughness: 0.65, emissive: 0x283942, emissiveIntensity: 0.16 });
   const dashGeo = new THREE.BoxGeometry(4.4, 0.035, 0.16);
   const dashCount = world.roadCoords.length * 2 * 60;
@@ -379,7 +476,10 @@ function buildCityBlocks() {
   cityColliders = buildings.map(b => ({ x: b.x, z: b.z, w: b.w, d: b.d, h: b.h }));
 
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const buildingMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.64, metalness: 0.25 });
+  const buildingMaterial = applyPbrMaps(
+    new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.72, metalness: 0.16 }),
+    worldPbr?.concreteWall, 3.2, 5.5
+  );
   const instancedBuildings = new THREE.InstancedMesh(boxGeo, buildingMaterial, buildings.length);
   instancedBuildings.castShadow = true;
   instancedBuildings.receiveShadow = true;
@@ -530,8 +630,8 @@ function updatePulsePickups(dt) {
 }
 
 function createCityWalkways() {
-  const pavement=mat(0x46545d,.91,.06);
-  const curb=mat(0x788a90,.76,.12);
+  const pavement=applyPbrMaps(mat(0xffffff,.91,.06),worldPbr?.concreteFloor,1.4,140);
+  const curb=applyPbrMaps(mat(0x788a90,.76,.12),worldPbr?.concreteFloor,1,1);
   for(const road of world.roadCoords){
     for(const side of [-1,1]){
       const offset=side*11.65;
@@ -566,10 +666,10 @@ function createCityWalkways() {
 }
 
 function createStreetShelters() {
-  const frame=mat(0x536b79,.35,.78);
+  const frame=applyPbrMaps(mat(0xffffff,.35,.78),worldPbr?.metalPlate,2.5,2.5);
   const glass=new THREE.MeshPhysicalMaterial({color:0x75cbdc,roughness:.12,metalness:.22,transparent:true,opacity:.22,clearcoat:1});
   const seat=mat(0x263b48,.56,.42);
-  const roof=mat(0x172d3d,.3,.65,0x063446,.35);
+  const roof=applyPbrMaps(mat(0xffffff,.3,.65,0x063446,.18),worldPbr?.metalPlate,3.5,2.5);
   const stops=[[-810,-120],[-270,-390],[270,660],[810,-660],[-540,810],[540,120]];
   for(const [x,z] of stops){
     const g=new THREE.Group();
@@ -731,7 +831,10 @@ function createHarborAndHills() {
   // Instanced freight containers and ribs keep the harbor detailed with low draw calls.
   const containerCount=8*28;
   const containerGeo=new THREE.BoxGeometry(1,1,1);
-  const containerMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.62,metalness:.32});
+  const containerMat=applyPbrMaps(
+    new THREE.MeshStandardMaterial({color:0xffffff,roughness:.58,metalness:.48}),
+    worldPbr?.metalPlate, 3.5, 1.8
+  );
   const containerBodies=new THREE.InstancedMesh(containerGeo,containerMat,containerCount);
   containerBodies.castShadow=true;containerBodies.receiveShadow=true;
   const ribCount=containerCount*5;
@@ -1631,8 +1734,9 @@ function resetCar() {
   toast("VEHICLE RESET");
 }
 
-function start() {
+async function start() {
   initRenderer();
+  await loadWorldPbrAssets();
   buildGround();
   createCityWalkways();
   buildCityBlocks();
@@ -1660,10 +1764,8 @@ function start() {
   console.info("NEON DISTRICT initialised", {buildings:buildingsCount,cars:CAR_PRESETS.length,three:THREE.REVISION});
 }
 
-try {
-  start();
-} catch (error) {
+start().catch(error => {
   console.error(error);
   $("fatalError").hidden=false;
   $("fatalError").textContent="The game could not initialise in this browser. Open the game in a current browser with WebGL enabled, then reload.";
-}
+});
