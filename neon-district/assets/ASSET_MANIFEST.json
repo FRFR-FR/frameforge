@@ -1,0 +1,162 @@
+{
+  "project": "NEON DISTRICT",
+  "license": "CC0 1.0 Universal",
+  "note": "Photographic PBR textures and a real photographic night-city HDRI. No attribution required; source URLs and hashes retained for provenance.",
+  "assets": [
+    {
+      "asset": "asphalt_02",
+      "map": "diff",
+      "resolution": "4K",
+      "file": "asphalt_02_diff_4k.jpg",
+      "bytes": 11654128,
+      "sha256": "d1601354507b6c4a46aa741b9134f9f23f738596a2bdcd20792e50ca554018e0",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_02/asphalt_02_diff_4k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/asphalt_02"
+    },
+    {
+      "asset": "asphalt_02",
+      "map": "nor_gl",
+      "resolution": "2K",
+      "file": "asphalt_02_nor_gl_2k.jpg",
+      "bytes": 4943950,
+      "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/asphalt_02"
+    },
+    {
+      "asset": "asphalt_02",
+      "map": "rough",
+      "resolution": "2K",
+      "file": "asphalt_02_rough_2k.jpg",
+      "bytes": 2230457,
+      "sha256": "b9a516b61b7040a9245ac206642d5f767ad9589a0169c4a1668221429e8a998c",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_rough_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/asphalt_02"
+    },
+    {
+      "asset": "concrete_floor_02",
+      "map": "diff",
+      "resolution": "2K",
+      "file": "concrete_floor_02_diff_2k.jpg",
+      "bytes": 3310792,
+      "sha256": "b08a20dcb306d08ee7f4a05ec216b19b7fd37e95745998ec5f81ecedaac1f0e9",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/concrete_floor_02"
+    },
+    {
+      "asset": "concrete_floor_02",
+      "map": "nor_gl",
+      "resolution": "2K",
+      "file": "concrete_floor_02_nor_gl_2k.jpg",
+      "bytes": 935810,
+      "sha256": "ce12d18f283f884f4be6f6c110f81582376049caada1e226958659d3d5fbaae1",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/concrete_floor_02"
+    },
+    {
+      "asset": "concrete_floor_02",
+      "map": "rough",
+      "resolution": "2K",
+      "file": "concrete_floor_02_rough_2k.jpg",
+      "bytes": 1417673,
+      "sha256": "cb539b0f8fdc8c63241683e01c923eb040fa701ec4c60cff27b674294746ae67",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_rough_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/concrete_floor_02"
+    },
+    {
+      "asset": "concrete_wall_001",
+      "map": "diff",
+      "resolution": "2K",
+      "file": "concrete_wall_001_diff_2k.jpg",
+      "bytes": 381518,
+      "sha256": "6a96c2babde7b65aa11a72e06ea3cc37a76cecc274dfef1125ba33e41d13dd9f",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_diff_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/concrete_wall_001"
+    },
+    {
+      "asset": "concrete_wall_001",
+      "map": "nor_gl",
+      "resolution": "2K",
+      "file": "concrete_wall_001_nor_gl_2k.jpg",
+      "bytes": 835989,
+      "sha256": "75346f4a19c1cd08f2d4ba02843d325b4c6e6dfa9acc9c022273cba72b7ba124",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_nor_gl_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/concrete_wall_001"
+    },
+    {
+      "asset": "concrete_wall_001",
+      "map": "rough",
+      "resolution": "2K",
+      "file": "concrete_wall_001_rough_2k.jpg",
+      "bytes": 666082,
+      "sha256": "00a1c63d928e7d80413f497ffc51efdffd82f7fed73bd66e7d87351107b12922",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_rough_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/concrete_wall_001"
+    },
+    {
+      "asset": "metal_plate_02",
+      "map": "diff",
+      "resolution": "2K",
+      "file": "metal_plate_02_diff_2k.jpg",
+      "bytes": 2604239,
+      "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/metal_plate_02"
+    },
+    {
+      "asset": "metal_plate_02",
+      "map": "nor_gl",
+      "resolution": "2K",
+      "file": "metal_plate_02_nor_gl_2k.jpg",
+      "bytes": 565185,
+      "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/metal_plate_02"
+    },
+    {
+      "asset": "metal_plate_02",
+      "map": "rough",
+      "resolution": "2K",
+      "file": "metal_plate_02_rough_2k.jpg",
+      "bytes": 3818263,
+      "sha256": "7abccc92dfebe4c6fd21b57b4de659a3b8be7747434af39306fcff2059927734",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_rough_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/metal_plate_02"
+    },
+    {
+      "asset": "metal_plate_02",
+      "map": "metal",
+      "resolution": "2K",
+      "file": "metal_plate_02_metal_2k.jpg",
+      "bytes": 2604239,
+      "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/metal_plate_02"
+    },
+    {
+      "asset": "modern_buildings_night",
+      "map": "equirectangular_hdri",
+      "resolution": "8K",
+      "file": "modern_buildings_night_8k.jpg",
+      "bytes": 4369205,
+      "sha256": "f6f6a8b8d4c885c2124117c910ee109a105a1756561bf3b3ca5947098b7d0991",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/modern_buildings_night.jpg",
+      "author": "Greg Zaal",
+      "license": "CC0 1.0 Universal",
+      "source": "https://polyhaven.com/a/modern_buildings_night"
+    }
+  ]
+}
