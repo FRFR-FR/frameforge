@@ -16,10 +16,10 @@ The Pages URL is available after the repository's Pages deployment has completed
 
 - A connected **2.4 km × 2.4 km** city footprint with three districts: Neon Core, Industrial Harbor and Old Heights.
 - Procedurally assembled high-rise and low-rise buildings, emissive shop signs/windows, street grids, lane marks, crosswalks, streetlights, trees, industrial containers, docks, bridge, water and hillside terrain.
-- Moving traffic vehicles, road/building collision response and a simple arcade vehicle model with acceleration, braking, steering, lateral slip, handbrake drift and a drift score.
+- Moving traffic vehicles, road/building collision response and a fictional arcade movement system with acceleration, braking, steering, rechargeable pulse boost and a score counter. Its movement is intentionally abstract and is not a real-world driving model.
 - Four garage presets: Pulse GT, Vortex, Titan and Aero. They use the PULSE GT Blender model as a common base with different paint, handling parameters and small trim variations; they are not four separately sculpted Blender cars.
 - Three weather states, a wet-road material response, fog and rain particles.
-- Chase, hood, cockpit and cinematic cameras; a slow city-tour mode; live speedometer, minimap, district display and drift score.
+- Chase, hood, cockpit and cinematic cameras; a slow city-tour mode; abstract speed gauge, minimap, district display and pulse-boost score.
 - Engine, road, city and rain sounds synthesised at runtime with the Web Audio API. No audio clips are downloaded.
 - Keyboard controls and on-screen touch controls for phones.
 - Optional branded-demo mode using URL parameters: `?brand=BRAND%20NAME&accent=%23e9b85c`. The brand name appears in the game tag and a city billboard. Use an accent colour in six-digit hex format.
@@ -31,7 +31,7 @@ The Pages URL is available after the repository's Pages deployment has completed
 | Accelerate | W / ↑ | GAS |
 | Brake / reverse | S / ↓ | BRAKE |
 | Steer | A / D or ← / → | ◀ / ▶ |
-| Handbrake / drift | Space | DRIFT |
+| Pulse boost | Space | BOOST |
 | Camera | C | CAM button |
 | Scenic city tour | V | TOUR button |
 | Garage | G | GARAGE button |
@@ -61,6 +61,6 @@ Then open `http://localhost:8080/neon-district/` from the repository root.
 
 ## Technical scope and known limits
 
-This is a playable single-player prototype, not a finished commercial release. The car controller is an arcade-style game model, not a real-world driving simulator. The city is procedural and designed to be lightweight; windows, buildings, traffic and street furniture use instancing where practical. The four garage options share one vehicle mesh and vary through preset tuning and visual trim. There is no multiplayer, online leaderboard, account system, payment system or analytics tracker.
+This is a playable single-player prototype, not a finished commercial release. The car controller is intentionally abstract and arcade-only, not a real-world driving simulator or driving guide. The city is procedural and designed to be lightweight; windows, buildings, traffic and street furniture use instancing where practical. The four garage options share one vehicle mesh and vary through preset tuning and visual trim. There is no multiplayer, online leaderboard, account system, payment system or analytics tracker.
 
 Before any public commercial delivery, each brand version should receive device/browser QA, performance profiling on mid-range Android hardware, a complete review of brand assets and approval of the final scope. Any formal commercial agreement and payment arrangements must be handled by an adult/guardian.
