@@ -1172,6 +1172,7 @@ function setupEvents() {
     if(audioNodes)audioNodes.master.gain.setTargetAtTime(state.soundEnabled?0.58:0,audioNodes.ctx.currentTime,0.08);
   });
   $("resumeButton").addEventListener("click",togglePause);
+  $("pauseButton").addEventListener("click",togglePause);
   window.addEventListener("keydown",e=>{
     const target=e.target;
     if(target&&["INPUT","SELECT","TEXTAREA"].includes(target.tagName))return;
