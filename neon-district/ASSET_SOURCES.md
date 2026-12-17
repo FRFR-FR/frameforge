@@ -1,16 +1,16 @@
 # NEON DISTRICT — Asset sources and licence record
 
-The visual material upgrade uses photographic PBR textures and a photographic night-city panorama from **Poly Haven**. The assets are downloaded from the official Poly Haven files API by `tools/neon_district_assets.py`; the exact download URLs, byte sizes and SHA-256 hashes are written to `assets/ASSET_MANIFEST.json`.
+The visual material upgrade uses photographic PBR textures and an 8K photographic night-city panorama from **Poly Haven**. The assets are downloaded from the official Poly Haven files API by `tools/neon_district_assets.py`; the exact download URLs, byte sizes and SHA-256 hashes are written to `assets/ASSET_MANIFEST.json`.
 
 All selected Poly Haven assets are released under **CC0 1.0 Universal**. They may be copied, modified and redistributed, including in commercial projects, without attribution.
 
 | Asset | Resolution | Usage in the game |
 |---|---:|---|
-| Asphalt 02 | 4K | Main roads and the bridge road surface; diffuse, OpenGL normal and roughness maps |
+| Asphalt 02 | 4K diffuse + 2K detail maps | Main roads and the bridge road surface; diffuse, OpenGL normal and roughness maps |
 | Concrete Floor 02 | 2K | Ground and pavement surfaces; diffuse, OpenGL normal and roughness maps |
 | Concrete Wall 001 | 2K | Building facade material; diffuse, OpenGL normal and roughness maps |
 | Metal Plate 02 | 2K | Harbor containers and shelter metalwork; diffuse, OpenGL normal, roughness and metalness maps |
-| Modern Buildings Night | 4K | Real photographic equirectangular city environment for sky/background and material reflections; photograph by Greg Zaal |
+| Modern Buildings Night | 8K | Real photographic equirectangular city environment for sky/background and material reflections; photograph by Greg Zaal |
 
 Official sources:
 
