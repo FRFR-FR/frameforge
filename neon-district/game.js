@@ -1150,6 +1150,7 @@ function updatePhysics(dt) {
   if(!state.started||state.paused||state.tour)return;
   const preset=CAR_PRESETS[state.selectedCar];
   const input=currentInput();
+  window.__NEON_DISTRICT_INPUT_STATE={...input,started:state.started,paused:state.paused,tour:state.tour,speed:state.speed,x:carGroup.position.x,z:carGroup.position.z};
   const previous=carGroup.position.clone();
   let speed=state.speed;
 
