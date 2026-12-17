@@ -85,10 +85,16 @@ kbd{font:800 9px var(--font);color:#dff8fa;border:1px solid rgba(141,200,225,.28
 .speed-track{height:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .speed-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 12px var(--cyan)}
 .speed-bottom{margin-top:5px;font-size:7px}
-.pulse-panel{display:grid;gap:3px}
+.pulse-panel{display:grid;gap:5px}
+.pulse-panel-top{display:flex;justify-content:space-between;align-items:center}
 .pulse-panel span{font-size:7px;color:#91aab6;letter-spacing:.18em;font-weight:900}
+.pulse-panel-top b{color:var(--cyan);font-size:9px}
 .pulse-panel strong{font-size:23px;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .pulse-panel small{font-size:7px;color:#7e97a4;letter-spacing:.13em}
+.boost-meter{margin-top:2px}
+.boost-meter-label{display:flex;justify-content:space-between;color:#8fa8b6;font-size:7px;letter-spacing:.13em;margin-bottom:5px}
+.boost-track{height:4px;background:rgba(255,255,255,.10);overflow:hidden;border-radius:5px}
+.boost-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#1fc9eb,#a0f9ff);box-shadow:0 0 12px rgba(45,225,245,.65);transition:width .12s linear}
 .hud-bottom{position:absolute;left:23px;right:23px;bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .drive-status{display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.14em;font-weight:900;color:#c5d9df;text-shadow:0 2px 8px #000}
 .status-pip{width:6px;height:6px;border-radius:50%;background:#64f3af;box-shadow:0 0 12px #64f3af}
@@ -121,6 +127,8 @@ kbd{font:800 9px var(--font);color:#dff8fa;border:1px solid rgba(141,200,225,.28
 .touch-controls button{min-width:54px;height:54px;border:1px solid rgba(194,239,246,.36);background:rgba(4,15,25,.55);backdrop-filter:blur(6px);font-size:13px;font-weight:900;border-radius:6px;color:#dff7fa;touch-action:none}
 .touch-pedals button{min-width:65px;font-size:8px;letter-spacing:.08em}
 .touch-controls button:active{background:rgba(56,228,238,.25);border-color:var(--cyan)}
+.hud-button.active{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 15px rgba(56,228,238,.13)}
+#pauseButton{min-width:65px}
 @media(max-width:850px){
   .menu-shell{width:min(680px,calc(100% - 28px));padding:20px 0}
   .hero-lockup{padding:20px 0}
