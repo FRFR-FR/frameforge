@@ -62,6 +62,8 @@ let cityColliders = [];
 let trafficCars = [];
 let roadSegments = [];
 let buildingsCount = 0;
+let renderQuality = "AUTO";
+let slowFrameSeconds = 0;
 let hudMinimap;
 let audioNodes = null;
 let brandName = new URLSearchParams(location.search).get("brand");
@@ -93,13 +95,14 @@ function initRenderer() {
     $("fatalError").textContent = "This browser could not create a WebGL graphics context. Try the latest Chrome or Firefox with hardware acceleration enabled.";
     throw error;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if(window.innerWidth<680 || new URLSearchParams(location.search).get("quality")==="low") renderer.shadowMap.enabled=false;
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x071521);
   scene.fog = new THREE.FogExp2(0x071521, 0.00245);
@@ -107,6 +110,28 @@ function initRenderer() {
   camera.position.set(0, 7, -13);
   clock = new THREE.Clock();
   window.addEventListener("resize", onResize);
+}
+
+function applyRenderQuality(level) {
+  if(!renderer)return;
+  renderQuality=level;
+  const low=level==="LOW";
+  const dpr=window.devicePixelRatio||1;
+  renderer.setPixelRatio(Math.min(dpr,low?0.9:1.35));
+  renderer.shadowMap.enabled=!low;
+  renderer.shadowMap.needsUpdate=true;
+  renderer.setSize(window.innerWidth,window.innerHeight,false);
+  if($("qualityValue"))$("qualityValue").textContent=low?"LOW":"AUTO";
+}
+
+function updateAdaptiveQuality(dt) {
+  if(!renderer)return;
+  if(state.fps<31)slowFrameSeconds+=dt;
+  else slowFrameSeconds=Math.max(0,slowFrameSeconds-dt*1.8);
+  if(slowFrameSeconds>3.2&&renderQuality!=="LOW"){
+    applyRenderQuality("LOW");
+    toast("GRAPHICS QUALITY REDUCED FOR SMOOTHER PLAY",2400);
+  }
 }
 
 function onResize() {
@@ -202,7 +227,7 @@ function buildLighting() {
   const moon = new THREE.DirectionalLight(0x8bb9d9, 1.45);
   moon.position.set(-220, 280, -180);
   moon.castShadow = true;
-  moon.shadow.mapSize.set(2048, 2048);
+  moon.shadow.mapSize.set(1024, 1024);
   moon.shadow.camera.left = -220;
   moon.shadow.camera.right = 220;
   moon.shadow.camera.top = 220;
@@ -463,12 +488,75 @@ function updatePulsePickups(dt) {
         state.shardsCollected++;
         state.pulseScore+=250;
         state.boostEnergy=Math.min(100,state.boostEnergy+24);
+        playArcadeChime();
         toast("PULSE SHARD +250 · BOOST RECHARGED",1500);
       }
     }else if(state.elapsed>=item.respawnAt){
       item.active=true;
       item.group.visible=true;
     }
+  }
+}
+
+function createCityWalkways() {
+  const pavement=mat(0x46545d,.91,.06);
+  const curb=mat(0x788a90,.76,.12);
+  for(const road of world.roadCoords){
+    for(const side of [-1,1]){
+      const offset=side*11.65;
+      addPlane(scene,road+offset,0.025,0,4.8,2520,pavement);
+      addPlane(scene,0,0.025,road+offset,2520,4.8,pavement);
+      addBox(scene,road+side*8.95,0.11,0,0.18,0.20,2520,curb);
+      addBox(scene,0,0.11,road+side*8.95,2520,0.20,0.18,curb);
+    }
+  }
+  const postMat=mat(0x344c59,.38,.72,0x082b3b,.45);
+  const capMat=mat(0x8feefa,.2,.3,0x2dd7e9,2.0);
+  const postGeo=new THREE.CylinderGeometry(.075,.095,.82,8);
+  const capGeo=new THREE.CylinderGeometry(.085,.085,.12,8);
+  const positions=[];
+  for(const road of world.roadCoords){
+    for(const side of [-1,1]){
+      for(let along=-1000;along<=1000;along+=250){
+        if(Math.abs(along%270)<42)continue;
+        positions.push([road+side*14.4,along],[along,road+side*14.4]);
+      }
+    }
+  }
+  const posts=new THREE.InstancedMesh(postGeo,postMat,positions.length);
+  const caps=new THREE.InstancedMesh(capGeo,capMat,positions.length);
+  const temp=new THREE.Object3D();
+  positions.forEach(([x,z],i)=>{
+    temp.position.set(x,.43,z);temp.rotation.set(0,0,0);temp.updateMatrix();posts.setMatrixAt(i,temp.matrix);
+    temp.position.set(x,.87,z);temp.updateMatrix();caps.setMatrixAt(i,temp.matrix);
+  });
+  posts.instanceMatrix.needsUpdate=true;caps.instanceMatrix.needsUpdate=true;
+  scene.add(posts,caps);
+}
+
+function createStreetShelters() {
+  const frame=mat(0x536b79,.35,.78);
+  const glass=new THREE.MeshPhysicalMaterial({color:0x75cbdc,roughness:.12,metalness:.22,transparent:true,opacity:.22,clearcoat:1});
+  const seat=mat(0x263b48,.56,.42);
+  const roof=mat(0x172d3d,.3,.65,0x063446,.35);
+  const stops=[[-810,-120],[-270,-390],[270,660],[810,-660],[-540,810],[540,120]];
+  for(const [x,z] of stops){
+    const g=new THREE.Group();
+    addBox(g,0,.12,0,5.8,.24,2.0,frame);
+    addBox(g,0,2.65,-.88,5.9,.16,2.05,roof);
+    for(const side of [-1,1]){
+      addBox(g,side*2.72,1.35,-.88,.12,2.55,.12,frame);
+      addBox(g,side*2.72,1.35,.08,.12,2.55,.12,frame);
+    }
+    addBox(g,0,1.38,-.86,5.35,2.28,.035,glass);
+    addBox(g,0,.62,.48,2.7,.14,.55,seat);
+    addBox(g,0,.38,.48,2.7,.16,.55,frame);
+    const signTex=makeSignTexture("NIGHT LINE","#39dce9");
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.48),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide}));
+    sign.position.set(0,2.22,-.78);g.add(sign);
+    g.position.set(x,0,z);
+    g.rotation.y=(Math.abs(x)>Math.abs(z))?Math.PI/2:0;
+    scene.add(g);
   }
 }
 
@@ -836,6 +924,7 @@ function buildProceduralCarVariant(index) {
   root.name=spec.label+"_PROCEDURAL_MODEL";
   root.userData.vehicleDesign=spec.label;
   root.userData.proceduralVariant=true;
+  window.__NEON_DISTRICT_VEHICLE_DESIGN=spec.label;
   carGroup.add(root);
   carVisual=root;
   attachCarEffects();
@@ -848,7 +937,8 @@ function rebuildPlayerCar() {
     buildProceduralCarVariant(state.selectedCar);
     return;
   }
-  if (!carModelTemplate) { buildFallbackCar(); return; }
+  if (!carModelTemplate) { window.__NEON_DISTRICT_VEHICLE_DESIGN="PULSE GT FALLBACK"; buildFallbackCar(); return; }
+  window.__NEON_DISTRICT_VEHICLE_DESIGN="PULSE GT";
   const model=carModelTemplate.clone(true);
   model.rotation.y=Math.PI/2;
   model.updateMatrixWorld(true);
@@ -917,8 +1007,10 @@ function setWeather(weather) {
 
 function buildWorld() {
   buildGround();
+  createCityWalkways();
   buildCityBlocks();
   createTreesAndStreetFurniture();
+  createStreetShelters();
   createHarborAndHills();
   buildPulsePickups();
   buildTraffic();
@@ -928,7 +1020,7 @@ function buildWorld() {
 }
 
 function buildTraffic() {
-  for(let i=0;i<11;i++) createTrafficCar(i);
+  for(let i=0;i<18;i++) createTrafficCar(i);
 }
 
 function updateTraffic(dt) {
@@ -977,6 +1069,20 @@ function updateStorm(dt) {
   }else{
     stormLight.intensity=0;
   }
+}
+
+function playArcadeChime() {
+  if(!audioNodes||audioNodes.ctx.state!=="running")return;
+  const ctx=audioNodes.ctx,now=ctx.currentTime;
+  [880,1174.66,1568].forEach((frequency,index)=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type="sine";osc.frequency.setValueAtTime(frequency,now+index*.045);
+    gain.gain.setValueAtTime(.0001,now+index*.045);
+    gain.gain.exponentialRampToValueAtTime(.11,now+index*.045+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+index*.045+.22);
+    osc.connect(gain);gain.connect(audioNodes.master);
+    osc.start(now+index*.045);osc.stop(now+index*.045+.24);
+  });
 }
 
 function initAudio() {
@@ -1214,6 +1320,7 @@ function loop() {
   const dt=Math.min(clock.getDelta(),0.05);
   state.elapsed+=dt;
   state.fps=THREE.MathUtils.lerp(state.fps,1/Math.max(dt,0.001),0.08);
+  updateAdaptiveQuality(dt);
   updatePhysics(dt);
   if(state.started&&!state.paused&&!state.tour){state.playTime+=dt;updateFirstMinuteGuide();}
   updateTraffic(dt);
@@ -1353,8 +1460,10 @@ function resetCar() {
 function start() {
   initRenderer();
   buildGround();
+  createCityWalkways();
   buildCityBlocks();
   createTreesAndStreetFurniture();
+  createStreetShelters();
   createHarborAndHills();
   buildTraffic();
   buildRain();
