@@ -102,7 +102,7 @@ function initRenderer() {
   renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  if(window.innerWidth<680 || new URLSearchParams(location.search).get("quality")==="low") renderer.shadowMap.enabled=false;
+  if(window.innerWidth<680 || new URLSearchParams(location.search).get("quality")==="low") applyRenderQuality("LOW");
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x071521);
   scene.fog = new THREE.FogExp2(0x071521, 0.00245);
