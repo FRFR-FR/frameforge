@@ -140,12 +140,12 @@ async function loadTextureSafe(filename, isColor = false) {
   }
 }
 
-async function loadPbrSet(asset, resolution, includeMetal = false) {
+async function loadPbrSet(asset, diffuseResolution, detailResolution = diffuseResolution, includeMetal = false) {
   const jobs = [
-    loadTextureSafe(asset + "_diff_" + resolution + ".jpg", true),
-    loadTextureSafe(asset + "_nor_gl_" + resolution + ".jpg"),
-    loadTextureSafe(asset + "_rough_" + resolution + ".jpg"),
-    includeMetal ? loadTextureSafe(asset + "_metal_" + resolution + ".jpg") : Promise.resolve(null)
+    loadTextureSafe(asset + "_diff_" + diffuseResolution + ".jpg", true),
+    loadTextureSafe(asset + "_nor_gl_" + detailResolution + ".jpg"),
+    loadTextureSafe(asset + "_rough_" + detailResolution + ".jpg"),
+    includeMetal ? loadTextureSafe(asset + "_metal_" + detailResolution + ".jpg") : Promise.resolve(null)
   ];
   const [diffuse, normal, roughness, metalness] = await Promise.all(jobs);
   return { diffuse, normal, roughness, metalness };
@@ -154,11 +154,11 @@ async function loadPbrSet(asset, resolution, includeMetal = false) {
 async function loadWorldPbrAssets() {
   setLoading("Loading real photographic 2K and 4K materials…");
   const [asphalt, concreteFloor, concreteWall, metalPlate, nightCity] = await Promise.all([
-    loadPbrSet("asphalt_02", "4k"),
+    loadPbrSet("asphalt_02", "4k", "2k"),
     loadPbrSet("concrete_floor_02", "2k"),
     loadPbrSet("concrete_wall_001", "2k"),
-    loadPbrSet("metal_plate_02", "2k", true),
-    loadTextureSafe("modern_buildings_night_4k.jpg", true)
+    loadPbrSet("metal_plate_02", "2k", "2k", true),
+    loadTextureSafe("modern_buildings_night_8k.jpg", true)
   ]);
   worldPbr = { asphalt, concreteFloor, concreteWall, metalPlate, nightCity };
   window.__NEON_DISTRICT_ASSETS_READY = true;
@@ -168,7 +168,7 @@ async function loadWorldPbrAssets() {
     concreteWall: Boolean(concreteWall.diffuse),
     metalPlate: Boolean(metalPlate.diffuse),
     nightCityHDRI: Boolean(nightCity),
-    resolutions: { asphalt: "4K", concreteFloor: "2K", concreteWall: "2K", metalPlate: "2K", nightCityHDRI: "4K" }
+    resolutions: { asphalt: "4K", concreteFloor: "2K", concreteWall: "2K", metalPlate: "2K", nightCityHDRI: "8K" }
   };
 }
 
