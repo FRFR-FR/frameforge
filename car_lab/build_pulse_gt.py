@@ -553,15 +553,11 @@ def write_audit(asset, output_dir):
 
 def render_previews(cameras, output_dir):
     scene = bpy.context.scene
-    engine_ids = {item.identifier for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engine_ids else "BLENDER_EEVEE"
-    try:
-        if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
-            scene.eevee.taa_render_samples = 48
-        elif hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_samples"):
-            scene.eevee.taa_samples = 48
-    except Exception:
-        pass
+    # CPU Cycles avoids creating an EGL/OpenGL context on headless GitHub runners.
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 24
+    scene.cycles.use_denoising = True
     scene.render.resolution_x = 960
     scene.render.resolution_y = 540
     scene.render.resolution_percentage = 100
@@ -611,7 +607,10 @@ def main():
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(output_dir / "preview.png")
     scene.render.fps = 30
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {item.identifier for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items} else "BLENDER_EEVEE"
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 24
+    scene.cycles.use_denoising = True
 
     blend_path = output_dir / "PULSE_GT.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
