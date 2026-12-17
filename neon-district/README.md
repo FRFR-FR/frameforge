@@ -43,7 +43,7 @@ The Pages URL is available after the repository's Pages deployment has completed
 
 ## Photographic 2K/4K asset pack
 
-The world now loads local CC0 photographic PBR materials: 4K asphalt, 2K concrete floor, 2K concrete wall and 2K industrial metal. A 4K photographic night-city HDRI supplies the environment background and reflections. The exact files, download URLs, sizes and checksums are recorded in [ASSET_MANIFEST.json](./assets/ASSET_MANIFEST.json); licence details are in [ASSET_SOURCES.md](./ASSET_SOURCES.md).
+The world now loads local CC0 photographic PBR materials: 4K asphalt diffuse with 2K detail maps, 2K concrete floor, 2K concrete wall and 2K industrial metal. An 8K photographic night-city HDRI supplies the environment background and reflections. The exact files, download URLs, sizes and checksums are recorded in [ASSET_MANIFEST.json](./assets/ASSET_MANIFEST.json); licence details are in [ASSET_SOURCES.md](./ASSET_SOURCES.md).
 
 GitHub Actions fetches the original files from Poly Haven's public API and commits them into the game, so the browser does not depend on third-party texture hotlinks. Missing files fall back to the previous materials rather than blocking game startup.
 
