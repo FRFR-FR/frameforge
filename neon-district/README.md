@@ -1,6 +1,6 @@
 # NEON DISTRICT — browser racing game
 
-NEON DISTRICT is a browser-based, open-world night-driving prototype built in the **FRFR-FR/frameforge** repository. It uses Three.js r187, the Blender-authored PULSE GT vehicle export, and procedural geometry/materials. No paid asset-generation service or downloaded stock audio is required.
+NEON DISTRICT is a browser-based, open-world arcade exploration game built in the **FRFR-FR/frameforge** repository. It uses Three.js r187, the Blender-authored PULSE GT vehicle export, and procedural geometry/materials. No paid asset-generation service or downloaded stock audio is required.
 
 ## Play
 
@@ -15,11 +15,15 @@ The Pages URL is available after the repository's Pages deployment has completed
 ## Current game content
 
 - A connected **2.4 km × 2.4 km** city footprint with three districts: Neon Core, Industrial Harbor and Old Heights.
+- A procedural night environment map for material reflections, clear-coated asphalt, reflective puddle decals, rain streaks, periodic distant lightning, fog, emissive shop signs and building windows.
+- Vehicle-mounted headlamps, rear glow and animated cyan pulse trails during a boost.
 - Procedurally assembled high-rise and low-rise buildings, emissive shop signs/windows, street grids, lane marks, crosswalks, streetlights, trees, industrial containers, docks, bridge, water and hillside terrain.
 - Moving traffic vehicles, road/building collision response and a fictional arcade movement system with acceleration, braking, steering, rechargeable pulse boost and a score counter. Its movement is intentionally abstract and is not a real-world driving model.
 - Four garage presets: Pulse GT, Vortex, Titan and Aero. They use the PULSE GT Blender model as a common base with different paint, handling parameters and small trim variations; they are not four separately sculpted Blender cars.
-- Three weather states, a wet-road material response, fog and rain particles.
-- Chase, hood, cockpit and cinematic cameras; a slow city-tour mode; abstract speed gauge, minimap, district display and pulse-boost score.
+- Three weather states, a wet-road material response, reflective puddles, fog, rain streaks and occasional storm flashes.
+- Twelve rotating pulse shards distributed across the city. Collecting a shard adds to the score and restores part of the boost meter; shard locations appear on the minimap.
+- Chase, hood, cockpit and cinematic cameras; a slow city-tour mode; abstract speed gauge, minimap, district display, pulse-boost score, energy meter and shard counter.
+- A one-minute onboarding guide, dedicated pause/resume controls and responsive touch controls.
 - Engine, road, city and rain sounds synthesised at runtime with the Web Audio API. No audio clips are downloaded.
 - Keyboard controls and on-screen touch controls for phones.
 - Optional branded-demo mode using URL parameters: `?brand=BRAND%20NAME&accent=%23e9b85c`. The brand name appears in the game tag and a city billboard. Use an accent colour in six-digit hex format.
