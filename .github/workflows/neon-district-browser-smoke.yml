@@ -7,6 +7,10 @@ on:
       - '.github/workflows/neon-district-browser-smoke.yml'
   workflow_dispatch:
 
+concurrency:
+  group: neon-district-browser-smoke
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
