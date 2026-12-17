@@ -1,0 +1,59 @@
+name: NEON DISTRICT - Browser Smoke Test
+
+on:
+  push:
+    paths:
+      - 'neon-district/**'
+      - '.github/workflows/neon-district-browser-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    name: WebGL gameplay smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Start local static server
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory . >/tmp/neon-district-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/neon-district/ >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/neon-district-http.log
+          exit 1
+
+      - name: Test game load, GLB, controls, cameras, weather and garage
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          node neon-district/smoke-test.cjs
+
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEON-DISTRICT-BROWSER-SMOKE-${{ github.run_number }}
+          path: output/neon-district-browser-smoke.png
+          if-no-files-found: warn
+          retention-days: 7
