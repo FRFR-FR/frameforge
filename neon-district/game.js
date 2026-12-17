@@ -287,7 +287,7 @@ function createRoadPuddles() {
       vertical?along:road+choose([-5.1,5.1])+rand(-1.2,1.2)
     );
     puddle.scale.set(rand(1.2,4.7),rand(0.55,1.9),1);
-    puddle.rotation.z=rand(-0.25,0.25);
+    puddle.rotation.y=rand(-0.35,0.35);
     puddleGroup.add(puddle);
   }
   scene.add(puddleGroup);
@@ -736,19 +736,21 @@ function rebuildPlayerCar() {
 }
 
 function buildRain() {
-  const count=1500;
+  const count=1450;
   rainPositions=new Float32Array(count*3);
+  rainLinePositions=new Float32Array(count*6);
   rainVelocity=new Float32Array(count);
   for(let i=0;i<count;i++){
-    rainPositions[i*3]=rand(-190,190);
-    rainPositions[i*3+1]=rand(1,90);
-    rainPositions[i*3+2]=rand(-190,190);
-    rainVelocity[i]=rand(30,70);
+    const x=rand(-190,190),y=rand(1,90),z=rand(-190,190);
+    rainPositions[i*3]=x;rainPositions[i*3+1]=y;rainPositions[i*3+2]=z;
+    rainLinePositions[i*6]=x;rainLinePositions[i*6+1]=y;rainLinePositions[i*6+2]=z;
+    rainLinePositions[i*6+3]=x-0.18;rainLinePositions[i*6+4]=y-1.6;rainLinePositions[i*6+5]=z+0.05;
+    rainVelocity[i]=rand(38,76);
   }
   const geo=new THREE.BufferGeometry();
-  geo.setAttribute("position",new THREE.BufferAttribute(rainPositions,3));
-  const material=new THREE.PointsMaterial({color:0x91d8f0,size:0.13,transparent:true,opacity:0.58,depthWrite:false,sizeAttenuation:true});
-  rainPoints=new THREE.Points(geo,material);
+  geo.setAttribute("position",new THREE.BufferAttribute(rainLinePositions,3));
+  const material=new THREE.LineBasicMaterial({color:0x9bdff6,transparent:true,opacity:0.48,depthWrite:false});
+  rainPoints=new THREE.LineSegments(geo,material);
   rainPoints.frustumCulled=false;
   scene.add(rainPoints);
 }
@@ -808,17 +810,20 @@ function updateTraffic(dt) {
 
 function updateRain(dt) {
   if(!rainPoints?.visible)return;
-  const pos=rainPoints.geometry.attributes.position;
+  const position=rainPoints.geometry.attributes.position;
   const x=carGroup.position.x,z=carGroup.position.z;
   for(let i=0;i<rainVelocity.length;i++){
     let px=rainPositions[i*3],py=rainPositions[i*3+1],pz=rainPositions[i*3+2];
     py-=rainVelocity[i]*dt;
-    px-=4.5*dt;
+    px-=5.8*dt;
     if(py<0){py=rand(45,90);px=rand(-185,185);pz=rand(-185,185);}
     rainPositions[i*3]=px;rainPositions[i*3+1]=py;rainPositions[i*3+2]=pz;
+    const base=i*6;
+    rainLinePositions[base]=px;rainLinePositions[base+1]=py;rainLinePositions[base+2]=pz;
+    rainLinePositions[base+3]=px-0.18;rainLinePositions[base+4]=py-1.6;rainLinePositions[base+5]=pz+0.05;
   }
   rainPoints.position.set(x,0,z);
-  pos.needsUpdate=true;
+  position.needsUpdate=true;
 }
 
 function updateStorm(dt) {
