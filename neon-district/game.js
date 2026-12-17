@@ -137,10 +137,17 @@ function updateAdaptiveQuality(dt) {
 }
 
 function updateTouchControlsVisibility() {
-  if(!state.started)return;
-  const show=window.innerWidth<720||window.matchMedia("(pointer:coarse)").matches;
   const controls=$("touchControls");
-  if(controls.hidden===show)controls.hidden=!show;
+  const pointerCoarse=window.matchMedia("(pointer:coarse)").matches;
+  const show=window.innerWidth<720||pointerCoarse;
+  if(state.started&&controls)controls.hidden=!show;
+  window.__NEON_DISTRICT_TOUCH_STATE={
+    started:state.started,
+    width:window.innerWidth,
+    pointerCoarse,
+    shouldShow:show,
+    hidden:controls?.hidden
+  };
 }
 
 function onResize() {
