@@ -212,6 +212,15 @@ def make_loft_body(collection, body_mat):
     ring_size = len(ring)
     for s in range(len(stations) - 1):
         for i in range(ring_size):
+            # Leave the central upper shell open from the windscreen to the rear screen.
+            # This exposes the real cockpit and keeps the side shoulders intact.
+            cabin_opening = (
+                stations[s][0] >= -1.22 and
+                stations[s + 1][0] <= 1.18 and
+                i in (3, 4)
+            )
+            if cabin_opening:
+                continue
             a = s * ring_size + i
             b = s * ring_size + (i + 1) % ring_size
             c = (s + 1) * ring_size + (i + 1) % ring_size
@@ -304,7 +313,7 @@ def add_interior(collection, interior_mat, seat_mat, trim_mat, screen_mat, accen
         y = side * 0.36
         cube(f"{label}_Seat_Base", (0.34, y, 0.79), (0.58, 0.46, 0.14), seat_mat, collection, bevel=0.08)
         back = cube(f"{label}_Seat_Back", (0.61, y, 1.015), (0.20, 0.47, 0.52), seat_mat, collection, bevel=0.075, rotation=(0, -0.13, 0))
-        cube(f"{label}_Seat_Headrest", (0.72, y, 1.31), (0.17, 0.34, 0.20), seat_mat, collection, bevel=0.065)
+        cube(f"{label}_Seat_Headrest", (0.69, y, 1.205), (0.15, 0.31, 0.14), seat_mat, collection, bevel=0.052)
         cube(f"{label}_Seat_Centre_Insert", (0.46, y, 0.91), (0.18, 0.25, 0.25), trim_mat, collection, bevel=0.045, rotation=(0, -0.13, 0))
     # Dashboard sweeps across the cabin; cockpit is at the front (-X).
     cube("Dashboard_Main", (-0.72, 0, 0.99), (0.48, 1.25, 0.18), interior_mat, collection, bevel=0.07)
@@ -462,7 +471,7 @@ def build_car(asset, studio):
         "01_front_three_quarter.png": make_camera("Camera_Front_ThreeQuarter", (-5.7, -5.4, 2.55), (0, 0, 0.90), studio, 58),
         "02_rear_three_quarter.png": make_camera("Camera_Rear_ThreeQuarter", (5.6, 5.2, 2.45), (0, 0, 0.88), studio, 58),
         "03_side_profile.png": make_camera("Camera_Side_Profile", (-0.1, -7.4, 1.75), (0, 0, 0.86), studio, 62),
-        "04_drivers_cockpit.png": make_camera("Camera_Driver_Cockpit", (0.44, -0.24, 1.40), (-1.60, -0.18, 1.02), studio, 43),
+        "04_drivers_cockpit.png": make_camera("Camera_Driver_Cockpit", (0.06, -0.34, 1.22), (-1.18, -0.34, 1.00), studio, 48),
     }
     return cameras
 
@@ -556,7 +565,7 @@ def render_previews(cameras, output_dir):
     # CPU Cycles avoids creating an EGL/OpenGL context on headless GitHub runners.
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 24
+    scene.cycles.samples = 48
     scene.cycles.use_denoising = True
     scene.render.resolution_x = 960
     scene.render.resolution_y = 540
@@ -609,7 +618,7 @@ def main():
     scene.render.fps = 30
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 24
+    scene.cycles.samples = 48
     scene.cycles.use_denoising = True
 
     blend_path = output_dir / "PULSE_GT.blend"
