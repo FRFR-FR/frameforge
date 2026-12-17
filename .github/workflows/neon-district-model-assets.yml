@@ -1,0 +1,71 @@
+name: NEON DISTRICT - Import CC0 GLB World Assets
+
+on:
+  push:
+    paths:
+      - 'tools/neon_district_models.py'
+      - '.github/workflows/neon-district-model-assets.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: neon-district-imported-model-assets
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  import-models:
+    name: Download, validate and publish original CC0 GLB models
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download imported city, road, vehicle, character and environment models
+        run: python3 tools/neon_district_models.py
+
+      - name: Validate imported-model inventory
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('neon-district/assets/models')
+          manifest = json.loads((root / 'MODEL_MANIFEST.json').read_text())
+          assert manifest['model_count'] >= 40, manifest['model_count']
+          for item in manifest['models']:
+              path = root / item['file']
+              assert path.is_file(), item
+              assert path.read_bytes()[:4] == b'glTF', item
+              assert path.stat().st_size == item['bytes'], item
+          print('IMPORTED_GLB_VALIDATION_PASS', manifest['model_count'])
+          print('MODEL_ASSETS_MB', round(manifest['total_bytes'] / 1048576, 2))
+          PY
+
+      - name: Commit imported models to FrameForge
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add neon-district/assets/models
+          if git diff --cached --quiet; then
+            echo "Imported GLB model library is already current."
+            exit 0
+          fi
+          git commit -m "Import original CC0 GLB assets for Neon District"
+          git fetch origin main
+          git rebase origin/main
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Concurrent push detected; rebasing (attempt $attempt)."
+            git fetch origin main
+            git rebase origin/main
+            sleep 2
+          done
+          echo "Unable to publish imported models after three attempts."
+          exit 1
