@@ -26,7 +26,7 @@ This is the starter catalogue for a target library of 10,000 distinct meme/react
 - Openverse indexes works reported as Creative Commons or public domain. Its documentation cautions that licence data can be inaccurate and must be checked at the original source. Its API also limits anonymous pagination and prohibits scraping, so the collector makes a small, query-led set of searches rather than attempting a bulk scrape.
 - Wikimedia Commons is useful for individually checked public-domain/CC works, but each file's page must be checked.
 - MCU sources are indexed for discovery only. No movie/episode footage, GIF, audio or image is downloaded by this project.
-- YARN is excluded. Its current terms impose an 18+ eligibility requirement and restrict copying/reproduction; this project does not access or download from it.
+- Yarn.co is listed as a metadata-only discovery source. Its current terms and per-item content provenance still need review; this project does not assume bulk downloading or permission to reproduce clip files. Do not confuse Yarn.co with the separate Yarn.so service.
 
 ## Run
 
