@@ -905,7 +905,7 @@ function updatePhysics(dt) {
   // energy pulse replace real-world vehicle dynamics or stunt mechanics.
   if(input.throttle) speed+=preset.accel*dt;
   if(input.brake) speed-=30*dt;
-  if(input.boost&&state.boostEnergy>0&&speed>=0){
+  if(input.boost&&state.boostEnergy>0){
     state.boostEnergy=Math.max(0,state.boostEnergy-42*dt);
     speed+=28*dt;
     state.boostActive=true;
