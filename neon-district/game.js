@@ -506,6 +506,7 @@ function updatePulsePickups(dt) {
         state.shardsCollected++;
         state.pulseScore+=250;
         state.boostEnergy=Math.min(100,state.boostEnergy+24);
+        updatePulseHud();
         playArcadeChime();
         toast("PULSE SHARD +250 · BOOST RECHARGED",1500);
       }
@@ -1297,6 +1298,7 @@ function updatePhysics(dt) {
     if(boostFxGroup)boostFxGroup.visible=false;
     state.boostChain=0;
   }
+  updatePulseHud();
   window.__NEON_DISTRICT_BOOST_STATE={
     active:state.boostActive,
     score:state.pulseScore,
@@ -1435,6 +1437,17 @@ function updateFirstMinuteGuide() {
   $("tipText").textContent = index < steps.length ? steps[index] : "FREE DRIVE · change weather, choose a car or press V for the city tour.";
 }
 
+function updatePulseHud() {
+  const score=$("pulseScore");
+  const stateLabel=$("pulseState");
+  const boostFill=$("boostFill");
+  const shardCount=$("shardCount");
+  if(score)score.textContent=String(state.pulseScore).padStart(6,"0");
+  if(stateLabel)stateLabel.textContent=state.boostActive?"PULSE ACTIVE":state.boostEnergy>=99?"BOOST CHARGED":`CHARGE ${Math.round(state.boostEnergy)}%`;
+  if(boostFill)boostFill.style.width=state.boostEnergy+"%";
+  if(shardCount)shardCount.textContent=String(state.shardsCollected).padStart(2,"0");
+}
+
 function updateHud() {
   const speedUnits=Math.round(Math.abs(state.speed)*1.65);
   const maxUnits=Math.round(CAR_PRESETS[state.selectedCar].topSpeed*1.65);
@@ -1442,10 +1455,7 @@ function updateHud() {
   $("speedFill").style.width=(Math.min(speedUnits/Math.max(maxUnits,1),1)*100)+"%";
   $("gearLabel").textContent=state.speed<0?"BACK":"PULSE "+String(Math.max(1,Math.min(6,Math.floor(speedUnits/22)+1)));
   $("maxSpeedLabel").textContent="MAX "+maxUnits+" SPD";
-  $("pulseScore").textContent=String(state.pulseScore).padStart(6,"0");
-  $("pulseState").textContent=state.boostActive?"PULSE ACTIVE":state.boostEnergy>=99?"BOOST CHARGED":`CHARGE ${Math.round(state.boostEnergy)}%`;
-  $("boostFill").style.width=state.boostEnergy+"%";
-  $("shardCount").textContent=String(state.shardsCollected).padStart(2,"0");
+  updatePulseHud();
   $("districtName").textContent=districtAt(carGroup.position.x,carGroup.position.z);
   $("fpsValue").textContent=Math.round(state.fps)+" FPS";
   updateMinimap();
