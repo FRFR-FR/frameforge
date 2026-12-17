@@ -266,24 +266,36 @@ def add_glass_panels(collection, glass_mat, trim_mat):
 
 def add_wheel(name, x, y, collection, tire_mat, rim_mat, accent_mat):
     z = 0.48
-    # Torus normal is rotated onto the wheel axle (Y). The tire and rim remain separate
-    # named meshes so the game can later steer the front pair and spin all four.
-    torus(name + "_Tire", (x, y, z), 0.285, 0.105, tire_mat, collection, rotation=(math.pi / 2, 0, 0))
-    cylinder(name + "_Rim_Barrel", (x, y, z), 0.225, 0.14, rim_mat, collection, rotation=(math.pi / 2, 0, 0), bevel=0.012)
+    # A named pivot controls each wheel as a complete assembly in the runtime.
+    anchor = bpy.data.objects.new(name, None)
+    collection.objects.link(anchor)
+    anchor.location = (x, y, z)
+    anchor.empty_display_type = "CIRCLE"
+    anchor.empty_display_size = 0.31
+    anchor["game_asset"] = True
+    anchor["asset_owner"] = CAR_NAME
+    anchor["component"] = "wheel pivot; rotate for steering/spin"
+    parts = []
+    # Torus normal is rotated onto the wheel axle (Y).
+    parts.append(torus(name + "_Tire", (x, y, z), 0.285, 0.105, tire_mat, collection, rotation=(math.pi / 2, 0, 0)))
+    parts.append(cylinder(name + "_Rim_Barrel", (x, y, z), 0.225, 0.14, rim_mat, collection, rotation=(math.pi / 2, 0, 0), bevel=0.012))
     for side in (-1, 1):
         face_y = y + side * 0.078
-        torus(name + f"_Rim_Lip_{side}", (x, face_y, z), 0.198, 0.018, accent_mat, collection, rotation=(math.pi / 2, 0, 0), major_segments=40)
-        cylinder(name + f"_Hub_{side}", (x, face_y + side * 0.006, z), 0.065, 0.025, accent_mat, collection, rotation=(math.pi / 2, 0, 0), vertices=32, bevel=0.006)
+        parts.append(torus(name + f"_Rim_Lip_{side}", (x, face_y, z), 0.198, 0.018, accent_mat, collection, rotation=(math.pi / 2, 0, 0), major_segments=40))
+        parts.append(cylinder(name + f"_Hub_{side}", (x, face_y + side * 0.006, z), 0.065, 0.025, accent_mat, collection, rotation=(math.pi / 2, 0, 0), vertices=32, bevel=0.006))
         for spoke_i in range(5):
             angle = (math.tau * spoke_i / 5.0) + 0.12
-            spoke = cube(
+            parts.append(cube(
                 name + f"_Spoke_{side}_{spoke_i+1}",
                 (x + math.sin(angle) * 0.105, face_y + side * 0.006, z + math.cos(angle) * 0.105),
                 (0.038, 0.025, 0.205), rim_mat, collection, bevel=0.012,
                 rotation=(0, angle, 0)
-            )
-    return name
-
+            ))
+    # Preserve each mesh's world transform while making the wheel pivot its parent.
+    for part in parts:
+        part.parent = anchor
+        part.matrix_parent_inverse = anchor.matrix_world.inverted()
+    return anchor
 
 def add_interior(collection, interior_mat, seat_mat, trim_mat, screen_mat, accent_mat):
     # Cabin floor and twin bucket seats.
@@ -442,7 +454,7 @@ def build_car(asset, studio):
 
     # Parent all car components to a single asset root, retaining named pieces.
     for obj in list(asset.objects):
-        if obj is not root:
+        if obj is not root and obj.parent is None:
             obj.parent = root
 
     create_preview_studio(studio, mats["floor"])
