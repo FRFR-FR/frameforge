@@ -1,0 +1,50 @@
+{
+  "project": "NEON DISTRICT",
+  "car": "PULSE GT",
+  "status": "PASS",
+  "coordinate_system": {
+    "forward": "-X",
+    "up": "+Z",
+    "units": "metres"
+  },
+  "nominal_dimensions_metres": {
+    "length": 4.56,
+    "width": 1.92,
+    "height": 1.45
+  },
+  "checks": {
+    "required_geometry_present": true,
+    "four_wheel_assemblies_present": true,
+    "four_named_wheel_anchors_present": true,
+    "body_shell_present": true,
+    "interior_present": true,
+    "browser_export_expected": true
+  },
+  "missing_required_objects": [],
+  "missing_wheel_assemblies": [],
+  "geometry": {
+    "game_asset_object_count": 152,
+    "mesh_object_count": 147,
+    "evaluated_triangle_count": 40956,
+    "wheel_anchor_names_found": [
+      "Wheel_FL",
+      "Wheel_FR",
+      "Wheel_RL",
+      "Wheel_RR"
+    ],
+    "wheel_anchor_count": 4
+  },
+  "deliverables": [
+    "PULSE_GT.blend",
+    "PULSE_GT.glb",
+    "01_front_three_quarter.png",
+    "02_rear_three_quarter.png",
+    "03_side_profile.png",
+    "04_drivers_cockpit.png"
+  ],
+  "notes": [
+    "Original procedural design; no real vehicle brand or logo is used.",
+    "Four wheel assemblies are separate mesh groups for later runtime steering and rotation.",
+    "This is the first-car asset stage; driving physics and the city are separate later stages."
+  ]
+}
