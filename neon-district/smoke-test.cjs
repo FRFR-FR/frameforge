@@ -53,6 +53,8 @@ const { chromium } = require("playwright");
     assert(rendererStats.buildings > 20, "City block generation appears incomplete.");
     assert(rendererStats.traffic >= 10, "Traffic population is too low.");
     assert(rendererStats.collectibles === 12, "Expected all twelve pulse shards.");
+    assert(rendererStats.pedestrians >= 8, "Expected stylised pedestrian activity in the city.");
+    assert(rendererStats.drawCalls < 1200, "Renderer draw calls exceeded the target budget.");
 
     assert.equal(await page.locator("#boostFill").count(), 1, "Boost energy meter is missing.");
     assert.equal(await page.locator("#shardCount").count(), 1, "Shard counter is missing.");
