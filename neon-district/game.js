@@ -64,6 +64,7 @@ let roadSegments = [];
 let buildingsCount = 0;
 let renderQuality = "AUTO";
 let slowFrameSeconds = 0;
+let lastStatsAt = 0;
 let hudMinimap;
 let audioNodes = null;
 let brandName = new URLSearchParams(location.search).get("brand");
@@ -1339,6 +1340,18 @@ function loop() {
   }
   if(waterMaterial)waterMaterial.emissiveIntensity=0.25+Math.sin(state.elapsed*0.7)*0.08;
   renderer.render(scene,camera);
+  if(state.elapsed-lastStatsAt>0.5){
+    window.__NEON_DISTRICT_STATS={
+      fps:Math.round(state.fps),
+      quality:renderQuality,
+      drawCalls:renderer.info.render.calls,
+      triangles:renderer.info.render.triangles,
+      buildings:buildingsCount,
+      traffic:trafficCars.length,
+      collectibles:pickupItems.length
+    };
+    lastStatsAt=state.elapsed;
+  }
 }
 
 function createCarChoiceMarkup(index) {
