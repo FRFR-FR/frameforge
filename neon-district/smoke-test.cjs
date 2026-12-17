@@ -79,7 +79,7 @@ const { chromium } = require("playwright");
     assert.deepEqual(importantFailedRequests, [], "A critical module or car asset failed to load.");
     assert.deepEqual(pageErrors, [], "Browser reported unhandled JavaScript errors.");
 
-    console.log("NEON_DISTRICT_BROWSER_SMOKE_PASS", JSON.stringify({ ...initial, speedAfterAccelerationKmh: speed }));
+    console.log("NEON_DISTRICT_BROWSER_SMOKE_PASS", JSON.stringify({ ...initial, speedAfterAccelerationUnits: speed }));
   } finally {
     await browser.close();
   }
