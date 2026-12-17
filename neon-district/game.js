@@ -737,6 +737,7 @@ function createHarborAndHills() {
       tempContainer.updateMatrix();
       containerBodies.setMatrixAt(bodyIndex,tempContainer.matrix);
       containerBodies.setColorAt(bodyIndex,new THREE.Color(choose(containerPalette)));
+      cityColliders.push({x,z,w:38,d:24,h});
       bodyIndex++;
       for(let k=0;k<5;k++) {
         tempContainer.position.set(x-15+k*7.5,h/2,z+12.08);
