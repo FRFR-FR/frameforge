@@ -67,11 +67,13 @@ const { chromium } = require("playwright");
     await page.waitForTimeout(150);
 
     await page.keyboard.down("w");
+    await page.waitForFunction(() => window.__NEON_DISTRICT_INPUT_STATE?.throttle === 1, null, { timeout: 5000 });
     await page.waitForTimeout(1800);
     await page.keyboard.up("w");
     await page.waitForTimeout(250);
     const speed = Number(await page.locator("#speedValue").innerText());
-    assert(speed > 0, "Vehicle did not accelerate when W was held.");
+    const inputDiagnostic = await page.evaluate(() => window.__NEON_DISTRICT_INPUT_STATE);
+    assert(speed > 0, "Vehicle did not accelerate when W was held. Input state: " + JSON.stringify(inputDiagnostic));
 
     await page.keyboard.down("Space");
     await page.waitForTimeout(750);
