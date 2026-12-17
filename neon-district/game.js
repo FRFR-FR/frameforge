@@ -56,10 +56,10 @@ let brandName = new URLSearchParams(location.search).get("brand");
 let brandAccent = new URLSearchParams(location.search).get("accent") || "#38e4ee";
 
 const world = {
-  width: 1040,
-  half: 520,
-  mapScale: 0.14,
-  roadCoords: [-480, -360, -240, -120, 0, 120, 240, 360, 480],
+  width: 2400,
+  half: 1200,
+  mapScale: 0.0916,
+  roadCoords: [-1080, -810, -540, -270, 0, 270, 540, 810, 1080],
   traffic: []
 };
 
@@ -166,21 +166,21 @@ function buildLighting() {
 
 function buildGround() {
   const groundMat = mat(0x101c26, 0.94, 0.05);
-  addPlane(scene, 0, -0.2, 0, 1120, 1120, groundMat);
+  addPlane(scene, 0, -0.2, 0, 2520, 2520, groundMat);
   roadMaterial = new THREE.MeshStandardMaterial({ color: 0x111920, roughness: 0.22, metalness: 0.22 });
   for (const c of world.roadCoords) {
-    addPlane(scene, c, 0.015, 0, 17, 1040, roadMaterial);
-    addPlane(scene, 0, 0.015, c, 1040, 17, roadMaterial);
+    addPlane(scene, c, 0.015, 0, 17, 2520, roadMaterial);
+    addPlane(scene, 0, 0.015, c, 2520, 17, roadMaterial);
     roadSegments.push({ x: c, z: 0, vertical: true }, { x: 0, z: c, vertical: false });
   }
   const lineMat = new THREE.MeshStandardMaterial({ color: 0x91a6ad, roughness: 0.65, emissive: 0x283942, emissiveIntensity: 0.16 });
   const dashGeo = new THREE.BoxGeometry(4.4, 0.035, 0.16);
-  const dashCount = world.roadCoords.length * 2 * 36;
+  const dashCount = world.roadCoords.length * 2 * 60;
   const dashes = new THREE.InstancedMesh(dashGeo, lineMat, dashCount);
   let index = 0;
   const obj = new THREE.Object3D();
   for (const c of world.roadCoords) {
-    for (let p = -500; p <= 500; p += 27) {
+    for (let p = -1200; p <= 1200; p += 55) {
       obj.position.set(p, 0.065, c); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); obj.updateMatrix(); dashes.setMatrixAt(index++, obj.matrix);
       obj.position.set(c, 0.065, p); obj.rotation.y = Math.PI / 2; obj.updateMatrix(); dashes.setMatrixAt(index++, obj.matrix);
     }
@@ -191,14 +191,14 @@ function buildGround() {
   const edgeMat = mat(0x2f5967, 0.5, 0.2, 0x062d3b, 0.8);
   for (const c of world.roadCoords) {
     for (const side of [-1, 1]) {
-      addBox(scene, 0, 0.06, c + side * 8.1, 1040, 0.035, 0.10, edgeMat);
-      addBox(scene, c + side * 8.1, 0.06, 0, 0.10, 0.035, 1040, edgeMat);
+      addBox(scene, 0, 0.06, c + side * 8.1, 2520, 0.035, 0.10, edgeMat);
+      addBox(scene, c + side * 8.1, 0.06, 0, 0.10, 0.035, 2520, edgeMat);
     }
   }
   // Crosswalks near the central intersections.
   const crossMat = mat(0xb3c4c9, 0.7, 0, 0x122d36, 0.1);
-  for (const cx of [-240, -120, 0, 120, 240]) {
-    for (const cz of [-240, -120, 0, 120, 240]) {
+  for (const cx of [-540, -270, 0, 270, 540]) {
+    for (const cz of [-540, -270, 0, 270, 540]) {
       for (let stripe = 0; stripe < 6; stripe++) {
         addBox(scene, cx - 7 + stripe * 2.2, 0.075, cz - 10, 1.1, 0.035, 5.4, crossMat);
         addBox(scene, cx - 7 + stripe * 2.2, 0.075, cz + 10, 1.1, 0.035, 5.4, crossMat);
@@ -213,15 +213,15 @@ function buildCityBlocks() {
   const windows = [];
   const windowsSide = [];
   const palette = [0x142a3a, 0x1b2d3b, 0x172232, 0x203746, 0x172b36, 0x25293b];
-  for (let gx = -360; gx <= 360; gx += 120) {
-    for (let gz = -360; gz <= 360; gz += 120) {
+  for (let gx = -945; gx <= 945; gx += 270) {
+    for (let gz = -945; gz <= 945; gz += 270) {
       const district = districtAt(gx, gz);
-      const count = district === "NEON CORE" ? 3 : district === "INDUSTRIAL HARBOR" ? 2 : 2;
+      const count = district === "NEON CORE" ? 5 : district === "INDUSTRIAL HARBOR" ? 4 : 4;
       for (let n = 0; n < count; n++) {
         const width = district === "NEON CORE" ? rand(22, 42) : rand(22, 38);
         const depth = district === "INDUSTRIAL HARBOR" ? rand(26, 44) : rand(22, 40);
-        const x = gx + rand(-33, 33);
-        const z = gz + rand(-32, 32);
+        const x = gx + rand(-82, 82);
+        const z = gz + rand(-82, 82);
         let h;
         if (district === "NEON CORE") h = rand(38, 96);
         else if (district === "INDUSTRIAL HARBOR") h = rand(12, 26);
@@ -232,8 +232,8 @@ function buildCityBlocks() {
     }
   }
   // A signature skyline cluster.
-  for (let i = 0; i < 11; i++) {
-    buildings.push({ x: rand(-310, -80), z: rand(-250, -80), w: rand(25, 36), d: rand(25, 35), h: rand(70, 118), color: choose(palette), district: "NEON CORE" });
+  for (let i = 0; i < 18; i++) {
+    buildings.push({ x: rand(-740, -180), z: rand(-650, -180), w: rand(25, 36), d: rand(25, 35), h: rand(70, 118), color: choose(palette), district: "NEON CORE" });
   }
   cityColliders = buildings.map(b => ({ x: b.x, z: b.z, w: b.w, d: b.d, h: b.h }));
 
@@ -341,12 +341,12 @@ function createTreesAndStreetFurniture() {
   const leaves = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 9, 7), leavesMat, 120);
   const o = new THREE.Object3D();
   let index = 0;
-  for (let x = -430; x <= 430; x += 70) {
-    for (let z = -430; z <= 430; z += 70) {
+  for (let x = -1120; x <= 1120; x += 115) {
+    for (let z = -1120; z <= 1120; z += 115) {
       if (Math.random() > 0.47) continue;
-      if (Math.abs(x % 120) < 30 || Math.abs(z % 120) < 30) continue;
+      if (Math.abs(x % 270) < 58 || Math.abs(z % 270) < 58) continue;
       const tx = x + rand(-18,18), tz = z + rand(-18,18);
-      if (tx > 300 && Math.abs(tz) < 180) continue;
+      if (tx > 920 && Math.abs(tz) < 390) continue;
       o.position.set(tx, 1.5, tz); o.scale.set(1,1,1); o.updateMatrix(); trunk.setMatrixAt(index,o.matrix);
       o.position.set(tx,4.3,tz); o.scale.set(rand(2.0,3.4),rand(2.4,3.6),rand(2.0,3.4)); o.updateMatrix(); leaves.setMatrixAt(index,o.matrix);
       index++;
@@ -365,7 +365,7 @@ function createTreesAndStreetFurniture() {
   let p=0;
   for (const c of world.roadCoords) {
     for (let s=-1;s<=1;s+=2) {
-      for (let n=-420;n<=420;n+=120) {
+      for (let n=-1080;n<=1080;n+=270) {
         if (p>=100) break;
         const x = c + s*11.5, z = n;
         o.position.set(x,3.5,z); o.scale.set(1,1,1); o.updateMatrix(); poles.setMatrixAt(p,o.matrix);
@@ -386,50 +386,48 @@ function createTreesAndStreetFurniture() {
 function createHarborAndHills() {
   const waterMat = new THREE.MeshStandardMaterial({ color:0x061f31, roughness:0.12, metalness:0.72, emissive:0x021b29, emissiveIntensity:0.38 });
   waterMaterial = waterMat;
-  addPlane(scene, 515, -0.07, 0, 110, 1040, waterMat);
+  addPlane(scene, 1165, -0.07, 0, 260, 2480, waterMat);
   const dockMat = mat(0x343d45,0.8,0.2);
-  for (let z=-320;z<=320;z+=100) {
-    addBox(scene,445,0.25,z,22,0.5,54,dockMat,true);
-    for (const side of [-1,1]) addCylinder(scene,side?445:445,-1.2,z+side*20,0.7,0.7,3,mat(0x31414a,0.85),8);
+  for (let z=-940;z<=940;z+=235) {
+    addBox(scene,1040,0.25,z,22,0.5,105,dockMat,true);
+    for (const side of [-1,1]) addCylinder(scene,1040,-1.2,z+side*42,0.7,0.7,3,mat(0x31414a,0.85),8);
   }
   // Container rows along the freight yard.
   const containerMats = [mat(0x983f4d,0.62,0.35),mat(0x1b6b7e,0.58,0.4),mat(0xb17a37,0.7,0.25),mat(0x355b66,0.66,0.3)];
-  for(let x=285;x<410;x+=24) {
-    for(let z=-270;z<270;z+=27) {
+  for(let x=650;x<1000;x+=48) {
+    for(let z=-820;z<820;z+=60) {
       const m=choose(containerMats);
       const h=rand(2.5,4.4);
-      addBox(scene,x,h/2,z,20,h,12,m,true);
-      for(let k=0;k<5;k++) addBox(scene,x-8+k*4,h/2,z+6.08,0.09,h*0.78,0.08,mat(0x9eabb0,0.6,0.45));
+      addBox(scene,x,h/2,z,38,h,24,m,true);
+      for(let k=0;k<5;k++) addBox(scene,x-15+k*7.5,h/2,z+12.08,0.09,h*0.78,0.08,mat(0x9eabb0,0.6,0.45));
     }
   }
-  // Bridge across the river, including rails and piers.
-  addPlane(scene, 486, 4.6, 0, 27, 210, roadMaterial);
+  // East-west bridge links the city to the far harbor bank.
+  addPlane(scene, 1165, 4.6, 0, 260, 18, roadMaterial);
   const railMat = mat(0x536a76,0.32,0.7);
-  addBox(scene,473,6.0,0,0.45,1.7,210,railMat);
-  addBox(scene,499,6.0,0,0.45,1.7,210,railMat);
-  for(let z=-90;z<=90;z+=45){
-    addBox(scene,486,1.7,z,18,3.4,2.2,mat(0x223e4b,0.75,0.25));
-  }
-  // Waterfall at the far north end of the harbor, framed by rock walls.
-  const waterfall = new THREE.Mesh(new THREE.PlaneGeometry(75,42),new THREE.MeshStandardMaterial({color:0x1c829d,emissive:0x07536d,emissiveIntensity:0.8,roughness:0.12,metalness:0.35,transparent:true,opacity:0.88,side:THREE.DoubleSide}));
-  waterfall.position.set(520,17,-470);
+  addBox(scene,1165,6.0,-9.2,260,1.7,0.45,railMat);
+  addBox(scene,1165,6.0,9.2,260,1.7,0.45,railMat);
+  for(let x=1080;x<=1260;x+=45) addBox(scene,x,1.7,0,2.2,3.4,18,mat(0x223e4b,0.75,0.25));
+  // Waterfall on the northern edge of the harbor, framed by rock walls.
+  const waterfall = new THREE.Mesh(new THREE.PlaneGeometry(190,54),new THREE.MeshStandardMaterial({color:0x1c829d,emissive:0x07536d,emissiveIntensity:0.8,roughness:0.12,metalness:0.35,transparent:true,opacity:0.88,side:THREE.DoubleSide}));
+  waterfall.position.set(1165,24,-1080);
   waterfall.rotation.y=Math.PI/2;
   scene.add(waterfall);
   const rockMat=mat(0x252e37,0.95);
-  addBox(scene,555,20,-470,14,42,84,rockMat,true);
-  addBox(scene,485,20,-470,14,42,84,rockMat,true);
-  // Raised old-heights terrain mounds with retaining walls.
+  addBox(scene,1270,24,-1080,18,48,205,rockMat,true);
+  addBox(scene,1060,24,-1080,18,48,205,rockMat,true);
+  // Raised old-heights terrain mounds and retaining walls.
   const hillMat = mat(0x142d31,0.96,0.02);
-  for(let i=0;i<18;i++){
-    const hill=new THREE.Mesh(new THREE.SphereGeometry(rand(22,45),14,9),hillMat);
-    hill.position.set(rand(-360,360),-9,rand(220,460));
+  for(let i=0;i<24;i++){
+    const hill=new THREE.Mesh(new THREE.SphereGeometry(rand(42,78),14,9),hillMat);
+    hill.position.set(rand(-900,900),-9,rand(560,1060));
     hill.scale.y=rand(0.35,0.72); hill.castShadow=true; scene.add(hill);
   }
 }
 
 function districtAt(x,z) {
-  if (z > 160 && x > -430 && x < 430) return "OLD HEIGHTS";
-  if (x > 85 && z < 160) return "INDUSTRIAL HARBOR";
+  if (z > 420 && x > -1050 && x < 1050) return "OLD HEIGHTS";
+  if (x > 240 && z < 420) return "INDUSTRIAL HARBOR";
   return "NEON CORE";
 }
 
@@ -453,8 +451,8 @@ function createTrafficCar(index) {
   const lane = index%4<2 ? -3.2 : 3.2;
   const road = world.roadCoords[(index*2+2)%world.roadCoords.length];
   const speed = rand(9,18)*(index%3===0?1:-1);
-  if(vertical) group.position.set(road+lane,0,rand(-490,490));
-  else group.position.set(rand(-490,490),0,road+lane);
+  if(vertical) group.position.set(road+lane,0,rand(-1160,1160));
+  else group.position.set(rand(-1160,1160),0,road+lane);
   group.rotation.y=vertical? (speed>0?0:Math.PI):(speed>0?Math.PI/2:-Math.PI/2);
   scene.add(group);
   trafficCars.push({group,vertical,lane,road,speed,index});
@@ -563,9 +561,9 @@ function buildRain() {
   rainPositions=new Float32Array(count*3);
   rainVelocity=new Float32Array(count);
   for(let i=0;i<count;i++){
-    rainPositions[i*3]=rand(-100,100);
+    rainPositions[i*3]=rand(-190,190);
     rainPositions[i*3+1]=rand(1,90);
-    rainPositions[i*3+2]=rand(-100,100);
+    rainPositions[i*3+2]=rand(-190,190);
     rainVelocity[i]=rand(30,70);
   }
   const geo=new THREE.BufferGeometry();
@@ -614,12 +612,12 @@ function updateTraffic(dt) {
   for(const car of trafficCars){
     if(car.vertical){
       car.group.position.z+=car.speed*dt;
-      if(car.group.position.z>510)car.group.position.z=-510;
-      if(car.group.position.z<-510)car.group.position.z=510;
+      if(car.group.position.z>1210)car.group.position.z=-1210;
+      if(car.group.position.z<-1210)car.group.position.z=1210;
     }else{
       car.group.position.x+=car.speed*dt;
-      if(car.group.position.x>510)car.group.position.x=-510;
-      if(car.group.position.x<-510)car.group.position.x=510;
+      if(car.group.position.x>1210)car.group.position.x=-1210;
+      if(car.group.position.x<-1210)car.group.position.x=1210;
     }
   }
 }
@@ -632,7 +630,7 @@ function updateRain(dt) {
     let px=rainPositions[i*3],py=rainPositions[i*3+1],pz=rainPositions[i*3+2];
     py-=rainVelocity[i]*dt;
     px-=4.5*dt;
-    if(py<0){py=rand(45,90);px=rand(-95,95);pz=rand(-95,95);}
+    if(py<0){py=rand(45,90);px=rand(-185,185);pz=rand(-185,185);}
     rainPositions[i*3]=px;rainPositions[i*3+1]=py;rainPositions[i*3+2]=pz;
   }
   rainPoints.position.set(x,0,z);
@@ -739,8 +737,8 @@ function updatePhysics(dt) {
     const dx=carGroup.position.x-traffic.group.position.x,dz=carGroup.position.z-traffic.group.position.z;
     if(dx*dx+dz*dz<12.2){state.velocity.multiplyScalar(0.32);collided=true;break;}
   }
-  carGroup.position.x=clamp(carGroup.position.x,-505,505);
-  carGroup.position.z=clamp(carGroup.position.z,-505,505);
+  carGroup.position.x=clamp(carGroup.position.x,-1205,1205);
+  carGroup.position.z=clamp(carGroup.position.z,-1205,1205);
   if(collided)toast("IMPACT — ease off and regain control.",850);
   const drift=Math.abs(lateral)>4.8&&speedAbs>13&&input.handbrake;
   state.driftActive=drift;
@@ -759,7 +757,7 @@ function updatePhysics(dt) {
     ref.node.rotation.x+=wheelSpin;
   }
   // Keep the car above the road while crossing the raised harbor bridge.
-  if(carGroup.position.x>472&&carGroup.position.x<500&&Math.abs(carGroup.position.z)<110)carGroup.position.y=4.6;
+  if(carGroup.position.x>1035&&carGroup.position.x<1295&&Math.abs(carGroup.position.z)<9)carGroup.position.y=4.6;
   else carGroup.position.y=0.02;
   if(prev.distanceTo(carGroup.position)>8)carGroup.position.copy(prev);
 }
@@ -769,9 +767,9 @@ function updateCamera(dt) {
   if(state.tour){
     state.tourTime+=dt*0.075;
     const a=state.tourTime;
-    const target=new THREE.Vector3(0,14,0);
-    const radius=230+Math.sin(a*0.4)*80;
-    const wanted=new THREE.Vector3(Math.cos(a)*radius,85+Math.sin(a*0.8)*20,Math.sin(a)*radius);
+    const target=new THREE.Vector3(0,28,0);
+    const radius=520+Math.sin(a*0.4)*180;
+    const wanted=new THREE.Vector3(Math.cos(a)*radius,190+Math.sin(a*0.8)*35,Math.sin(a)*radius);
     camera.position.lerp(wanted,1-Math.exp(-0.75*dt));
     camera.lookAt(target);
     return;
@@ -803,14 +801,14 @@ function updateMinimap() {
   const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle="#061522";ctx.fillRect(0,0,w,h);
-  const scale=w/1040;
+  const scale=w/2400;
   ctx.strokeStyle="rgba(118,157,172,.62)";ctx.lineWidth=2.4;
   for(const c of world.roadCoords){
     const x=w/2+c*scale,y=h/2+c*scale;
     ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();
     ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
   }
-  ctx.fillStyle="rgba(8,83,111,.8)";ctx.fillRect(w/2+450*scale,0,110*scale,h);
+  ctx.fillStyle="rgba(8,83,111,.8)";ctx.fillRect(w/2+1035*scale,0,260*scale,h);
   // District names, deliberately subtle so the player marker stays clear.
   ctx.fillStyle="rgba(140,186,198,.78)";ctx.font="bold 9px Arial";
   ctx.fillText("NEON CORE",6,14);ctx.fillText("HARBOR",w-54,14);ctx.fillText("OLD HEIGHTS",6,h-8);
