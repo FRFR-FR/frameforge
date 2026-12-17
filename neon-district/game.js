@@ -614,7 +614,7 @@ function createPedestrians() {
       const armMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.39,3,7),jacket);
       armMesh.position.y=-.25;arm.add(armMesh);root.add(arm);arms.push(arm);
       const leg=new THREE.Group();
-      leg.position.set(side*.12,.84,0);
+      leg.position.set(side*.12,.60,0);
       const legMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.42,3,7),trousers);
       legMesh.position.y=-.27;leg.add(legMesh);
       const shoe=new THREE.Mesh(new THREE.BoxGeometry(.19,.11,.30),shoes);
