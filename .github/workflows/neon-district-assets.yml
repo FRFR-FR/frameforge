@@ -52,5 +52,17 @@ jobs:
             echo "The licensed asset pack is already current."
           else
             git commit -m "Add CC0 2K and 4K photographic Neon District assets"
-            git push origin HEAD:main
+            git fetch origin main
+            git rebase origin/main
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push race detected; rebasing on the latest main (attempt $attempt)."
+              git fetch origin main
+              git rebase origin/main
+              sleep 2
+            done
+            echo "Could not publish asset pack after three push attempts."
+            exit 1
           fi
