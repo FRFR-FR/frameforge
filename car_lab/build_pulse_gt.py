@@ -471,7 +471,7 @@ def build_car(asset, studio):
         "01_front_three_quarter.png": make_camera("Camera_Front_ThreeQuarter", (-5.7, -5.4, 2.55), (0, 0, 0.90), studio, 58),
         "02_rear_three_quarter.png": make_camera("Camera_Rear_ThreeQuarter", (5.6, 5.2, 2.45), (0, 0, 0.88), studio, 58),
         "03_side_profile.png": make_camera("Camera_Side_Profile", (-0.1, -7.4, 1.75), (0, 0, 0.86), studio, 62),
-        "04_drivers_cockpit.png": make_camera("Camera_Driver_Cockpit", (0.06, -0.34, 1.22), (-1.18, -0.34, 1.00), studio, 48),
+        "04_drivers_cockpit.png": make_camera("Camera_Driver_Cockpit", (0.90, -0.36, 1.18), (-1.38, -0.36, 1.02), studio, 48),
     }
     return cameras
 
@@ -579,7 +579,26 @@ def render_previews(cameras, output_dir):
     for filename, camera in cameras.items():
         scene.camera = camera
         scene.render.filepath = str(output_dir / filename)
-        bpy.ops.render.render(write_still=True)
+        # For the diagnostic cockpit view only, temporarily hide the exterior
+        # shell/glazing so the seat, dashboard and steering wheel can be inspected.
+        # The exported GLB is not modified by these preview-only visibility flags.
+        temporarily_hidden = []
+        if filename == "04_drivers_cockpit.png":
+            hide_names = {
+                "Body_Main_Continuous_Loft",
+                "Roof_Crown",
+                "Window_Left_Centre_Pillar",
+                "Window_Right_Centre_Pillar",
+            }
+            for obj in bpy.data.objects:
+                if obj.name in hide_names or obj.name.startswith("Glass_"):
+                    temporarily_hidden.append((obj, obj.hide_render))
+                    obj.hide_render = True
+        try:
+            bpy.ops.render.render(write_still=True)
+        finally:
+            for obj, was_hidden in temporarily_hidden:
+                obj.hide_render = was_hidden
 
 
 def export_glb(asset_collection, output_dir):
