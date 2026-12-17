@@ -56,6 +56,7 @@ let wheelNodes = [];
 let rainPoints, rainPositions, rainVelocity, rainLinePositions;
 let roadMaterial, waterMaterial, puddleGroup, puddleMaterial;
 let pickupItems = [];
+let pedestrians = [];
 let stormLight = null;
 let boostFxGroup = null;
 let cityColliders = [];
@@ -564,6 +565,85 @@ function createStreetShelters() {
   }
 }
 
+function createPedestrians() {
+  pedestrians=[];
+  const outfits=[0x21c0c9,0xe34e89,0xe9aa42,0x78b88a,0x9b83e8,0xe7e9ef,0x397fba,0xd56b48];
+  const skinTones=[0x8e654e,0xb47c5a,0x704c3c,0xd0a17f,0x9d7155,0xc18a69,0x77523e,0xb98568];
+  const placements=[
+    {x:-258.35,z:-180,axis:"z",min:-235,max:-85,dir:1},
+    {x:11.65,z:-330,axis:"z",min:-410,max:-210,dir:-1},
+    {x:258.35,z:720,axis:"z",min:620,max:840,dir:1},
+    {x:-258.35,z:770,axis:"z",min:660,max:900,dir:-1},
+    {x:822.7,z:-500,axis:"z",min:-720,max:-300,dir:1},
+    {x:528.35,z:340,axis:"z",min:240,max:480,dir:-1},
+    {x:-180,z:11.65,axis:"x",min:-240,max:-90,dir:1},
+    {x:640,z:-258.35,axis:"x",min:520,max:760,dir:-1}
+  ];
+  const visorMat=mat(0x9dfbff,.22,.18,0x43dcec,1.8);
+  placements.forEach((p,index)=>{
+    const root=new THREE.Group();
+    const jacket=mat(outfits[index],.72,.04);
+    const trousers=mat([0x182839,0x29364b,0x283033,0x343044][index%4],.86,.02);
+    const skin=mat(skinTones[index],.78,.0);
+    const shoes=mat(0x111820,.72,.08);
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.23,.58,3,8),jacket);
+    torso.position.y=1.18;root.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,9),skin);
+    head.position.y=1.78;root.add(head);
+    const visor=new THREE.Mesh(new THREE.BoxGeometry(.29,.055,.035),visorMat);
+    visor.position.set(0,1.80,.165);root.add(visor);
+    const backpack=new THREE.Mesh(new THREE.BoxGeometry(.32,.38,.18),darkenMaterial(jacket));
+    backpack.position.set(0,1.21,-.235);root.add(backpack);
+    const arms=[],legs=[];
+    for(const side of [-1,1]){
+      const arm=new THREE.Group();
+      arm.position.set(side*.25,1.43,0);
+      const armMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.39,3,7),jacket);
+      armMesh.position.y=-.25;arm.add(armMesh);root.add(arm);arms.push(arm);
+      const leg=new THREE.Group();
+      leg.position.set(side*.12,.84,0);
+      const legMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.42,3,7),trousers);
+      legMesh.position.y=-.27;leg.add(legMesh);
+      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.19,.11,.30),shoes);
+      shoe.position.set(0,-.53,.06);leg.add(shoe);root.add(leg);legs.push(leg);
+    }
+    const badge=new THREE.Mesh(new THREE.BoxGeometry(.12,.18,.025),visorMat);
+    badge.position.set(.13,1.28,.21);root.add(badge);
+    root.position.set(p.x,0,p.z);
+    root.rotation.y=p.axis==="z"?(p.dir>0?0:Math.PI):(p.dir>0?Math.PI/2:-Math.PI/2);
+    scene.add(root);
+    pedestrians.push({root,arms,legs,axis:p.axis,min:p.min,max:p.max,dir:p.dir,speed:rand(1.1,1.8),phase:rand(0,Math.PI*2),baseX:p.x,baseZ:p.z});
+  });
+}
+
+function darkenMaterial(source) {
+  const clone=source.clone();
+  clone.color.multiplyScalar(.58);
+  clone.roughness=.88;
+  return clone;
+}
+
+function updatePedestrians(dt) {
+  for(const person of pedestrians){
+    person.phase+=dt*person.speed*4.6;
+    const stride=Math.sin(person.phase);
+    person.legs[0].rotation.x=stride*.42;
+    person.legs[1].rotation.x=-stride*.42;
+    person.arms[0].rotation.x=-stride*.30;
+    person.arms[1].rotation.x=stride*.30;
+    person.root.position.y=.035+Math.abs(stride)*.025;
+    if(person.axis==="z"){
+      person.root.position.z+=person.dir*person.speed*dt;
+      if(person.root.position.z>person.max)person.root.position.z=person.min;
+      if(person.root.position.z<person.min)person.root.position.z=person.max;
+    }else{
+      person.root.position.x+=person.dir*person.speed*dt;
+      if(person.root.position.x>person.max)person.root.position.x=person.min;
+      if(person.root.position.x<person.min)person.root.position.x=person.max;
+    }
+  }
+}
+
 function createTreesAndStreetFurniture() {
   const trunkMat = mat(0x473d34, 0.9);
   const leavesMat = mat(0x0b514f, 0.7, 0.0, 0x032b31, 0.25);
@@ -1020,6 +1100,7 @@ function buildWorld() {
   buildCityBlocks();
   createTreesAndStreetFurniture();
   createStreetShelters();
+  createPedestrians();
   createHarborAndHills();
   buildPulsePickups();
   buildTraffic();
@@ -1336,6 +1417,7 @@ function loop() {
   updateTraffic(dt);
   updateRain(dt);
   updatePulsePickups(dt);
+  updatePedestrians(dt);
   updateStorm(dt);
   updateCamera(dt);
   if(state.started&&!state.paused&&!state.tour){
@@ -1352,7 +1434,8 @@ function loop() {
       triangles:renderer.info.render.triangles,
       buildings:buildingsCount,
       traffic:trafficCars.length,
-      collectibles:pickupItems.length
+      collectibles:pickupItems.length,
+      pedestrians:pedestrians.length
     };
     lastStatsAt=state.elapsed;
   }
@@ -1486,6 +1569,7 @@ function start() {
   buildCityBlocks();
   createTreesAndStreetFurniture();
   createStreetShelters();
+  createPedestrians();
   createHarborAndHills();
   buildPulsePickups();
   buildTraffic();
