@@ -26,7 +26,7 @@ const { chromium } = require("playwright");
   });
 
   try {
-    const response = await page.goto("http://127.0.0.1:8080/neon-district/", {
+    const response = await page.goto("http://127.0.0.1:8080/neon-district/?quality=low", {
       waitUntil: "domcontentloaded",
       timeout: 60000
     });
