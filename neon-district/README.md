@@ -17,14 +17,14 @@ The Pages URL is available after the repository's Pages deployment has completed
 - A connected **2.4 km × 2.4 km** city footprint with three districts: Neon Core, Industrial Harbor and Old Heights.
 - A procedural night environment map for material reflections, clear-coated asphalt, reflective puddle decals, rain streaks, periodic distant lightning, fog, emissive shop signs and building windows.
 - Vehicle-mounted headlamps, rear glow and animated cyan pulse trails during a boost.
-- Procedurally assembled high-rise and low-rise buildings, emissive shop signs/windows, street grids, lane marks, crosswalks, streetlights, trees, industrial containers, docks, bridge, water and hillside terrain.
+- Procedurally assembled high-rise and low-rise buildings, emissive shop signs/windows, street grids, lane marks, crosswalks, raised sidewalks, curb bollards, illuminated bus shelters, streetlights, trees, industrial containers, docks, bridge, water and hillside terrain.
 - Moving traffic vehicles, road/building collision response and a fictional arcade movement system with acceleration, braking, steering, rechargeable pulse boost and a score counter. Its movement is intentionally abstract and is not a real-world driving model.
-- Four garage presets: Pulse GT, Vortex, Titan and Aero. They use the PULSE GT Blender model as a common base with different paint, handling parameters and small trim variations; they are not four separately sculpted Blender cars.
+- Four distinct garage vehicles: the Blender-authored PULSE GT plus three independently generated procedural silhouettes (low wedge Vortex, squared touring Titan and streamlined Aero). Each has separate body proportions, cabin geometry, wheel stance, trim and handling preset.
 - Three weather states, a wet-road material response, reflective puddles, fog, rain streaks and occasional storm flashes.
 - Twelve rotating pulse shards distributed across the city. Collecting a shard adds to the score and restores part of the boost meter; shard locations appear on the minimap.
 - Chase, hood, cockpit and cinematic cameras; a slow city-tour mode; abstract speed gauge, minimap, district display, pulse-boost score, energy meter and shard counter.
-- A one-minute onboarding guide, dedicated pause/resume controls and responsive touch controls.
-- Engine, road, city and rain sounds synthesised at runtime with the Web Audio API. No audio clips are downloaded.
+- A one-minute onboarding guide, dedicated pause/resume controls, responsive touch controls and an adaptive graphics mode that reduces resolution and disables shadows if frame rate remains low.
+- A synthetic arcade motor hum, pulse tone, ambient city bed, rain texture and collectible chime synthesised at runtime with the Web Audio API. No audio clips are downloaded.
 - Keyboard controls and on-screen touch controls for phones.
 - Optional branded-demo mode using URL parameters: `?brand=BRAND%20NAME&accent=%23e9b85c`. The brand name appears in the game tag and a city billboard. Use an accent colour in six-digit hex format.
 
@@ -67,4 +67,4 @@ Then open `http://localhost:8080/neon-district/` from the repository root.
 
 This is a playable single-player prototype, not a finished commercial release. The car controller is intentionally abstract and arcade-only, not a real-world driving simulator or driving guide. The city is procedural and designed to be lightweight; windows, buildings, traffic and street furniture use instancing where practical. The four garage options share one vehicle mesh and vary through preset tuning and visual trim. There is no multiplayer, online leaderboard, account system, payment system or analytics tracker.
 
-Before any public commercial delivery, each brand version should receive device/browser QA, performance profiling on mid-range Android hardware, a complete review of brand assets and approval of the final scope. Any formal commercial agreement and payment arrangements must be handled by an adult/guardian.
+Before any public commercial delivery, each brand version should receive device/browser QA and performance profiling on mid-range Android hardware. The automated Playwright smoke test checks WebGL startup, the Blender GLB, acceleration input, pulse boost, camera, city tour, garage, all four model selections, weather and pause/resume controls. Live performance telemetry exposes FPS, quality preset, draw calls, triangle count, building count, traffic count and collectible count for tuning. Any formal commercial agreement and payment arrangements must be handled by an adult/guardian.
