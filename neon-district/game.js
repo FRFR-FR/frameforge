@@ -558,8 +558,8 @@ function createStreetShelters() {
     const signTex=makeSignTexture("NIGHT LINE","#39dce9");
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.48),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide}));
     sign.position.set(0,2.22,-.78);g.add(sign);
-    g.position.set(x,0,z);
-    g.rotation.y=(Math.abs(x)>Math.abs(z))?Math.PI/2:0;
+    g.position.set(x+12.7,0,z);
+    g.rotation.y=Math.PI/2;
     scene.add(g);
   }
 }
