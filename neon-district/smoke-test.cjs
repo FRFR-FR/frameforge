@@ -48,6 +48,8 @@ const { chromium } = require("playwright");
     assert.equal(initial.rendererReady, true, "WebGL context was not created.");
     assert.equal(initial.modelLoaded, true, "Blender GLB did not load.");
 
+    await page.locator("#startScreen").screenshot({ path: "output/neon-district-browser-smoke.png", timeout: 60000 });
+
     await page.click("#startButton");
     await page.waitForFunction(() => window.__NEON_DISTRICT_GAME_STARTED === true, null, { timeout: 10000 });
     await page.waitForFunction(() => document.querySelector("#hud")?.hidden === false, null, { timeout: 10000 });
@@ -75,7 +77,6 @@ const { chromium } = require("playwright");
     await page.selectOption("#weatherSelect", "clear");
     assert.equal(await page.locator("#weatherSelect").inputValue(), "clear", "Weather selector failed.");
 
-    await page.screenshot({ path: "output/neon-district-browser-smoke.png", fullPage: false });
     assert.deepEqual(importantFailedRequests, [], "A critical module or car asset failed to load.");
     assert.deepEqual(pageErrors, [], "Browser reported unhandled JavaScript errors.");
 
