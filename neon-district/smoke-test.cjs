@@ -56,6 +56,9 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => window.__NEON_DISTRICT_GAME_STARTED === true, null, { timeout: 10000 });
     await page.waitForFunction(() => document.querySelector("#hud")?.hidden === false, null, { timeout: 10000 });
 
+    await page.keyboard.press("r");
+    await page.waitForTimeout(150);
+
     await page.keyboard.down("w");
     await page.waitForTimeout(1800);
     await page.keyboard.up("w");
