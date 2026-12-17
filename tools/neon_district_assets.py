@@ -57,25 +57,28 @@ def request_bytes(url: str, attempts: int = 4) -> bytes:
     raise RuntimeError(f"Download failed after {attempts} attempts: {url}: {last_error}")
 
 def find_url(node, resolution: str, aliases: tuple[str, ...], path=()):
-    """Walk the API tree and find the JPG URL for the requested map + size."""
-    found = []
+    """Walk the API tree and return the first JPG URL matching a map + size."""
     if isinstance(node, dict):
         url = node.get("url")
         if isinstance(url, str):
             text = " ".join(path).lower() + " " + url.lower()
-            size_match = resolution in text or f"_{resolution}" in text
-            map_match = any(alias in text for alias in aliases)
+            size_match = resolution.lower() in text or f"_{resolution.lower()}" in text
+            map_match = any(alias.lower() in text for alias in aliases)
             jpg_match = ".jpg" in url.lower() or ".jpeg" in url.lower()
             if size_match and map_match and jpg_match:
-                found.append(url)
+                return url
         for key, value in node.items():
             if key == "url":
                 continue
-            found.extend(find_url(value, resolution, aliases, path + (str(key),)))
+            match = find_url(value, resolution, aliases, path + (str(key),))
+            if match:
+                return match
     elif isinstance(node, list):
         for index, value in enumerate(node):
-            found.extend(find_url(value, resolution, aliases, path + (str(index),)))
-    return found[0] if found else None
+            match = find_url(value, resolution, aliases, path + (str(index),))
+            if match:
+                return match
+    return None
 
 def download_asset(asset_id: str, resolution: str, map_name: str,
                    aliases: tuple[str, ...], required: bool = True):
