@@ -679,6 +679,11 @@ function createTrafficCar(index) {
   const speed = rand(9,18)*(index%3===0?1:-1);
   if(vertical) group.position.set(road+lane,0,rand(-1160,1160));
   else group.position.set(rand(-1160,1160),0,road+lane);
+  // Keep the spawn intersection clear so the player can leave the garage freely.
+  if(Math.hypot(group.position.x,group.position.z)<125){
+    if(vertical)group.position.z=choose([-260,260]);
+    else group.position.x=choose([-260,260]);
+  }
   group.rotation.y=vertical? (speed>0?0:Math.PI):(speed>0?Math.PI/2:-Math.PI/2);
   scene.add(group);
   trafficCars.push({group,vertical,lane,road,speed,index});
