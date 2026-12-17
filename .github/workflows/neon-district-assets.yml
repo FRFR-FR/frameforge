@@ -1,0 +1,56 @@
+name: NEON DISTRICT - Sync CC0 2K and 4K Asset Pack
+
+on:
+  push:
+    paths:
+      - 'tools/neon_district_assets.py'
+      - '.github/workflows/neon-district-assets.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: neon-district-cc0-assets
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-assets:
+    name: Download and publish verified CC0 PBR assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download 2K and 4K Poly Haven assets
+        run: python3 tools/neon_district_assets.py
+
+      - name: Validate asset pack
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path('neon-district/assets/ASSET_MANIFEST.json').read_text())
+          assert len(manifest['assets']) >= 13, manifest
+          for item in manifest['assets']:
+              path = Path('neon-district/assets/textures') / item['file']
+              assert path.is_file() and path.stat().st_size > 10000, item
+          print('NEON_DISTRICT_CC0_ASSET_VALIDATION_PASS', len(manifest['assets']))
+          print('TOTAL_MB', round(sum(x['bytes'] for x in manifest['assets']) / 1048576, 2))
+          PY
+
+      - name: Commit assets to the game
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add neon-district/assets/ASSET_MANIFEST.json neon-district/assets/textures
+          if git diff --cached --quiet; then
+            echo "The licensed asset pack is already current."
+          else
+            git commit -m "Add CC0 2K and 4K photographic Neon District assets"
+            git push origin HEAD:main
+          fi
