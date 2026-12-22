@@ -23,10 +23,10 @@ jobs:
       - name: Check out FrameForge
         uses: actions/checkout@v4
 
-      - name: Verify runner FFmpeg
+      - name: Install FFmpeg
         run: |
-          command -v ffmpeg
-          command -v ffprobe
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version | head -n 2
           ffprobe -version | head -n 1
 
