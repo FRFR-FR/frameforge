@@ -15,55 +15,59 @@ SEGMENT_SECONDS = 2
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 MAX_DOWNLOAD_BYTES = 85 * 1024 * 1024
 QUERIES = [
-    ("kinetic sand", "Kinetic sand cutting and sculpting"),
-    ("soap cutting", "Soap cutting and carving"),
-    ("slime satisfying", "Slime stretching and mixing"),
-    ("pottery wheel", "Pottery wheel and clay shaping"),
-    ("woodworking lathe", "Woodturning and woodworking"),
-    ("glass blowing", "Glass blowing and glass shaping"),
-    ("pressure washing", "Pressure washing and surface cleaning"),
-    ("rug cleaning", "Rug washing and deep cleaning"),
-    ("fruit slicing", "Fruit slicing and food preparation"),
-    ("vegetable chopping", "Vegetable chopping and precision cutting"),
-    ("paint mixing", "Paint mixing and liquid pigments"),
-    ("car detailing", "Car detailing and polishing"),
-    ("metal polishing", "Metal polishing and restoration"),
-    ("carpentry sanding", "Sanding and finishing wood"),
-    ("ceramic glazing", "Ceramic glazing and craft"),
-    ("coffee pouring", "Coffee pouring and latte art"),
-    ("hydraulic press", "Hydraulic press satisfying crushing"),
-    ("ice cutting", "Ice carving and cutting"),
-    ("satisfying cleaning", "Satisfying deep cleaning"),
-    ("liquid mixing", "Colorful liquid and paint mixing"),
+    ("kinetic sand cutting", "Kinetic sand cutting and sculpting"),
+    ("soap cutting asmr", "Soap cutting and carving"),
+    ("slime mixing asmr", "Slime stretching and mixing"),
+    ("pottery wheel throwing", "Pottery wheel and clay shaping"),
+    ("woodturning lathe", "Woodturning and woodworking"),
+    ("glass blowing molten glass", "Glass blowing and glass shaping"),
+    ("pressure washer cleaning", "Pressure washing and surface cleaning"),
+    ("carpet washing cleaning", "Rug washing and deep cleaning"),
+    ("fruit slicing knife", "Fruit slicing and food preparation"),
+    ("vegetable chopping knife", "Vegetable chopping and precision cutting"),
+    ("paint mixing swirling", "Paint mixing and liquid pigments"),
+    ("car detailing polishing", "Car detailing and polishing"),
+    ("metal polishing grinding", "Metal polishing and restoration"),
+    ("wood sanding woodworking", "Sanding and finishing wood"),
+    ("ceramic glazing pottery", "Ceramic glazing and craft"),
+    ("coffee pouring latte art", "Coffee pouring and latte art"),
+    ("hydraulic press crushing", "Hydraulic press satisfying crushing"),
+    ("ice carving cutting", "Ice carving and cutting"),
+    ("satisfying pressure washing", "Satisfying deep cleaning"),
+    ("liquid paint mixing swirl", "Colorful liquid and paint mixing"),
 ]
+# Each entry is a set of tag groups; every group must match at least one tag.
 REQUIRED = {
-    "kinetic sand": ("sand", "kinetic"),
-    "soap cutting": ("soap",),
-    "slime satisfying": ("slime",),
-    "pottery wheel": ("pottery", "clay", "ceramic"),
-    "woodworking lathe": ("wood", "lathe", "woodworking"),
-    "glass blowing": ("glass",),
-    "pressure washing": ("pressure", "cleaning", "washing"),
-    "rug cleaning": ("rug", "carpet", "cleaning"),
-    "fruit slicing": ("fruit", "slicing"),
-    "vegetable chopping": ("vegetable", "chopping", "cutting", "food"),
-    "paint mixing": ("paint", "ink", "pigment"),
-    "car detailing": ("car", "detailing", "polishing", "washing"),
-    "metal polishing": ("metal", "polishing", "grinding"),
-    "carpentry sanding": ("wood", "sanding", "carpentry"),
-    "ceramic glazing": ("ceramic", "glaze", "pottery"),
-    "coffee pouring": ("coffee", "latte", "espresso"),
-    "hydraulic press": ("hydraulic", "press"),
-    "ice cutting": ("ice", "carving", "cutting"),
-    "satisfying cleaning": ("cleaning", "washing", "pressure"),
-    "liquid mixing": ("liquid", "mixing", "paint", "ink"),
+    "kinetic sand cutting": (("kinetic sand", "sand"), ("cutting", "slicing", "sculpting", "carving", "molding", "moulding")),
+    "soap cutting asmr": (("soap",), ("cutting", "slicing", "carving", "shaving", "knife")),
+    "slime mixing asmr": (("slime",), ("stretching", "squishing", "mixing", "pouring", "pulling")),
+    "pottery wheel throwing": (("pottery", "clay", "ceramic"), ("wheel", "throwing", "shaping", "smoothing")),
+    "woodturning lathe": (("wood", "woodworking"), ("lathe", "turning", "sanding", "carpentry")),
+    "glass blowing molten glass": (("glass",), ("blowing", "melting", "shaping", "grinding", "polishing")),
+    "pressure washer cleaning": (("pressure", "jet washer", "power washing"), ("washing", "cleaning", "spray")),
+    "carpet washing cleaning": (("rug", "carpet"), ("cleaning", "washing", "shampoo", "extraction")),
+    "fruit slicing knife": (("fruit", "vegetable"), ("slicing", "cutting", "knife", "chopping")),
+    "vegetable chopping knife": (("vegetable",), ("chopping", "slicing", "knife", "cutting")),
+    "paint mixing swirling": (("paint", "ink", "pigment"), ("mixing", "swirl", "pouring", "splash")),
+    "car detailing polishing": (("car", "vehicle", "automobile"), ("detailing", "washing", "polishing", "cleaning")),
+    "metal polishing grinding": (("metal",), ("polishing", "grinding", "buffing", "sanding")),
+    "wood sanding woodworking": (("wood", "woodworking"), ("sanding", "carpentry", "lathe", "turning")),
+    "ceramic glazing pottery": (("ceramic", "pottery"), ("glazing", "glaze", "painting", "shaping")),
+    "coffee pouring latte art": (("coffee",), ("pouring", "latte art", "espresso")),
+    "hydraulic press crushing": (("hydraulic", "press"), ("crushing", "pressing", "squashing")),
+    "ice carving cutting": (("ice",), ("carving", "cutting", "slicing", "sculpting")),
+    "satisfying pressure washing": (("pressure", "cleaning", "washing"), ("jet", "scrubbing", "spraying", "power washing")),
+    "liquid paint mixing swirl": (("liquid", "paint", "ink", "pigment"), ("mixing", "swirling", "pouring", "swirl")),
 }
 NEGATIVE = {
-    "underwater", "ocean", "sea", "deep sea", "night", "dark", "blue", "neon",
-    "black background", "firearm", "weapon", "blood", "medical", "logo",
-    "animation", "cartoon", "woman", "man", "portrait", "model", "face",
-    "people", "person", "human", "city", "traffic", "highway", "landscape",
-    "sunrise", "sunset", "road", "travel",
+    "snail", "cat", "kitten", "dog", "animal", "wildlife", "bird", "insect",
+    "shell", "nature", "garden", "plant", "flower", "forest", "landscape",
+    "living room", "interior", "house", "home", "furniture", "decor", "sofa",
+    "fireplace", "candle", "lantern", "clock", "pendulum", "physics", "science",
+    "experiment", "road", "city", "traffic", "highway", "driving", "travel",
+    "sunrise", "sunset", "portrait", "model", "woman", "man", "people", "person",
+    "human", "black background", "night", "dark", "blue", "neon", "cartoon",
+    "animation", "logo", "medical", "weapon", "firearm", "blood",
 }
 def request_json(url: str) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
@@ -94,12 +98,13 @@ def search_pixabay(key: str) -> list[dict]:
         ranked=[]
         for h in hits:
             ident=str(h.get("id",""))
-            tags=str(h.get("tags") or "").lower()
+            tag_list=[t.strip().lower().replace("-", " ").replace("_", " ") for t in str(h.get("tags") or "").split(",") if t.strip()]
+            tags=" | ".join(tag_list)
             page=str(h.get("pageURL") or "")
             if not ident or ident in seen or not page.startswith("https://pixabay.com/videos/"): continue
-            if any(n in tags for n in NEGATIVE): continue
-            if category != "car detailing" and any(n in tags for n in ("car", "vehicle", "automobile", "driving")): continue
-            if not any(term in tags for term in REQUIRED[query]): continue
+            if any(n in tag_list for n in NEGATIVE): continue
+            if category != "Car detailing and polishing" and any(n in tag_list for n in ("car", "vehicle", "automobile", "driving")): continue
+            if not all(any(term in tag for tag in tag_list) for group in REQUIRED[query] for term in group): continue
             duration=float(h.get("duration") or 0)
             variants=h.get("videos") or {}
             v=variants.get("large") or variants.get("medium")
