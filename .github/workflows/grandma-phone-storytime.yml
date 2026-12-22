@@ -23,10 +23,10 @@ jobs:
       - name: Check out FrameForge
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg
+      - name: Verify runner FFmpeg
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          command -v ffmpeg
+          command -v ffprobe
           ffmpeg -version | head -n 2
           ffprobe -version | head -n 1
 
