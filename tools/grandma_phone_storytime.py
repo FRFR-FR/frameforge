@@ -104,7 +104,7 @@ def search_pixabay(key: str) -> list[dict]:
             if not ident or ident in seen or not page.startswith("https://pixabay.com/videos/"): continue
             if any(n in tag_list for n in NEGATIVE): continue
             if category != "Car detailing and polishing" and any(n in tag_list for n in ("car", "vehicle", "automobile", "driving")): continue
-            if not all(any(re.search(r"\\b" + re.escape(term) + r"\\b", tag) for tag in tag_list for term in group) for group in REQUIRED[query]): continue
+            if not all(any(re.search(r"\b" + re.escape(term) + r"\\b", tag) for tag in tag_list for term in group) for group in REQUIRED[query]): continue
             duration=float(h.get("duration") or 0)
             variants=h.get("videos") or {}
             v=variants.get("large") or variants.get("medium")
