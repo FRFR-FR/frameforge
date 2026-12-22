@@ -45,7 +45,8 @@ def request_json(url: str) -> dict:
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < 3:
                 time.sleep(10 * (attempt + 1)); continue
-            raise RuntimeError(f"Pixabay API returned HTTP {e.code}") from None
+            detail=e.read(1200).decode("utf-8",errors="replace")
+            raise RuntimeError(f"Pixabay API returned HTTP {e.code}: {detail}") from None
         except (urllib.error.URLError, TimeoutError):
             if attempt == 3: raise
             time.sleep(3 * (attempt + 1))
@@ -58,7 +59,7 @@ def probe(path: Path) -> dict:
 def search_pixabay(key: str) -> list[dict]:
     candidates=[]; seen=set()
     for query, category in QUERIES:
-        params={"key":key,"q":query,"video_type":"all","orientation":"all","safesearch":"true","order":"popular","per_page":"100"}
+        params={"key":key,"q":query,"video_type":"all","orientation":"horizontal","safesearch":"true","order":"popular","per_page":"100"}
         data=request_json(API+"?"+urllib.parse.urlencode(params))
         hits=data.get("hits",[])
         ranked=[]
