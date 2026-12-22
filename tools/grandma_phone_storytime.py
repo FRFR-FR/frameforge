@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a 120-second vertical satisfying-footage background from distinct licensed stock clips."""
 from __future__ import annotations
-import concurrent.futures, hashlib, json, os, random, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures, hashlib, json, os, random, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 API = "https://pixabay.com/api/videos/"
@@ -32,7 +32,7 @@ QUERIES = [
     ("ceramic glazing pottery", "Ceramic glazing and craft"),
     ("coffee pouring latte art", "Coffee pouring and latte art"),
     ("hydraulic press crushing", "Hydraulic press satisfying crushing"),
-    ("ice carving cutting", "Ice carving and cutting"),
+    ("bread slicing knife", "Bread slicing and cutting"),
     ("satisfying pressure washing", "Satisfying deep cleaning"),
     ("liquid paint mixing swirl", "Colorful liquid and paint mixing"),
 ]
@@ -54,8 +54,8 @@ REQUIRED = {
     "wood sanding woodworking": (("wood", "woodworking"), ("sanding", "carpentry", "lathe", "turning")),
     "ceramic glazing pottery": (("ceramic", "pottery"), ("glazing", "glaze", "painting", "shaping")),
     "coffee pouring latte art": (("coffee",), ("pouring", "latte art", "espresso")),
-    "hydraulic press crushing": (("hydraulic", "press"), ("crushing", "pressing", "squashing")),
-    "ice carving cutting": (("ice",), ("carving", "cutting", "slicing", "sculpting")),
+    "hydraulic press crushing": (("hydraulic",), ("press",), ("crushing", "squashing", "compression")),
+    "bread slicing knife": (("bread",), ("carving", "cutting", "slicing", "knife")),
     "satisfying pressure washing": (("pressure", "cleaning", "washing"), ("jet", "scrubbing", "spraying", "power washing")),
     "liquid paint mixing swirl": (("liquid", "paint", "ink", "pigment"), ("mixing", "swirling", "pouring", "swirl")),
 }
@@ -66,7 +66,7 @@ NEGATIVE = {
     "fireplace", "candle", "lantern", "clock", "pendulum", "physics", "science",
     "experiment", "road", "city", "traffic", "highway", "driving", "travel",
     "sunrise", "sunset", "portrait", "model", "woman", "man", "people", "person",
-    "human", "black background", "night", "dark", "blue", "neon", "cartoon",
+    "human", "black background", "black", "night", "dark", "blue", "neon", "cartoon",
     "animation", "logo", "medical", "weapon", "firearm", "blood",
 }
 def request_json(url: str) -> dict:
@@ -104,7 +104,7 @@ def search_pixabay(key: str) -> list[dict]:
             if not ident or ident in seen or not page.startswith("https://pixabay.com/videos/"): continue
             if any(n in tag_list for n in NEGATIVE): continue
             if category != "Car detailing and polishing" and any(n in tag_list for n in ("car", "vehicle", "automobile", "driving")): continue
-            if not all(any(any(term in tag for term in group) for tag in tag_list) for group in REQUIRED[query]): continue
+            if not all(any(re.search(r"\\b" + re.escape(term) + r"\\b", tag) for tag in tag_list for term in group) for group in REQUIRED[query]): continue
             duration=float(h.get("duration") or 0)
             variants=h.get("videos") or {}
             v=variants.get("large") or variants.get("medium")
