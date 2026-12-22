@@ -1,0 +1,86 @@
+name: Two-party documentary media
+
+on:
+  push:
+    branches: [two-party-media]
+    paths: [.github/workflows/two-party-media.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Pixabay photos and clips
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          cat > /tmp/fetch.py <<'EOF'
+          import json, os, time, urllib.parse, urllib.request
+          from pathlib import Path
+          KEY = os.environ.get("PIXABAY_API_KEY")
+          if not KEY:
+              raise SystemExit("PIXABAY_API_KEY is not set")
+          UA = {"User-Agent": "FrameForge-documentary-fetch/1.0", "Referer": "https://pixabay.com/"}
+          OUT = Path("documentary_media/two-party")
+          OUT.mkdir(parents=True, exist_ok=True)
+          PHOTOS = ["american crowd", "us flag", "us constitution", "quill parchment",
+                    "george washington statue", "jefferson memorial", "bank building columns",
+                    "cannon battlefield", "us capitol", "vintage usa map", "lincoln memorial",
+                    "donkey", "elephant", "ballot box", "white house", "voting"]
+          CLIPS = ["us flag waving", "us capitol", "white house", "crowd walking", "voting ballot"]
+
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+                  return r.read()
+
+          sources = []
+          def save(name, url, hit, query):
+              try:
+                  data = get(url)
+              except Exception as e:
+                  print("skipped", name, type(e).__name__)
+                  return
+              (OUT / name).write_bytes(data)
+              sources.append({"file": name, "query": query, "tags": hit.get("tags"),
+                              "creator": hit.get("user"), "page": hit.get("pageURL")})
+
+          for kind, queries in (("photo", PHOTOS), ("clip", CLIPS)):
+              for n, q in enumerate(queries, 1):
+                  api = "https://pixabay.com/api/" + ("videos/" if kind == "clip" else "")
+                  params = {"key": KEY, "q": q, "safesearch": "true", "per_page": 5}
+                  if kind == "photo":
+                      params.update(image_type="photo", orientation="horizontal")
+                  try:
+                      hits = json.loads(get(api + "?" + urllib.parse.urlencode(params)))["hits"]
+                  except Exception as e:
+                      print("search failed", q, type(e).__name__)
+                      continue
+                  slug = q.replace(" ", "-")
+                  if kind == "photo":
+                      for i, h in enumerate(hits[:3], 1):
+                          save(f"p{n:02d}-{slug}-{i}.jpg", h["largeImageURL"], h, q)
+                  elif hits:
+                      v = hits[0]["videos"]
+                      pick = v.get("small") or v.get("tiny")
+                      save(f"v{n:02d}-{slug}.mp4", pick["url"], hits[0], q)
+                  time.sleep(1)
+
+          if not sources:
+              raise SystemExit("Nothing was downloaded")
+          (OUT / "sources.json").write_text(json.dumps(sources, indent=2))
+          print(len(sources), "files saved")
+          EOF
+          python3 /tmp/fetch.py
+
+      - name: Commit the media to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add documentary_media/two-party
+          git commit -m "Add Pixabay media for two-party documentary"
+          git push origin HEAD:two-party-media
