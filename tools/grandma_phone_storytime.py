@@ -34,7 +34,6 @@ QUERIES = [
     ("bread slicing knife", "Bread slicing and cutting"),
     ("satisfying pressure washing", "Satisfying deep cleaning"),
     ("liquid paint mixing swirl", "Colorful liquid and paint mixing"),
-    ("satisfying window cleaning", "Satisfying window cleaning and squeegee"),
 ]
 # Each entry is a set of tag groups; every group must match at least one tag.
 REQUIRED = {
@@ -57,14 +56,13 @@ REQUIRED = {
     "bread slicing knife": (("bread",), ("carving", "cutting", "slicing", "knife")),
     "satisfying pressure washing": (("pressure", "cleaning", "washing"), ("jet", "scrubbing", "spraying", "power washing")),
     "liquid paint mixing swirl": (("liquid", "paint", "ink", "pigment"), ("mixing", "swirling", "pouring", "swirl")),
-    "satisfying window cleaning": (("window", "glass"), ("squeegee", "cleaning", "washing", "wiping")),
 }
 NEGATIVE = {
     "snail", "cat", "kitten", "dog", "animal", "wildlife", "bird", "insect",
     "shell", "nature", "garden", "plant", "flower", "forest", "landscape",
     "living room", "interior", "house", "home", "furniture", "decor", "sofa",
     "fireplace", "candle", "lantern", "clock", "pendulum", "physics", "science",
-    "experiment", "road", "city", "traffic", "highway", "driving", "travel",
+    "experiment", "washing machine", "laundry", "dishwashing", "housework", "chore", "household appliance", "road", "city", "traffic", "highway", "driving", "travel",
     "sunrise", "sunset", "portrait", "model", "woman", "man", "people", "person",
     "human", "black background", "black", "night", "dark", "blue", "neon", "cartoon",
     "animation", "logo", "medical", "weapon", "firearm", "blood",
