@@ -37,7 +37,7 @@ jobs:
 
       - name: Search, download, cut and assemble 60 unique Pixabay clips
         env:
-          PIXABAY_API_KEY: \${{ secrets.PIXABAY_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: python tools/grandma_phone_storytime.py
 
       - name: Verify output and manifest
