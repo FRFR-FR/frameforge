@@ -69,11 +69,11 @@ def request_json(url: str) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < 3:
-                time.sleep(10 * (attempt + 1)); continue
+                time.sleep(5 * (attempt + 1)); continue
             detail=e.read(1200).decode("utf-8",errors="replace")
             raise RuntimeError(f"Pixabay API returned HTTP {e.code}: {detail}") from None
         except (urllib.error.URLError, TimeoutError):
@@ -115,7 +115,7 @@ def search_pixabay(key: str) -> list[dict]:
             seen.add(ident)
             candidates.append({"id":ident,"title":str(h.get("tags") or cat).replace(","," • "),"creator":str(h.get("user") or "Pixabay contributor"),"creator_id":str(h.get("user_id") or ""),"page_url":h["pageURL"],"license":"Pixabay Content License","license_url":LICENSE_URL,"category":cat,"query":q,"duration":float(h.get("duration") or 0),"width":int(v.get("width") or 0),"height":int(v.get("height") or 0),"download_url":v["url"]})
         print(f"Pixabay query '{query}': {len(ranked)} eligible; shortlisted {min(7,len(ranked))}",flush=True)
-        time.sleep(0.35)
+        time.sleep(1.0)
     return candidates
 def download(item: dict, idx: int) -> tuple[dict,Path]:
     dest=RAW/f"{idx:03d}_{item['id']}.mp4"; dest.parent.mkdir(parents=True,exist_ok=True)
