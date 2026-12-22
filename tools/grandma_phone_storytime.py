@@ -22,7 +22,6 @@ QUERIES = [
     ("woodturning lathe", "Woodturning and woodworking"),
     ("glass blowing molten glass", "Glass blowing and glass shaping"),
     ("pressure washer cleaning", "Pressure washing and surface cleaning"),
-    ("carpet washing cleaning", "Rug washing and deep cleaning"),
     ("fruit slicing knife", "Fruit slicing and food preparation"),
     ("vegetable chopping knife", "Vegetable chopping and precision cutting"),
     ("paint mixing swirling", "Paint mixing and liquid pigments"),
@@ -35,6 +34,7 @@ QUERIES = [
     ("bread slicing knife", "Bread slicing and cutting"),
     ("satisfying pressure washing", "Satisfying deep cleaning"),
     ("liquid paint mixing swirl", "Colorful liquid and paint mixing"),
+    ("satisfying window cleaning", "Satisfying window cleaning and squeegee"),
 ]
 # Each entry is a set of tag groups; every group must match at least one tag.
 REQUIRED = {
@@ -44,8 +44,7 @@ REQUIRED = {
     "pottery wheel throwing": (("pottery", "clay", "ceramic"), ("wheel", "throwing", "shaping", "smoothing")),
     "woodturning lathe": (("wood", "woodworking"), ("lathe", "turning", "sanding", "carpentry")),
     "glass blowing molten glass": (("glass",), ("blowing", "melting", "shaping", "grinding", "polishing")),
-    "pressure washer cleaning": (("pressure", "jet washer", "power washing"), ("washing", "cleaning", "spray")),
-    "carpet washing cleaning": (("rug", "carpet"), ("cleaning", "washing", "shampoo", "extraction")),
+    "pressure washer cleaning": (("pressure washer", "power washer"), ("washing", "cleaning", "jet", "spray")),
     "fruit slicing knife": (("fruit", "vegetable"), ("slicing", "cutting", "knife", "chopping")),
     "vegetable chopping knife": (("vegetable",), ("chopping", "slicing", "knife", "cutting")),
     "paint mixing swirling": (("paint", "ink", "pigment"), ("mixing", "swirl", "pouring", "splash")),
@@ -53,11 +52,12 @@ REQUIRED = {
     "metal polishing grinding": (("metal",), ("polishing", "grinding", "buffing", "sanding")),
     "wood sanding woodworking": (("wood", "woodworking"), ("sanding", "carpentry", "lathe", "turning")),
     "ceramic glazing pottery": (("ceramic", "pottery"), ("glazing", "glaze", "painting", "shaping")),
-    "coffee pouring latte art": (("coffee",), ("pouring", "latte art", "espresso")),
+    "coffee pouring latte art": (("coffee",), ("pouring", "latte art", "coffee stream")),
     "hydraulic press crushing": (("hydraulic",), ("press",), ("crushing", "squashing", "compression")),
     "bread slicing knife": (("bread",), ("carving", "cutting", "slicing", "knife")),
     "satisfying pressure washing": (("pressure", "cleaning", "washing"), ("jet", "scrubbing", "spraying", "power washing")),
     "liquid paint mixing swirl": (("liquid", "paint", "ink", "pigment"), ("mixing", "swirling", "pouring", "swirl")),
+    "satisfying window cleaning": (("window", "glass"), ("squeegee", "cleaning", "washing", "wiping")),
 }
 NEGATIVE = {
     "snail", "cat", "kitten", "dog", "animal", "wildlife", "bird", "insect",
