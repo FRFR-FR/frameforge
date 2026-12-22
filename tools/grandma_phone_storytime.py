@@ -31,10 +31,39 @@ QUERIES = [
     ("carpentry sanding", "Sanding and finishing wood"),
     ("ceramic glazing", "Ceramic glazing and craft"),
     ("coffee pouring", "Coffee pouring and latte art"),
+    ("hydraulic press", "Hydraulic press satisfying crushing"),
+    ("ice cutting", "Ice carving and cutting"),
+    ("satisfying cleaning", "Satisfying deep cleaning"),
+    ("liquid mixing", "Colorful liquid and paint mixing"),
 ]
+REQUIRED = {
+    "kinetic sand": ("sand", "kinetic"),
+    "soap cutting": ("soap",),
+    "slime satisfying": ("slime",),
+    "pottery wheel": ("pottery", "clay", "ceramic"),
+    "woodworking lathe": ("wood", "lathe", "woodworking"),
+    "glass blowing": ("glass",),
+    "pressure washing": ("pressure", "cleaning", "washing"),
+    "rug cleaning": ("rug", "carpet", "cleaning"),
+    "fruit slicing": ("fruit", "slicing"),
+    "vegetable chopping": ("vegetable", "chopping", "cutting", "food"),
+    "paint mixing": ("paint", "ink", "pigment"),
+    "car detailing": ("car", "detailing", "polishing", "washing"),
+    "metal polishing": ("metal", "polishing", "grinding"),
+    "carpentry sanding": ("wood", "sanding", "carpentry"),
+    "ceramic glazing": ("ceramic", "glaze", "pottery"),
+    "coffee pouring": ("coffee", "latte", "espresso"),
+    "hydraulic press": ("hydraulic", "press"),
+    "ice cutting": ("ice", "carving", "cutting"),
+    "satisfying cleaning": ("cleaning", "washing", "pressure"),
+    "liquid mixing": ("liquid", "mixing", "paint", "ink"),
+}
 NEGATIVE = {
     "underwater", "ocean", "sea", "deep sea", "night", "dark", "blue", "neon",
-    "firearm", "weapon", "blood", "medical", "logo", "animation", "cartoon",
+    "black background", "firearm", "weapon", "blood", "medical", "logo",
+    "animation", "cartoon", "woman", "man", "portrait", "model", "face",
+    "people", "person", "human", "city", "traffic", "highway", "landscape",
+    "sunrise", "sunset", "road", "travel",
 }
 def request_json(url: str) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
@@ -69,6 +98,8 @@ def search_pixabay(key: str) -> list[dict]:
             page=str(h.get("pageURL") or "")
             if not ident or ident in seen or not page.startswith("https://pixabay.com/videos/"): continue
             if any(n in tags for n in NEGATIVE): continue
+            if category != "car detailing" and any(n in tags for n in ("car", "vehicle", "automobile", "driving")): continue
+            if not any(term in tags for term in REQUIRED[query]): continue
             duration=float(h.get("duration") or 0)
             variants=h.get("videos") or {}
             v=variants.get("large") or variants.get("medium")
@@ -116,27 +147,27 @@ def main():
     ROOT.mkdir(parents=True,exist_ok=True); RAW.mkdir(parents=True,exist_ok=True); CUTS.mkdir(parents=True,exist_ok=True)
     candidates=search_pixabay(key)
     if len(candidates)<TARGET: raise RuntimeError(f"Only {len(candidates)} unique eligible Pixabay videos found; need {TARGET}. No duplicate footage will be substituted.")
-    # Keep at most 5 clips per query category for broad visual variety.
+    # Keep a broad reserve so oversized or unavailable downloads can be replaced without reusing footage.
     chosen=[]; counts={}
     for c in candidates:
         if counts.get(c["category"],0)>=5: continue
         chosen.append(c); counts[c["category"]]=counts.get(c["category"],0)+1
-        if len(chosen)==TARGET: break
     if len(chosen)<TARGET:
         for c in candidates:
             if c not in chosen: chosen.append(c)
-            if len(chosen)==TARGET: break
-    downloaded=[]; errors=[]
-    # Download sequentially to avoid hammering the stock CDN.
-    for i,item in enumerate(chosen,1):
+    downloaded=[]; errors=[]; attempt=0
+    # Download sequentially, stopping only after 60 different assets pass technical QA.
+    for item in chosen:
+        if len(downloaded)>=TARGET: break
+        attempt+=1
         try:
-            got,src=download(item,i); downloaded.append((got,src))
-            print(f"Downloaded {i}/{TARGET}: {got['title']} ({got['technical']['width']}x{got['technical']['height']})",flush=True)
+            got,src=download(item,attempt); downloaded.append((got,src))
+            print(f"Downloaded {len(downloaded)}/{TARGET}: {got['title']} ({got['technical']['width']}x{got['technical']['height']})",flush=True)
         except Exception as e:
             errors.append({"id":item["id"],"reason":str(e)})
             print(f"Rejected {item['id']}: {e}",flush=True)
     if len(downloaded)<TARGET:
-        raise RuntimeError(f"Only {len(downloaded)} of {TARGET} clips passed download QA. Refusing to repeat footage.")
+        raise RuntimeError(f"Only {len(downloaded)} of {TARGET} clips passed download QA after trying {attempt} unique candidates. Refusing to repeat footage.")
     # The ordered 60-shot timeline is 120 seconds exactly, one source per shot.
     timeline=[]
     for i,(item,src) in enumerate(downloaded[:TARGET]):
