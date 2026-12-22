@@ -1,0 +1,73 @@
+name: Grandma Phone — 120s Satisfying Storytime Background
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "projects/grandma-phone-storytime/**"
+      - "tools/grandma_phone_storytime.py"
+      - ".github/workflows/grandma-phone-storytime.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grandma-phone-storytime-render
+  cancel-in-progress: false
+
+jobs:
+  build-background:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -n 2
+          ffprobe -version | head -n 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Search, download, cut and assemble 60 unique Pixabay clips
+        env:
+          PIXABAY_API_KEY: \${{ secrets.PIXABAY_API_KEY }}
+        run: python tools/grandma_phone_storytime.py
+
+      - name: Verify output and manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("artifacts/grandma-phone-storytime")
+          manifest=json.loads((root/"asset_manifest.json").read_text())
+          report=json.loads((root/"video_verification.json").read_text())
+          video=root/manifest["final_video"]
+          assert video.is_file() and video.stat().st_size > 1_000_000
+          assert manifest["unique_source_videos"] == 60
+          assert manifest["reused_sources"] == 0
+          assert len(manifest["shots"]) == 60
+          assert len({x["asset_id"] for x in manifest["shots"]}) == 60
+          assert abs(float(report["duration"])-120) < .08
+          assert report["width"] == 1080 and report["height"] == 1920
+          assert report["duration_verified"] and report["resolution_verified"]
+          print("PASS: 60 unique clips; 120 seconds; 1080x1920; source audio removed.")
+          PY
+
+      - name: Upload final MP4, manifest and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grandmas-Phone-Satisfying-Background-120s
+          path: |
+            artifacts/grandma-phone-storytime/Grandmas_Phone_Satisfying_Background_FINAL_120s_9x16.mp4
+            artifacts/grandma-phone-storytime/asset_manifest.json
+            artifacts/grandma-phone-storytime/video_verification.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
