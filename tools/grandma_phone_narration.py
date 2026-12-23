@@ -12,7 +12,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 text = (ROOT / "grandma_phone_storytime.txt").read_text(encoding="utf-8").strip()
 pipeline = KPipeline(lang_code="a")
 parts = []
-for _gs, _ps, audio in pipeline(text, voice="am_adam", speed=1.06, split_pattern=r"(?<=[.!?])\\s+"):
+for _gs, _ps, audio in pipeline(text, voice="am_adam", speed=1.06, split_pattern=r"(?<=[.!?])\s+"):
     if audio is not None:
         arr = np.asarray(audio, dtype=np.float32).reshape(-1)
         if arr.size:
