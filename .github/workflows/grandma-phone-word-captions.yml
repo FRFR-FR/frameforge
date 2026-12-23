@@ -1,0 +1,70 @@
+name: Grandma Phone Word-Level Reddit Captions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/grandma_phone_word_captions.py"
+      - ".github/workflows/grandma-phone-word-captions.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  align-and-caption:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Download the complete narration artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Grandma-Phone-Reddit-Storytime-Narration
+          repository: FRFR-FR/frameforge
+          run-id: 51247765103
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: work
+
+      - name: Verify narration files
+        run: |
+          test -s work/grandma_phone_narration.mp3
+          test -s work/narration_metadata.json
+          cat work/narration_metadata.json
+          ffprobe -v error -show_entries format=duration -of default=nw=1 work/grandma_phone_narration.mp3
+
+      - name: Install word alignment dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install whisperx
+
+      - name: Generate word-aligned Reddit storytime captions
+        run: python tools/grandma_phone_word_captions.py
+
+      - name: Validate caption outputs
+        run: |
+          test -s artifacts/grandma-phone-captions/Grandmas_Phone_Reddit_Storytime_Progressive.srt
+          test -s artifacts/grandma-phone-captions/Grandmas_Phone_Reddit_Storytime_Karaoke.ass
+          test -s artifacts/grandma-phone-captions/word_timing.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("artifacts/grandma-phone-captions")
+          r=json.loads((p/"caption_verification.json").read_text())
+          assert r["aligned_words"] > 250, r
+          assert r["audio_duration_seconds"] > 75, r
+          print("PASS:", json.dumps(r))
+          PY
+
+      - name: Upload CapCut-ready captions
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grandmas-Phone-Reddit-Storytime-Captions
+          path: artifacts/grandma-phone-captions/
+          if-no-files-found: error
+          retention-days: 30
