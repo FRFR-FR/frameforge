@@ -1,0 +1,111 @@
+name: Nestle documentary images 2
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/nestle-images-2.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Fetch images
+        run: |
+          cat > /tmp/f2.py <<'PYEOF'
+          import json,os,re,time,urllib.parse,urllib.request,io
+          from PIL import Image,ImageDraw
+          Q="""henri|Henri Nestlé;Heinrich Nestle 1814
+          farine|Farine lactée Nestlé;Kindermehl Nestlé
+          old_ad2|Nestlé advertisement 1890s;Nestlé's food trade card;Nestle Kindermehl Reklame
+          hq|Nestlé Vevey siège;Nestlé headquarters building
+          vevey|Vevey 1900;Vevey carte postale
+          kitkat|Kit Kat wrapper
+          bottle|baby bottle feeding;infant bottle feeding
+          powder|powdered infant formula;baby milk powder tin
+          maternity|maternity ward Africa;maternity hospital 1950s
+          nurse|nurse feeding baby bottle;nurse mother baby 1950s
+          mother|African mother and baby;mother infant village
+          water|fetching water river Africa;collecting dirty water
+          fire|cooking pot open fire Africa
+          clinic|weighing baby clinic;malnutrition child clinic
+          cicely|Cicely Williams;Cicely Delphine Williams
+          singapore|Singapore 1939;Singapore 1930s street
+          bern|Amthaus Bern;Bern Altstadt 1970s
+          minneapolis|Minneapolis 1977;Minneapolis skyline 1970s
+          kennedy|Ted Kennedy 1970s;Edward M. Kennedy portrait
+          capitol|United States Capitol 1970s;US Capitol building
+          hearing|Senate committee hearing 1970s;Russell Senate caucus room hearing
+          assembly|World Health Assembly Geneva;Palais des Nations assembly hall
+          unicef|UNICEF mothers infants
+          cerelac|Cerelac;Nestum
+          nido|Nido milk powder
+          shop|grocery shop India;supermarket baby food shelf
+          bacillus|Bacillus cereus
+          nunspeet|Nunspeet Nestlé;Nunspeet fabriek
+          microscope|laboratory technician microscope food testing"""
+          OUT='image-library/nestle'
+          mp=f'{OUT}/manifest.json'; man=json.load(open(mp))
+          seen={m['source'] for m in man}
+          UA={'User-Agent':'FrameForgeImageBot/2.0 (https://github.com/FRFR-FR/Frameforge)'}
+          def get(url):
+              for i in range(6):
+                  try:
+                      time.sleep(3)
+                      return urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=60).read()
+                  except Exception as e:
+                      print('retry',url[:90],e); time.sleep(20*(i+1))
+          def clean(s): return re.sub('<[^>]+>','',s or '').strip()[:200]
+          def commons(q):
+              p=dict(action='query',format='json',generator='search',gsrsearch=q,gsrnamespace=6,gsrlimit=20,prop='imageinfo',iiprop='url|extmetadata|size|mime',iiurlwidth=1280)
+              raw=get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(p))
+              if not raw: return
+              for pg in sorted(json.loads(raw).get('query',{}).get('pages',{}).values(),key=lambda x:x['index']):
+                  ii=pg['imageinfo'][0]; md=ii.get('extmetadata',{})
+                  lic=md.get('LicenseShortName',{}).get('value','')
+                  if not ii.get('mime','').startswith('image') or not re.match(r'(CC0|CC BY|Public domain|PD)',lic,re.I) or re.search('NC|ND',lic): continue
+                  yield dict(url=ii.get('thumburl') or ii['url'],title=pg['title'],author=clean(md.get('Artist',{}).get('value')),license=lic,source=ii['descriptionurl'],shows=clean(md.get('ImageDescription',{}).get('value')))
+          def openverse(q):
+              raw=get('https://api.openverse.org/v1/images/?'+urllib.parse.urlencode(dict(q=q,license='cc0,pdm,by,by-sa',page_size=10)))
+              if not raw: return
+              for r in json.loads(raw).get('results',[]):
+                  yield dict(url=r['url'],title=r.get('title') or '',author=r.get('creator') or '',license=r['license'],source=r.get('foreign_landing_url') or r['url'],shows=r.get('title') or '')
+          new=[]
+          for line in Q.splitlines():
+              key,qs=line.split('|'); n=0
+              for fn in (commons,openverse):
+                  for q in qs.split(';'):
+                      if n>=5: break
+                      for c in fn(q):
+                          if n>=5: break
+                          if c['source'] in seen: continue
+                          seen.add(c['source'])
+                          data=get(c.pop('url'))
+                          if not data: continue
+                          try: im=Image.open(io.BytesIO(data)).convert('RGB')
+                          except Exception: continue
+                          if im.width<300: continue
+                          im.thumbnail((1280,1280)); n+=1
+                          f=f'v2_{key}_{n}.jpg'; im.save(f'{OUT}/{f}',quality=85)
+                          e=dict(file=f,query=q,**c); man.append(e); new.append(e)
+              print(key,n,flush=True)
+              json.dump(man,open(mp,'w'),indent=1,ensure_ascii=False)
+          for s in range(0,len(new),24):
+              sheet=Image.new('RGB',(1280,6*235),'white'); d=ImageDraw.Draw(sheet)
+              for i,m in enumerate(new[s:s+24]):
+                  t=Image.open(f"{OUT}/{m['file']}"); t.thumbnail((310,210))
+                  x,y=(i%4)*320,(i//4)*235; sheet.paste(t,(x+5,y+5)); d.text((x+5,y+218),m['file'],fill='black')
+              sheet.save(f'{OUT}/_v2_sheet_{s//24+1:02d}.jpg',quality=80)
+          print(len(new),'new images')
+          PYEOF
+          python /tmp/f2.py
+      - name: Commit library
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add image-library
+          git commit -m "Add more Nestle images" || exit 0
+          git pull --rebase
+          git push
