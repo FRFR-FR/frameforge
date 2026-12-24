@@ -1,0 +1,74 @@
+name: Lightbulb Doc - Fetch Assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download clips and images
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          cat > fetch.py <<'PY'
+          import json, os, time, urllib.parse, urllib.request
+          KEY = os.environ["PIXABAY_API_KEY"]
+          UA = {"User-Agent": "FrameForge-doc/1.0 (github.com/FRFR-FR/Frameforge)"}
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+                  return r.read()
+          os.makedirs("assets/clips"); os.makedirs("assets/images")
+          queries = ["light bulb filament", "light bulb turning on", "light bulb broken",
+                     "light bulb factory", "city lights night", "factory assembly line",
+                     "business meeting handshake", "counting money", "christmas lights",
+                     "hourglass", "landfill waste", "smartphone broken screen",
+                     "vintage film projector", "led bulb"]
+          manifest, used = [], set()
+          for q in queries:
+              url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode(
+                  {"key": KEY, "q": q, "per_page": 15, "safesearch": "true"})
+              try:
+                  hits = json.loads(get(url))["hits"]
+              except Exception as e:
+                  print("search failed:", q, type(e).__name__); continue
+              taken = 0
+              for h in hits:
+                  if h["id"] in used: continue
+                  ok = [v for v in h["videos"].values()
+                        if v.get("url") and max(v["width"], v["height"]) <= 1280]
+                  if not ok: continue
+                  v = max(ok, key=lambda x: x["width"] * x["height"])
+                  name = f"{q.replace(' ', '_')}_{h['id']}.mp4"
+                  try: data = get(v["url"])
+                  except Exception as e:
+                      print("download failed:", name, type(e).__name__); continue
+                  open("assets/clips/" + name, "wb").write(data)
+                  used.add(h["id"]); taken += 1
+                  manifest.append({"file": name, "page": h["pageURL"], "author": h["user"],
+                                   "width": v["width"], "height": v["height"],
+                                   "mb": round(len(data) / 1e6, 2)})
+                  if taken == 2: break
+          images = ["Livermore_Centennial_Light_Bulb.jpg",
+                    "Centennial-Light-Bulb-pendant-light-in-Livermore-CA-2016.jpg",
+                    "Phoebus_Cartel_structure_chart.gif", "Osram_1925.JPG", "1927-Osram.jpg",
+                    "Gloeilampenfabriek_Philips_-_Philips_Light_Bulb_Factory_(5709688790).jpg"]
+          for n in images:
+              try:
+                  data = get("https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(n))
+                  open("assets/images/" + n, "wb").write(data); time.sleep(2)
+              except Exception as e:
+                  print("image failed:", n, type(e).__name__)
+          json.dump(manifest, open("assets/manifest.json", "w"), indent=2)
+          assert manifest, "No clips downloaded - check the PIXABAY_API_KEY secret"
+          PY
+          python3 fetch.py
+          zip -r -q lightbulb-assets.zip assets
+          ls -lh lightbulb-assets.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "lightbulb-assets-${{ github.run_number }}" lightbulb-assets.zip \
+            --repo "${{ github.repository }}" --title "Lightbulb doc assets" --notes "Temporary. Delete after download."
