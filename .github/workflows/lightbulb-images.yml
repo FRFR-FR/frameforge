@@ -1,0 +1,99 @@
+name: Lightbulb Doc - Images Only
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/lightbulb-images.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Download images
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          cat > fetch.py <<'PY'
+          import json, os, re, time, urllib.parse, urllib.request, urllib.error
+          KEY = os.environ.get("PIXABAY_API_KEY", "")
+          UA = {"User-Agent": "FrameForge-doc/1.0 (https://github.com/FRFR-FR/Frameforge)"}
+          def get(url):
+              for attempt in range(5):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                          data = r.read()
+                      time.sleep(1.5)
+                      return data
+                  except urllib.error.HTTPError as e:
+                      if e.code not in (429, 500, 502, 503): raise
+                      time.sleep(15 * (attempt + 1))
+              raise RuntimeError("gave up")
+          os.makedirs("assets/images")
+          manifest, used = [], set()
+          def save(topic, ident, url, meta):
+              name = f"{topic}__{len(manifest):03d}.{url.split('?')[0].rsplit('.', 1)[-1].lower()}"
+              try: data = get(url)
+              except Exception as e:
+                  print("failed:", ident, e); return False
+              open("assets/images/" + name, "wb").write(data)
+              used.add(ident); manifest.append({"file": name, **meta})
+              return True
+          commons = {
+            "centennial": "Livermore Centennial Light", "edison": "Thomas Edison portrait",
+            "edisonlab": "Menlo Park Edison laboratory", "swan": "Joseph Swan portrait",
+            "earlybulb": "carbon filament lamp antique", "tungsten": "tungsten filament lamp 1920s",
+            "osram": "Osram 1920s", "osramad": "Osram advertisement poster",
+            "philips": "Philips gloeilampen fabriek", "antonphilips": "Anton Philips portrait",
+            "ge": "General Electric lamp works", "mazda": "Mazda lamps advertisement",
+            "swope": "Gerard Swope portrait", "workers": "incandescent lamp factory women workers",
+            "testing": "lamp testing laboratory photometer", "geneva": "Geneva 1920s photograph",
+            "tokyo": "Tokyo Electric lamp", "tungsram": "Tungsram lamp",
+            "street": "1920s city street night lights", "newspaper": "1920s electric light advertisement newspaper",
+            "war": "1940s factory war production", "patent": "incandescent lamp patent drawing"}
+          for topic, q in commons.items():
+              api = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
+                  "action": "query", "format": "json", "generator": "search",
+                  "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 15,
+                  "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 1920})
+              try: pages = json.loads(get(api)).get("query", {}).get("pages", {})
+              except Exception as e:
+                  print("search failed:", q, e); continue
+              taken = 0
+              for p in sorted(pages.values(), key=lambda p: p.get("index", 99)):
+                  i = p["imageinfo"][0]; m = i.get("extmetadata", {})
+                  val = lambda k: re.sub("<[^>]+>", "", str(m.get(k, {}).get("value", ""))).strip()
+                  lic = val("LicenseShortName")
+                  if p["title"] in used or i["width"] < 500: continue
+                  if not re.match(r"(?i)(public domain|pd|cc0|cc by(-sa)? |no restrictions)", lic): continue
+                  if save(topic, p["title"], i.get("thumburl") or i["url"],
+                          {"title": p["title"], "author": val("Artist"), "license": lic,
+                           "date": val("DateTimeOriginal"), "page": i["descriptionurl"]}): taken += 1
+                  if taken == 5: break
+          pixabay = {"paper": "crumpled paper texture", "oldpaper": "old paper texture",
+                     "bulb": "vintage light bulb", "money": "old banknotes coins",
+                     "handshake": "handshake black and white", "stamp": "rubber stamp",
+                     "map": "old world map", "waste": "electronic waste"}
+          for topic, q in pixabay.items():
+              if not KEY: break
+              url = "https://pixabay.com/api/?" + urllib.parse.urlencode(
+                  {"key": KEY, "q": q, "per_page": 12, "safesearch": "true", "image_type": "photo"})
+              try: hits = json.loads(get(url))["hits"]
+              except Exception as e:
+                  print("search failed:", q, type(e).__name__); continue
+              for h in hits[:6 if "paper" in topic else 4]:
+                  save(topic, str(h["id"]), h["largeImageURL"],
+                       {"author": h["user"], "license": "Pixabay", "page": h["pageURL"]})
+          json.dump(manifest, open("assets/manifest.json", "w"), indent=2)
+          print("images:", len(manifest))
+          assert len(manifest) >= 40, "Too few images - check the log above"
+          PY
+          python3 fetch.py
+          zip -r -q lightbulb-images.zip assets
+          ls -lh lightbulb-images.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "lightbulb-images-${{ github.run_number }}" lightbulb-images.zip \
+            --repo "${{ github.repository }}" --title "Lightbulb doc images" --notes "Temporary. Delete after download."
