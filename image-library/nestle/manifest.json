@@ -646,5 +646,41 @@
   "license": "CC BY 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Vevey,_Quaianlage_am_Genfersee,_mit_Geb%C3%A4ude_der_Nestl%C3%A9-Hauptverwaltung,_im_Hintergrund_die_Weinberge.jpg",
   "shows": "Vevey, Quaianlage am Genfersee, mit Gebäude der Nestlé-Hauptverwaltung, im Hintergrund die Weinberge"
+ },
+ {
+  "file": "v4_s02_0.jpg",
+  "query": "World Health Organization 1981",
+  "title": "File:World map of Fat consumption 1979-1981.svg",
+  "author": "Lokal_Profil",
+  "license": "CC BY-SA 2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:World_map_of_Fat_consumption_1979-1981.svg",
+  "shows": "Map of Fat consumption (g/person/day) per country in 1979-1981. World average was 59 g/person/day."
+ },
+ {
+  "file": "v4_s02_1.jpg",
+  "query": "World Health Organization 1981",
+  "title": "File:World map of Energy consumption 1979-1981.svg",
+  "author": "Lokal_Profil",
+  "license": "CC BY-SA 2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:World_map_of_Energy_consumption_1979-1981.svg",
+  "shows": "Map of energy consumption (kcal/person/day) per country in 1979-1981. World average was 2550 kcal/person/day."
+ },
+ {
+  "file": "v4_s02_2.jpg",
+  "query": "World Health Organization 1981",
+  "title": "File:World map of Protein consumption 1979-1981.svg",
+  "author": "Lokal_Profil",
+  "license": "CC BY-SA 2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:World_map_of_Protein_consumption_1979-1981.svg",
+  "shows": "Map of Protein consumption (g/person/day) per country in 1979-1981. World average was 67 g/person/day."
+ },
+ {
+  "file": "v4_s02_3.jpg",
+  "query": "World Health Organization 1981",
+  "title": "File:Dr. Hafdan Mahler, World Health Organization and Peter Bourne - DPLA - dba4c31cddfdea44995466cae20025f0.jpg",
+  "author": "President (1977-1981 : Carter). White House Staff Photographers. 1/20/1977-1/20/1981",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Dr._Hafdan_Mahler,_World_Health_Organization_and_Peter_Bourne_-_DPLA_-_dba4c31cddfdea44995466cae20025f0.jpg",
+  "shows": ""
  }
 ]
