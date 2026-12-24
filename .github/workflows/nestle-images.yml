@@ -1,0 +1,120 @@
+name: Nestle documentary images
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/nestle-images.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Write scripts
+        run: |
+          cat > /tmp/s.py <<'PYEOF'
+          # (id, commons search query)
+          Q="""nestle_logo|Nestlé logo
+          nestle_hq|Nestlé headquarters Vevey
+          vevey|Vevey old photograph
+          henri|Henri Nestlé portrait
+          farine|Nestlé farine lactée
+          old_ad|Nestlé advertisement baby
+          old_tin|Nestlé tin vintage
+          poster|Nestlé poster 1900
+          factory|Nestlé factory historical
+          kitkat|KitKat chocolate bar
+          nescafe|Nescafé jar
+          products|Nestlé products supermarket shelf
+          shares|Nestlé share certificate
+          bottle|baby bottle feeding infant
+          powder|infant formula powder scoop
+          tins|infant formula tins shelf
+          breastfeed|mother breastfeeding Africa
+          mother_child|mother and baby village Africa
+          maternity|maternity ward Africa hospital
+          nurse|nurse with mother and baby 1950s
+          water_river|collecting water from river jerrycan
+          water_dirty|contaminated drinking water
+          boil|cooking over open fire pot Africa
+          malnut_clinic|child weighing clinic Africa
+          cicely|Cicely Williams doctor
+          singapore|Singapore 1939 street
+          bern|Bern Amtshaus court building
+          bern_city|Bern 1970s
+          boycott|Nestlé boycott
+          protest|Nestlé protest demonstration
+          minneapolis|Minneapolis 1970s downtown
+          kennedy|Senator Edward Kennedy 1970s
+          capitol|United States Capitol 1978
+          senate_room|United States Senate hearing room 1970s
+          who_hq|World Health Organization headquarters Geneva
+          who_assembly|World Health Assembly hall
+          unicef|UNICEF infant feeding
+          cerelac|Cerelac
+          nido|Nestlé Nido milk
+          sugar|sugar cubes
+          nigeria_market|market stall Nigeria food
+          india_shop|grocery shop India shelves
+          lab|food safety laboratory testing
+          bacillus|Bacillus cereus micrograph
+          nunspeet|Nestlé Nunspeet
+          shelf_empty|empty supermarket shelf baby food"""
+          PYEOF
+          cat > /tmp/fetch.py <<'PYEOF'
+          import json,os,re,time,urllib.parse,urllib.request,io
+          from PIL import Image,ImageDraw
+          exec(open('/tmp/s.py').read())
+          OUT='image-library/nestle'; os.makedirs(OUT,exist_ok=True)
+          UA={'User-Agent':'FrameForgeImageBot/1.0 (https://github.com/FRFR-FR/Frameforge)'}
+          def get(url):
+              for i in range(5):
+                  try:
+                      time.sleep(1.5)
+                      return urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=60).read()
+                  except Exception as e:
+                      print('retry',e); time.sleep(10*(i+1))
+          def clean(s): return re.sub('<[^>]+>','',s or '').strip()[:200]
+          man=[];seen=set()
+          for line in Q.splitlines():
+              key,q=line.split('|')
+              p=dict(action='query',format='json',generator='search',gsrsearch=q+' filetype:bitmap',gsrnamespace=6,gsrlimit=15,prop='imageinfo',iiprop='url|extmetadata|size|mime',iiurlwidth=1280)
+              raw=get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(p))
+              if not raw: continue
+              pages=sorted(json.loads(raw).get('query',{}).get('pages',{}).values(),key=lambda x:x['index'])
+              n=0
+              for pg in pages:
+                  if n==4: break
+                  ii=pg['imageinfo'][0]; md=ii.get('extmetadata',{})
+                  lic=md.get('LicenseShortName',{}).get('value','')
+                  if not re.match(r'(CC0|CC BY|Public domain|PD)',lic,re.I) or re.search('NC|ND',lic): continue
+                  if pg['title'] in seen or ii.get('width',0)<400: continue
+                  data=get(ii.get('thumburl') or ii['url'])
+                  if not data: continue
+                  try: im=Image.open(io.BytesIO(data)).convert('RGB')
+                  except Exception: continue
+                  im.thumbnail((1280,1280)); n+=1; seen.add(pg['title'])
+                  f=f'{key}_{n}.jpg'; im.save(f'{OUT}/{f}',quality=85)
+                  man.append(dict(file=f,query=q,title=pg['title'],author=clean(md.get('Artist',{}).get('value')),license=lic,source=ii['descriptionurl'],shows=clean(md.get('ImageDescription',{}).get('value'))))
+              print(key,n)
+          json.dump(man,open(f'{OUT}/manifest.json','w'),indent=1,ensure_ascii=False)
+          for s in range(0,len(man),24):
+              sheet=Image.new('RGB',(1280,6*235),'white'); d=ImageDraw.Draw(sheet)
+              for i,m in enumerate(man[s:s+24]):
+                  t=Image.open(f"{OUT}/{m['file']}"); t.thumbnail((310,210))
+                  x,y=(i%4)*320,(i//4)*235; sheet.paste(t,(x+5,y+5)); d.text((x+5,y+218),m['file'],fill='black')
+              sheet.save(f'{OUT}/_sheet_{s//24+1:02d}.jpg',quality=80)
+          print(len(man),'images')
+          PYEOF
+      - name: Fetch images
+        run: python /tmp/fetch.py
+      - name: Commit library
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add image-library
+          git commit -m "Add Nestle documentary images" || exit 0
+          git pull --rebase
+          git push
