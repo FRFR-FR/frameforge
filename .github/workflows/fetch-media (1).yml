@@ -1,0 +1,234 @@
+name: fetch-media
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fetch-media.yml']
+permissions:
+  contents: write
+concurrency: fetch-media
+env:
+  TAG: media-library
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: gh release view $TAG -R $GITHUB_REPOSITORY || gh release create $TAG -R $GITHUB_REPOSITORY --title "Media library" --notes "Images and videos with licence manifests"
+  fetch:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        topic: [quaker, jnj, dupont, chocolate, chiquita, ibm, tobacco, congo]
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests pillow
+      - name: Fetch
+        env:
+          TOPIC: ${{ matrix.topic }}
+          GH_TOKEN: ${{ github.token }}
+          PIXABAY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS: ${{ secrets.PEXELS_API_KEY }}
+          EUROPEANA: ${{ secrets.EUROPEANA_API_KEY }}
+          SMITHSONIAN: ${{ secrets.SMITHSONIAN_API_KEY }}
+        run: |
+          cat > fetch.py <<'PY'
+          import os, io, csv, time, hashlib, zipfile, subprocess, requests
+          from PIL import Image
+          T=os.environ["TOPIC"]; REPO=os.environ["GITHUB_REPOSITORY"]; TAG=os.environ["TAG"]
+          MAX_ITEMS=2500; MAX_VIDEOS=200; VMAX=60*1024*1024; DEADLINE=time.time()+300*60
+          Q={
+          "quaker":"Fernald State School|Quaker Oats|Quaker Oats advertisement|oatmeal bowl|Massachusetts Institute of Technology 1950s|Geiger counter|radioactive tracer laboratory|1950s orphanage boys|school dormitory 1950s|Fenway Park 1950s|1950s breakfast|oat field|cereal factory|Atomic Energy Commission|1940s classroom|milk bottles 1950s|institution building Massachusetts|laboratory scientist 1950s",
+          "jnj":"Holmesburg Prison|Johnson and Johnson|baby powder|talc mine|talc mineral|asbestos fibres|asbestos mine|prison cell block|prison corridor|Philadelphia 1960s|University of Pennsylvania|syringe vintage|dermatology laboratory|courtroom|mother and baby 1950s|New Brunswick New Jersey|abandoned prison|microscope asbestos",
+          "dupont":"DuPont|DuPont Washington Works|Parkersburg West Virginia|Teflon|frying pan nonstick|Ohio River|chemical plant smokestack|industrial waste landfill|cattle herd creek|dead cattle farm field|West Virginia farm|tap water glass|water treatment plant|PFOA|Environmental Protection Agency|factory workers chemical|polluted stream|blood sample laboratory",
+          "chocolate":"cocoa farm Ivory Coast|cocoa harvest Ghana|cocoa pods|cocoa beans drying|machete farm|child labour agriculture|Abidjan port|Mali village|cocoa sacks|chocolate factory|Hershey Pennsylvania|Mars chocolate|Nestle headquarters|chocolate bars|Halloween candy|US Supreme Court|cocoa plantation|West Africa rural road",
+          "chiquita":"Chiquita|United Fruit Company|banana plantation Colombia|banana workers|Uraba Colombia|Apartado Antioquia|Santa Marta banana|AUC paramilitary Colombia|Colombia conflict|banana boxes port|cargo ship bananas|Colombia memorial victims|Department of Justice building|Carlos Castano Colombia|banana packing plant|Colombian village|federal courthouse Florida|banana bunch",
+          "ibm":"IBM punched card|Hollerith machine|Dehomag|punch card sorter|tabulating machine|Thomas J. Watson|census 1933 Germany|Berlin 1933|Nazi Germany rally 1937|Deutsche Reichsbahn|Holocaust memorial|Auschwitz railway tracks|Holocaust archive records|IBM 1930s|office clerks 1930s|concentration camp records|New York 1937|card index archive",
+          "tobacco":"cigarette advertisement 1950s|tobacco factory|tobacco field harvest|cigarette production machine|smoking 1950s|Plaza Hotel New York|Philip Morris|R. J. Reynolds|Brown and Williamson|Congress hearing 1994|lung cancer x-ray|hospital ward lung|ashtray cigarettes|cigarette smoke|tobacco warehouse|Surgeon General report 1964|newspaper printing press 1950s|anti smoking campaign",
+          "congo":"coltan mine Congo|artisanal mining Congo|cassiterite|wolframite|tantalum|gold mining Kivu|Goma|North Kivu displaced|MONUSCO|Rubaya mine|armed group Congo|Kigali Rwanda|smartphone circuit board|Apple Store|iPhone assembly|electronics recycling|smelter furnace|Democratic Republic of the Congo village"}[T].split("|")
+          S=requests.Session(); S.headers["User-Agent"]=f"media-library/1.0 (https://github.com/{REPO})"
+          def get(url,wait=1.0,**kw):
+              for i in range(4):
+                  try:
+                      r=S.get(url,timeout=60,**kw); time.sleep(wait)
+                      if r.status_code==429 or r.status_code>=500:
+                          h=r.headers.get("Retry-After",""); time.sleep(min(int(h) if h.isdigit() else 20*(i+1),120)); continue
+                      return r if r.ok else None
+                  except requests.RequestException: time.sleep(10)
+              return None
+          def js(url,wait=1.0,**kw):
+              r=get(url,wait,**kw)
+              try: return r.json() if r else {}
+              except ValueError: return {}
+
+          # each source yields (kind, url, page, licence, author, title)
+          def commons(q,p,kind):
+              prop="videoinfo" if kind=="video" else "imageinfo"; k="vi" if kind=="video" else "ii"
+              par={"action":"query","format":"json","generator":"search","gsrnamespace":6,"gsrlimit":50,"gsroffset":p*50,
+                   "gsrsearch":f"filetype:{'video' if kind=='video' else 'bitmap'} {q}","prop":prop,
+                   k+"prop":"url|extmetadata|size"+("|derivatives" if kind=="video" else "")}
+              if kind=="image": par["iiurlwidth"]=1280
+              d=js("https://commons.wikimedia.org/w/api.php",params=par)
+              for pg in d.get("query",{}).get("pages",{}).values():
+                  i=(pg.get(prop) or [{}])[0]; m=i.get("extmetadata",{})
+                  lic=m.get("LicenseShortName",{}).get("value",""); l=lic.lower()
+                  if "nc" in l.split("-") or "nd" in l.split("-") or not any(x in l for x in ("public domain","cc0","cc by","pd")): continue
+                  if kind=="video":
+                      ds=[x for x in i.get("derivatives",[]) if 200<=int(x.get("height") or 0)<=720]
+                      url=max(ds,key=lambda x:int(x["height"]))["src"] if ds else i.get("url")
+                  else: url=i.get("thumburl") or i.get("url")
+                  yield kind,url,i.get("descriptionurl"),lic,m.get("Artist",{}).get("value",""),pg.get("title","")
+          def openverse(q,p):
+              if p>=3: return
+              d=js("https://api.openverse.org/v1/images/",3.5,params={"q":q,"page":p+1,"page_size":20,"license_type":"commercial,modification"})
+              for x in d.get("results",[]):
+                  yield "image",x.get("url"),x.get("foreign_landing_url"),x.get("license"),x.get("creator"),x.get("title")
+          def loc(q,p):
+              if p>=2: return
+              d=js("https://www.loc.gov/photos/",6,params={"q":q,"fo":"json","c":100,"sp":p+1})
+              for x in d.get("results",[]):
+                  u=x.get("image_url") or []
+                  if u: yield "image",("https:"+u[-1] if u[-1].startswith("//") else u[-1]).split("#")[0],x.get("id"),"LOC: CHECK RIGHTS","",x.get("title")
+          def wellcome(q,p):
+              d=js("https://api.wellcomecollection.org/catalogue/v2/images",params={"query":q,"pageSize":100,"page":p+1,"locations.license":"pdm,cc0,cc-by"})
+              for x in d.get("results",[]):
+                  loc_=(x.get("locations") or [{}])[0]; u=loc_.get("url","")
+                  if u: yield "image",u.replace("/info.json","/full/!1280,1280/0/default.jpg"),x.get("source",{}).get("id"),loc_.get("license",{}).get("label"),"",x.get("source",{}).get("title")
+          def archive(q,p):
+              flt='(collection:prelinger OR licenseurl:*publicdomain* OR licenseurl:*licenses\\/by\\/*)'
+              d=js("https://archive.org/advancedsearch.php",params={"q":f"({q}) AND mediatype:movies AND {flt}","fl[]":["identifier","title","licenseurl"],"rows":25,"page":p+1,"output":"json"})
+              for x in d.get("response",{}).get("docs",[]):
+                  n=x["identifier"]; files=js(f"https://archive.org/metadata/{n}").get("files",[])
+                  c=[f for f in files if f.get("name","").lower().endswith(".mp4") and 1e6<float(f.get("size",0))<VMAX]
+                  if c:
+                      f=min(c,key=lambda f:float(f["size"]))
+                      yield "video",f"https://archive.org/download/{n}/{requests.utils.quote(f['name'])}",f"https://archive.org/details/{n}",x.get("licenseurl","Prelinger: CHECK RIGHTS"),"",x.get("title")
+          def pixabay(q,p,kind):
+              key=os.environ.get("PIXABAY")
+              if not key: return
+              d=js("https://pixabay.com/api/"+("videos/" if kind=="video" else ""),1.2,params={"key":key,"q":q[:100],"per_page":100 if kind=="image" else 20,"page":p+1,"safesearch":"true"})
+              for x in d.get("hits",[]):
+                  u=x["videos"]["medium"]["url"] if kind=="video" else x.get("largeImageURL")
+                  yield kind,u,x.get("pageURL"),"Pixabay Content License",x.get("user"),x.get("tags")
+          def pexels(q,p,kind):
+              key=os.environ.get("PEXELS")
+              if not key: return
+              url="https://api.pexels.com/videos/search" if kind=="video" else "https://api.pexels.com/v1/search"
+              d=js(url,18,params={"query":q,"per_page":80 if kind=="image" else 20,"page":p+1},headers={"Authorization":key})
+              for x in d.get("videos" if kind=="video" else "photos",[]):
+                  if kind=="video":
+                      f=[v for v in x["video_files"] if (v.get("height") or 9999)<=720]
+                      if not f: continue
+                      u=max(f,key=lambda v:v["height"])["link"]; who=x.get("user",{}).get("name")
+                  else: u=x["src"]["large"]; who=x.get("photographer")
+                  yield kind,u,x.get("url"),"Pexels License",who,x.get("alt",q)
+          def europeana(q,p):
+              key=os.environ.get("EUROPEANA")
+              if not key: return
+              d=js("https://api.europeana.eu/record/v2/search.json",params={"wskey":key,"query":q,"reusability":"open","media":"true","qf":"TYPE:IMAGE","rows":100,"start":p*100+1})
+              for x in d.get("items",[]):
+                  u=(x.get("edmIsShownBy") or [None])[0]
+                  if u: yield "image",u,x.get("guid"),(x.get("rights") or [""])[0],(x.get("dataProvider") or [""])[0],(x.get("title") or [""])[0]
+          def smithsonian(q,p):
+              key=os.environ.get("SMITHSONIAN")
+              if not key: return
+              d=js("https://api.si.edu/openaccess/api/v1.0/search",params={"api_key":key,"q":f'{q} AND online_media_type:"Images"',"rows":100,"start":p*100})
+              for x in d.get("response",{}).get("rows",[]):
+                  for m in x.get("content",{}).get("descriptiveNonRepeating",{}).get("online_media",{}).get("media",[]):
+                      if m.get("usage",{}).get("access")=="CC0":
+                          yield "image",m.get("content"),x.get("url"),"CC0","Smithsonian",x.get("title")
+
+          def gh(*a): return subprocess.run(["gh","release",*a,"-R",REPO]).returncode==0
+          FIELDS=["file","zip","kind","source","query","licence","author","title","page","url","sha1"]
+          rows=[]; mf=f"{T}-manifest.csv"
+          if gh("download",TAG,"-p",mf,"--clobber"): rows=list(csv.DictReader(open(mf,encoding="utf-8")))
+          seen={r["url"] for r in rows}; hashes={r["sha1"] for r in rows}
+          part=1+max([int(r["zip"].rsplit("-",1)[1][:-4]) for r in rows],default=0)
+          pending=[]; size=0; nvid=sum(r["kind"]=="video" for r in rows)
+          os.makedirs("out",exist_ok=True)
+          def flush():
+              global pending,size,part
+              if not pending: return
+              z=f"{T}-{part:03d}.zip"
+              with zipfile.ZipFile(z,"w",zipfile.ZIP_STORED) as f:
+                  for r in pending: f.write("out/"+r["file"],r["file"])
+              if not gh("upload",TAG,z,"--clobber"): raise SystemExit("upload failed")
+              for r in pending: r["zip"]=z; os.remove("out/"+r["file"])
+              rows.extend(pending)
+              with open(mf,"w",newline="",encoding="utf-8") as f:
+                  w=csv.DictWriter(f,FIELDS); w.writeheader(); w.writerows(rows)
+              gh("upload",TAG,mf,"--clobber")
+              os.remove(z); pending=[]; size=0; part+=1
+          def add(source,q,item):
+              global size,nvid
+              kind,url,page,lic,who,title=item
+              if not url or url in seen or len(rows)+len(pending)>=MAX_ITEMS or (kind=="video" and nvid>=MAX_VIDEOS): return
+              seen.add(url)
+              r=get(url,0.6,stream=True)
+              if not r: return
+              buf=io.BytesIO()
+              try:
+                  for c in r.iter_content(1<<20):
+                      buf.write(c)
+                      if buf.tell()>VMAX: return
+              except requests.RequestException: return
+              data=buf.getvalue(); ext=".jpg"
+              if kind=="image":
+                  try:
+                      im=Image.open(io.BytesIO(data))
+                      if im.width<500 or im.height<350: return
+                      im=im.convert("RGB"); im.thumbnail((1280,1280)); o=io.BytesIO(); im.save(o,"JPEG",quality=85); data=o.getvalue()
+                  except Exception: return
+              else:
+                  ext=".webm" if ".webm" in url.lower() else ".ogv" if ".ogv" in url.lower() else ".mp4"
+                  if len(data)<200_000: return
+              h=hashlib.sha1(data).hexdigest()
+              if h in hashes: return
+              hashes.add(h); name=f"{T}_{source}_{h[:12]}{ext}"
+              open("out/"+name,"wb").write(data); size+=len(data); nvid+=kind=="video"
+              pending.append(dict(zip=None,file=name,kind=kind,source=source,query=q,licence=lic,author=who,title=title,page=page,url=url,sha1=h))
+              if size>700*1024*1024 or len(pending)>=400: flush()
+
+          SOURCES=[("commons",lambda q,p:commons(q,p,"image")),("commonsvid",lambda q,p:commons(q,p,"video")),
+            ("archive",archive),("pixabayvid",lambda q,p:pixabay(q,p,"video")),("pexelsvid",lambda q,p:pexels(q,p,"video")),
+            ("loc",loc),("wellcome",wellcome),("europeana",europeana),("smithsonian",smithsonian),("openverse",openverse),
+            ("pixabay",lambda q,p:pixabay(q,p,"image")),("pexels",lambda q,p:pexels(q,p,"image"))]
+          for p in range(6):
+              for q in Q:
+                  for name,fn in SOURCES:
+                      if time.time()>DEADLINE or len(rows)+len(pending)>=MAX_ITEMS: break
+                      try:
+                          for n,item in enumerate(fn(q,p)):
+                              if time.time()>DEADLINE or n>=(15 if p==0 else 100): break
+                              add(name,q,item)
+                      except Exception as e: print(name,q,e)
+                  print(T,p,q,len(rows)+len(pending),flush=True)
+          flush()
+          print("TOTAL",T,len(rows),"videos",sum(r["kind"]=="video" for r in rows))
+          PY
+          python -u fetch.py
+  report:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh release download $TAG -p '*-manifest.csv' -D m || true
+          mkdir -p library && rm -rf library/*.csv && cp m/*.csv library/ 2>/dev/null || true
+          python3 - <<'PY'
+          import csv,glob,collections
+          out=["# Media library status","","| topic | images | videos |","|---|---|---|"]; ti=tv=0
+          for f in sorted(glob.glob("library/*-manifest.csv")):
+              c=collections.Counter(r["kind"] for r in csv.DictReader(open(f,encoding="utf-8")))
+              ti+=c["image"]; tv+=c["video"]; out.append(f"| {f.split('/')[-1][:-13]} | {c['image']} | {c['video']} |")
+          out+=["",f"TOTAL: {ti+tv} (images {ti}, videos {tv})","MINIMUM 5000 REACHED" if ti+tv>=5000 else "BELOW 5000: run the workflow again"]
+          open("library/STATUS.md","w").write("\n".join(out)+"\n")
+          PY
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add library; git commit -m "media status" && git pull --rebase && git push || true
