@@ -2,8 +2,7 @@ name: Remake Crimes Narration First Minute — Three Reference Voices
 
 on:
   push:
-    paths:
-      - ".github/workflows/remake-crimes-first-minute-three-voices.yml"
+    branches: [main]
   workflow_dispatch:
 
 permissions:
