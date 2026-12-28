@@ -1,0 +1,464 @@
+name: crimes-voice-commentary
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/crimes-voice-commentary.yml']
+permissions:
+  contents: write
+env:
+  PYTHONUNBUFFERED: "1"
+  OUT: audio_outputs/crimes-commentary
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg sox
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+      - name: Speak
+        env: {PART: 'preview'}
+        run: |
+          cat > script.txt <<'TXT'
+          [hype] Poisoned towns. Children on payroll. Death squads with a fruit budget. Some companies have done things so evil you'd assume somebody went to prison. Don't worry. Almost nobody did.
+
+          [bait] So today we're finding out which of these is the most evil. And one of them is probably in your hand right now.
+
+          [hype] Let's start small. With breakfast.
+
+          [casual] Quaker Oats. The friendly man in the hat. In the nineteen forties, Quaker has a serious problem: another hot cereal. And when your rival is also mush in a bowl, you need an edge.
+
+          [casual] So they help fund a study at the Fernald State School in Massachusetts, a place for boys nobody was coming to visit. The boys are invited to join a Science Club. Ball games, presents, extra breakfast. Best day of their lives.
+
+          [grim] The oatmeal was radioactive.
+
+          [deadpan] Researchers wanted to track where it went inside them. Some boys even got injections. The letter home talked about nutrition, and somehow forgot the word radiation. Easy mistake.
+
+          [casual] Decades later, the boys find out. Quaker and M.I.T. settle for under two million dollars. Which, split between a cereal giant and one of the richest universities on earth, is basically a parking ticket.
+
+          [bait] But at least Quaker fed them first. The next company skipped breakfast and went straight to needles.
+
+          [hype] Johnson and Johnson. Baby powder. Soft towels. The smell of being loved.
+
+          [casual] Now meet Albert Kligman, a skin doctor running experiments at Holmesburg Prison in Philadelphia. He later said that when he walked in, all he saw before him were acres of skin. Which is a completely normal thing to say, if you're a lampshade.
+
+          [casual] Companies paid him to test things on that skin. And in nineteen seventy-one, Johnson and Johnson paid to have prisoners injected with talc, and with asbestos.
+
+          [grim] Asbestos. The thing that gives you cancer.
+
+          [deadpan] The idea was to compare the two. You know, to prove the powder was gentle. The men were paid, so technically they agreed, in the way you agree to anything when you're locked in a box and broke.
+
+          [casual] Fifty years later it comes out, and the company says it regrets it. Beautiful. Very moving. No one goes to jail, on account of the only people in jail being the victims.
+
+          [bait] But that's a few men in one building. What if you could poison an entire town without even visiting?
+
+          [hype] Enter DuPont, the proud parents of Teflon.
+
+          [casual] Parkersburg, West Virginia. DuPont pays everybody's mortgage, so everybody loves DuPont. Inside the plant, they use a chemical called C8 to make your eggs slide off the pan. The catch is that C8 never breaks down. It goes in the river, then in the tap, then in you, and then it just lives there. Rent free.
+
+          [grim] In nineteen eighty-one, a worker's son, Bucky Bailey, is born with a badly deformed face.
+
+          [casual] DuPont takes this very seriously. They move the women off the line, and keep the chemical flowing. Then they test the town's water, find C8 in it, hold a meeting about the cost of stopping, and decide that money is also very important.
+
+          [casual] Meanwhile a farmer named Wilbur Tennant is watching his cows lose their minds and die. So he grabs a camcorder. A man filming his own dead cattle, because he knows nobody will believe him.
+
+          [deadpan] He was right about that. Then a lawyer got hold of DuPont's own files. Turns out, writing everything down is a terrible way to keep a secret.
+
+          [casual] Scientists link C8 to diseases including kidney and testicular cancer. DuPont pays six hundred and seventy-one million dollars and admits nothing. A truly expensive way of saying, we didn't do it.
+
+          [bait] DuPont poisoned people by accident of not caring. Our next contestants needed the kids.
+
+          [hype] Chocolate! Mars, Hershey, Nestlé. Your entire Halloween.
+
+          [casual] Most of the world's cocoa grows in West Africa. And down on those farms is a boy swinging a machete the length of his arm, spraying chemicals with no mask, who has quite possibly never tasted chocolate. Some say they were taken there from Mali as children and never paid.
+
+          [casual] The chocolate giants were horrified. So in two thousand and one, they made a very serious promise to end the worst child labour.
+
+          [sarcastic] A pinky promise. The strongest force in international law.
+
+          [quick] The deadline was two thousand and five. Then two thousand and eight. Then two thousand and ten. Then two thousand and twenty. They'll get to it.
+
+          [casual] About one and a half million children were still estimated to be working in cocoa. And when men who said they'd been child slaves took Nestlé to the Supreme Court, the case was thrown out, largely over where the decisions were made. So the lesson is: location, location, location.
+
+          [bait] Still, these guys mostly looked away. The next company looked straight at the bad guys and got its chequebook out.
+
+          [hype] Chiquita. The banana with the little blue sticker.
+
+          [casual] Northern Colombia, the nineteen nineties. A paramilitary army is massacring villagers. Chiquita sees this and thinks, these gentlemen seem like a security solution.
+
+          [grim] So it pays them. More than a hundred times. About one point seven million dollars.
+
+          [casual] In two thousand and one, America officially labels the group terrorists. Chiquita's own lawyers basically scream, stop paying them. And Chiquita, a company that respects legal advice deeply, keeps paying them.
+
+          [deadpan] In two thousand and seven they plead guilty. The defence was that they were being extorted. The fine was twenty-five million dollars. Executives in prison: zero. Bananas: still delicious.
+
+          [casual] Families of the dead waited seventeen more years for a jury to make Chiquita pay some of them. That's a lot of bananas.
+
+          [bait] But funding a private army is so local. To be truly evil, you need to help a government. Preferably the worst one ever.
+
+          [grim] Berlin, nineteen thirty-three.
+
+          [casual] Adolf Hitler wants to count everyone in Germany, along with their religion and ancestry. By hand, that takes years. Luckily for him, there's a machine that reads punched cards, and the German company supplying it is owned by I.B.M.
+
+          [casual] A hole means a fact. Enough holes, and you've got a person. The machines go on to serve the census, the railways and the camps.
+
+          [deadpan] I.B.M.'s boss, Thomas Watson, even got a medal from Hitler. He gave it back in nineteen forty, three years later. Sometimes it takes a while to get a bad vibe.
+
+          [casual] After the war, Nazi leaders go on trial. I.B.M. goes on to make computers. Great company. Very organised.
+
+          [bait] But all these companies hurt other people. What if you could get the customer to pay for it himself, every single day?
+
+          [hype] Big Tobacco. The final boss.
+
+          [casual] December, nineteen fifty-three. Scientists are linking cigarettes to cancer, so the heads of the big tobacco companies meet at the Plaza Hotel to do the responsible thing. And by the responsible thing, I mean hire a public relations firm.
+
+          [casual] They publicly promise your health comes first. Privately, one of their lawyers writes that they are in the business of selling an addictive drug. Another memo puts the strategy in four words.
+
+          [grim] Doubt is our product.
+
+          [sarcastic] Then in nineteen ninety-four, seven tobacco bosses stand before Congress and one by one say they don't believe nicotine is addictive. Seven grown men. Straight faces. Somebody give them an award.
+
+          [casual] A judge later ruled the industry deceived the public for decades. They paid billions, raised prices and carried on. Today tobacco kills more than seven million people a year, which makes it very hard to beat.
+
+          [bait] So, game over? Not quite. Because every story so far, you can tell yourself you weren't involved. Now look at your hand.
+
+          [hype] Apple.
+
+          [casual] Eastern Congo is sitting on tin, tantalum, tungsten and gold, the stuff inside your gadgets. Armed groups know it. They grab the mines, tax the diggers and buy guns, while men and children claw through tunnels by hand.
+
+          [casual] In twenty twenty-four, Congo's government files criminal complaints against parts of Apple in France and Belgium, saying those minerals are smuggled into Rwanda, relabelled, and fed into Apple's supply chain.
+
+          [sarcastic] Apple says that's not true, and that it does audits. France dropped it. Belgium opened a case. And the new one comes in a really nice white box.
+
+          [grim] So who's the most evil? A cereal that fed children radiation. A company that counted people for Hitler. An industry that's still killing millions.
+
+          [casual] What they share is that they had meetings. Somebody took notes. And when it all came out, the company paid with company money, and everyone went home for dinner.
+
+          [bait] Tell me your winner in the comments, and subscribe, because trust me. We have not run out of companies.
+          TXT
+          cat > s.py <<'PY'
+          import os, re, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          BASE='An original adult male voice in his late twenties, American accent, medium-low pitch around 115 hertz with a wide, lively pitch range. A sharp internet commentary narrator: fast, fluent, close to the microphone, crisp diction, almost no pauses, dry wit and a slight smirk. Sounds like a clever friend telling you something unbelievable, never an announcer and never a slow documentary reader. '
+          TONES={'hype': 'Bright, punchy, high energy, like introducing a contestant.', 'casual': 'Quick, conversational, amused disbelief, natural rises and falls.', 'grim': 'Drop the pitch, slow down slightly, flat and serious.', 'deadpan': 'Completely flat deadpan sarcasm, dry, understated.', 'sarcastic': 'Mock admiration, exaggerated sincerity, a smirk in the voice.', 'quick': 'Rattle it off faster and faster, exasperated.', 'bait': 'Lean in, teasing and suspenseful, rising energy at the end.'}
+          P=[re.match(r"\[(\w+)\] (.*)",p.strip(),re.S).groups() for p in open("script.txt").read().split("\n\n") if p.strip()]
+          part=os.environ["PART"]
+          ids=range(4) if part=="preview" else range(int(part),len(P),8)
+          m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",device_map="cpu",dtype=torch.float32)
+          os.makedirs("out",exist_ok=True)
+          for i in ids:
+              torch.manual_seed(1907)
+              w,sr=m.generate_voice_design(text=P[i][1],language="English",instruct=BASE+TONES[P[i][0]])
+              sf.write(f"out/{i:03d}.wav",w[0],sr); print(i,len(w[0])/sr,flush=True)
+          PY
+          python s.py
+      - run: |
+          mkdir -p $OUT
+          for f in out/*.wav; do echo "file '$f'"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -af loudnorm=I=-14:TP=-1.5 -b:a 192k $OUT/preview.mp3
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add $OUT && git commit -m "commentary voice" && git pull --rebase && git push
+  speak:
+    needs: preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0,1,2,3,4,5,6,7]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg sox
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+      - name: Speak
+        env: {PART: '${{ matrix.shard }}'}
+        run: |
+          cat > script.txt <<'TXT'
+          [hype] Poisoned towns. Children on payroll. Death squads with a fruit budget. Some companies have done things so evil you'd assume somebody went to prison. Don't worry. Almost nobody did.
+
+          [bait] So today we're finding out which of these is the most evil. And one of them is probably in your hand right now.
+
+          [hype] Let's start small. With breakfast.
+
+          [casual] Quaker Oats. The friendly man in the hat. In the nineteen forties, Quaker has a serious problem: another hot cereal. And when your rival is also mush in a bowl, you need an edge.
+
+          [casual] So they help fund a study at the Fernald State School in Massachusetts, a place for boys nobody was coming to visit. The boys are invited to join a Science Club. Ball games, presents, extra breakfast. Best day of their lives.
+
+          [grim] The oatmeal was radioactive.
+
+          [deadpan] Researchers wanted to track where it went inside them. Some boys even got injections. The letter home talked about nutrition, and somehow forgot the word radiation. Easy mistake.
+
+          [casual] Decades later, the boys find out. Quaker and M.I.T. settle for under two million dollars. Which, split between a cereal giant and one of the richest universities on earth, is basically a parking ticket.
+
+          [bait] But at least Quaker fed them first. The next company skipped breakfast and went straight to needles.
+
+          [hype] Johnson and Johnson. Baby powder. Soft towels. The smell of being loved.
+
+          [casual] Now meet Albert Kligman, a skin doctor running experiments at Holmesburg Prison in Philadelphia. He later said that when he walked in, all he saw before him were acres of skin. Which is a completely normal thing to say, if you're a lampshade.
+
+          [casual] Companies paid him to test things on that skin. And in nineteen seventy-one, Johnson and Johnson paid to have prisoners injected with talc, and with asbestos.
+
+          [grim] Asbestos. The thing that gives you cancer.
+
+          [deadpan] The idea was to compare the two. You know, to prove the powder was gentle. The men were paid, so technically they agreed, in the way you agree to anything when you're locked in a box and broke.
+
+          [casual] Fifty years later it comes out, and the company says it regrets it. Beautiful. Very moving. No one goes to jail, on account of the only people in jail being the victims.
+
+          [bait] But that's a few men in one building. What if you could poison an entire town without even visiting?
+
+          [hype] Enter DuPont, the proud parents of Teflon.
+
+          [casual] Parkersburg, West Virginia. DuPont pays everybody's mortgage, so everybody loves DuPont. Inside the plant, they use a chemical called C8 to make your eggs slide off the pan. The catch is that C8 never breaks down. It goes in the river, then in the tap, then in you, and then it just lives there. Rent free.
+
+          [grim] In nineteen eighty-one, a worker's son, Bucky Bailey, is born with a badly deformed face.
+
+          [casual] DuPont takes this very seriously. They move the women off the line, and keep the chemical flowing. Then they test the town's water, find C8 in it, hold a meeting about the cost of stopping, and decide that money is also very important.
+
+          [casual] Meanwhile a farmer named Wilbur Tennant is watching his cows lose their minds and die. So he grabs a camcorder. A man filming his own dead cattle, because he knows nobody will believe him.
+
+          [deadpan] He was right about that. Then a lawyer got hold of DuPont's own files. Turns out, writing everything down is a terrible way to keep a secret.
+
+          [casual] Scientists link C8 to diseases including kidney and testicular cancer. DuPont pays six hundred and seventy-one million dollars and admits nothing. A truly expensive way of saying, we didn't do it.
+
+          [bait] DuPont poisoned people by accident of not caring. Our next contestants needed the kids.
+
+          [hype] Chocolate! Mars, Hershey, Nestlé. Your entire Halloween.
+
+          [casual] Most of the world's cocoa grows in West Africa. And down on those farms is a boy swinging a machete the length of his arm, spraying chemicals with no mask, who has quite possibly never tasted chocolate. Some say they were taken there from Mali as children and never paid.
+
+          [casual] The chocolate giants were horrified. So in two thousand and one, they made a very serious promise to end the worst child labour.
+
+          [sarcastic] A pinky promise. The strongest force in international law.
+
+          [quick] The deadline was two thousand and five. Then two thousand and eight. Then two thousand and ten. Then two thousand and twenty. They'll get to it.
+
+          [casual] About one and a half million children were still estimated to be working in cocoa. And when men who said they'd been child slaves took Nestlé to the Supreme Court, the case was thrown out, largely over where the decisions were made. So the lesson is: location, location, location.
+
+          [bait] Still, these guys mostly looked away. The next company looked straight at the bad guys and got its chequebook out.
+
+          [hype] Chiquita. The banana with the little blue sticker.
+
+          [casual] Northern Colombia, the nineteen nineties. A paramilitary army is massacring villagers. Chiquita sees this and thinks, these gentlemen seem like a security solution.
+
+          [grim] So it pays them. More than a hundred times. About one point seven million dollars.
+
+          [casual] In two thousand and one, America officially labels the group terrorists. Chiquita's own lawyers basically scream, stop paying them. And Chiquita, a company that respects legal advice deeply, keeps paying them.
+
+          [deadpan] In two thousand and seven they plead guilty. The defence was that they were being extorted. The fine was twenty-five million dollars. Executives in prison: zero. Bananas: still delicious.
+
+          [casual] Families of the dead waited seventeen more years for a jury to make Chiquita pay some of them. That's a lot of bananas.
+
+          [bait] But funding a private army is so local. To be truly evil, you need to help a government. Preferably the worst one ever.
+
+          [grim] Berlin, nineteen thirty-three.
+
+          [casual] Adolf Hitler wants to count everyone in Germany, along with their religion and ancestry. By hand, that takes years. Luckily for him, there's a machine that reads punched cards, and the German company supplying it is owned by I.B.M.
+
+          [casual] A hole means a fact. Enough holes, and you've got a person. The machines go on to serve the census, the railways and the camps.
+
+          [deadpan] I.B.M.'s boss, Thomas Watson, even got a medal from Hitler. He gave it back in nineteen forty, three years later. Sometimes it takes a while to get a bad vibe.
+
+          [casual] After the war, Nazi leaders go on trial. I.B.M. goes on to make computers. Great company. Very organised.
+
+          [bait] But all these companies hurt other people. What if you could get the customer to pay for it himself, every single day?
+
+          [hype] Big Tobacco. The final boss.
+
+          [casual] December, nineteen fifty-three. Scientists are linking cigarettes to cancer, so the heads of the big tobacco companies meet at the Plaza Hotel to do the responsible thing. And by the responsible thing, I mean hire a public relations firm.
+
+          [casual] They publicly promise your health comes first. Privately, one of their lawyers writes that they are in the business of selling an addictive drug. Another memo puts the strategy in four words.
+
+          [grim] Doubt is our product.
+
+          [sarcastic] Then in nineteen ninety-four, seven tobacco bosses stand before Congress and one by one say they don't believe nicotine is addictive. Seven grown men. Straight faces. Somebody give them an award.
+
+          [casual] A judge later ruled the industry deceived the public for decades. They paid billions, raised prices and carried on. Today tobacco kills more than seven million people a year, which makes it very hard to beat.
+
+          [bait] So, game over? Not quite. Because every story so far, you can tell yourself you weren't involved. Now look at your hand.
+
+          [hype] Apple.
+
+          [casual] Eastern Congo is sitting on tin, tantalum, tungsten and gold, the stuff inside your gadgets. Armed groups know it. They grab the mines, tax the diggers and buy guns, while men and children claw through tunnels by hand.
+
+          [casual] In twenty twenty-four, Congo's government files criminal complaints against parts of Apple in France and Belgium, saying those minerals are smuggled into Rwanda, relabelled, and fed into Apple's supply chain.
+
+          [sarcastic] Apple says that's not true, and that it does audits. France dropped it. Belgium opened a case. And the new one comes in a really nice white box.
+
+          [grim] So who's the most evil? A cereal that fed children radiation. A company that counted people for Hitler. An industry that's still killing millions.
+
+          [casual] What they share is that they had meetings. Somebody took notes. And when it all came out, the company paid with company money, and everyone went home for dinner.
+
+          [bait] Tell me your winner in the comments, and subscribe, because trust me. We have not run out of companies.
+          TXT
+          cat > s.py <<'PY'
+          import os, re, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          BASE='An original adult male voice in his late twenties, American accent, medium-low pitch around 115 hertz with a wide, lively pitch range. A sharp internet commentary narrator: fast, fluent, close to the microphone, crisp diction, almost no pauses, dry wit and a slight smirk. Sounds like a clever friend telling you something unbelievable, never an announcer and never a slow documentary reader. '
+          TONES={'hype': 'Bright, punchy, high energy, like introducing a contestant.', 'casual': 'Quick, conversational, amused disbelief, natural rises and falls.', 'grim': 'Drop the pitch, slow down slightly, flat and serious.', 'deadpan': 'Completely flat deadpan sarcasm, dry, understated.', 'sarcastic': 'Mock admiration, exaggerated sincerity, a smirk in the voice.', 'quick': 'Rattle it off faster and faster, exasperated.', 'bait': 'Lean in, teasing and suspenseful, rising energy at the end.'}
+          P=[re.match(r"\[(\w+)\] (.*)",p.strip(),re.S).groups() for p in open("script.txt").read().split("\n\n") if p.strip()]
+          part=os.environ["PART"]
+          ids=range(4) if part=="preview" else range(int(part),len(P),8)
+          m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",device_map="cpu",dtype=torch.float32)
+          os.makedirs("out",exist_ok=True)
+          for i in ids:
+              torch.manual_seed(1907)
+              w,sr=m.generate_voice_design(text=P[i][1],language="English",instruct=BASE+TONES[P[i][0]])
+              sf.write(f"out/{i:03d}.wav",w[0],sr); print(i,len(w[0])/sr,flush=True)
+          PY
+          python s.py
+      - uses: actions/upload-artifact@v4
+        with: {name: 'part-${{ matrix.shard }}', path: out}
+  merge:
+    needs: speak
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/download-artifact@v4
+        with: {pattern: part-*, path: parts, merge-multiple: true}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install soundfile numpy
+          mkdir -p $OUT
+          cat > script.txt <<'TXT'
+          [hype] Poisoned towns. Children on payroll. Death squads with a fruit budget. Some companies have done things so evil you'd assume somebody went to prison. Don't worry. Almost nobody did.
+
+          [bait] So today we're finding out which of these is the most evil. And one of them is probably in your hand right now.
+
+          [hype] Let's start small. With breakfast.
+
+          [casual] Quaker Oats. The friendly man in the hat. In the nineteen forties, Quaker has a serious problem: another hot cereal. And when your rival is also mush in a bowl, you need an edge.
+
+          [casual] So they help fund a study at the Fernald State School in Massachusetts, a place for boys nobody was coming to visit. The boys are invited to join a Science Club. Ball games, presents, extra breakfast. Best day of their lives.
+
+          [grim] The oatmeal was radioactive.
+
+          [deadpan] Researchers wanted to track where it went inside them. Some boys even got injections. The letter home talked about nutrition, and somehow forgot the word radiation. Easy mistake.
+
+          [casual] Decades later, the boys find out. Quaker and M.I.T. settle for under two million dollars. Which, split between a cereal giant and one of the richest universities on earth, is basically a parking ticket.
+
+          [bait] But at least Quaker fed them first. The next company skipped breakfast and went straight to needles.
+
+          [hype] Johnson and Johnson. Baby powder. Soft towels. The smell of being loved.
+
+          [casual] Now meet Albert Kligman, a skin doctor running experiments at Holmesburg Prison in Philadelphia. He later said that when he walked in, all he saw before him were acres of skin. Which is a completely normal thing to say, if you're a lampshade.
+
+          [casual] Companies paid him to test things on that skin. And in nineteen seventy-one, Johnson and Johnson paid to have prisoners injected with talc, and with asbestos.
+
+          [grim] Asbestos. The thing that gives you cancer.
+
+          [deadpan] The idea was to compare the two. You know, to prove the powder was gentle. The men were paid, so technically they agreed, in the way you agree to anything when you're locked in a box and broke.
+
+          [casual] Fifty years later it comes out, and the company says it regrets it. Beautiful. Very moving. No one goes to jail, on account of the only people in jail being the victims.
+
+          [bait] But that's a few men in one building. What if you could poison an entire town without even visiting?
+
+          [hype] Enter DuPont, the proud parents of Teflon.
+
+          [casual] Parkersburg, West Virginia. DuPont pays everybody's mortgage, so everybody loves DuPont. Inside the plant, they use a chemical called C8 to make your eggs slide off the pan. The catch is that C8 never breaks down. It goes in the river, then in the tap, then in you, and then it just lives there. Rent free.
+
+          [grim] In nineteen eighty-one, a worker's son, Bucky Bailey, is born with a badly deformed face.
+
+          [casual] DuPont takes this very seriously. They move the women off the line, and keep the chemical flowing. Then they test the town's water, find C8 in it, hold a meeting about the cost of stopping, and decide that money is also very important.
+
+          [casual] Meanwhile a farmer named Wilbur Tennant is watching his cows lose their minds and die. So he grabs a camcorder. A man filming his own dead cattle, because he knows nobody will believe him.
+
+          [deadpan] He was right about that. Then a lawyer got hold of DuPont's own files. Turns out, writing everything down is a terrible way to keep a secret.
+
+          [casual] Scientists link C8 to diseases including kidney and testicular cancer. DuPont pays six hundred and seventy-one million dollars and admits nothing. A truly expensive way of saying, we didn't do it.
+
+          [bait] DuPont poisoned people by accident of not caring. Our next contestants needed the kids.
+
+          [hype] Chocolate! Mars, Hershey, Nestlé. Your entire Halloween.
+
+          [casual] Most of the world's cocoa grows in West Africa. And down on those farms is a boy swinging a machete the length of his arm, spraying chemicals with no mask, who has quite possibly never tasted chocolate. Some say they were taken there from Mali as children and never paid.
+
+          [casual] The chocolate giants were horrified. So in two thousand and one, they made a very serious promise to end the worst child labour.
+
+          [sarcastic] A pinky promise. The strongest force in international law.
+
+          [quick] The deadline was two thousand and five. Then two thousand and eight. Then two thousand and ten. Then two thousand and twenty. They'll get to it.
+
+          [casual] About one and a half million children were still estimated to be working in cocoa. And when men who said they'd been child slaves took Nestlé to the Supreme Court, the case was thrown out, largely over where the decisions were made. So the lesson is: location, location, location.
+
+          [bait] Still, these guys mostly looked away. The next company looked straight at the bad guys and got its chequebook out.
+
+          [hype] Chiquita. The banana with the little blue sticker.
+
+          [casual] Northern Colombia, the nineteen nineties. A paramilitary army is massacring villagers. Chiquita sees this and thinks, these gentlemen seem like a security solution.
+
+          [grim] So it pays them. More than a hundred times. About one point seven million dollars.
+
+          [casual] In two thousand and one, America officially labels the group terrorists. Chiquita's own lawyers basically scream, stop paying them. And Chiquita, a company that respects legal advice deeply, keeps paying them.
+
+          [deadpan] In two thousand and seven they plead guilty. The defence was that they were being extorted. The fine was twenty-five million dollars. Executives in prison: zero. Bananas: still delicious.
+
+          [casual] Families of the dead waited seventeen more years for a jury to make Chiquita pay some of them. That's a lot of bananas.
+
+          [bait] But funding a private army is so local. To be truly evil, you need to help a government. Preferably the worst one ever.
+
+          [grim] Berlin, nineteen thirty-three.
+
+          [casual] Adolf Hitler wants to count everyone in Germany, along with their religion and ancestry. By hand, that takes years. Luckily for him, there's a machine that reads punched cards, and the German company supplying it is owned by I.B.M.
+
+          [casual] A hole means a fact. Enough holes, and you've got a person. The machines go on to serve the census, the railways and the camps.
+
+          [deadpan] I.B.M.'s boss, Thomas Watson, even got a medal from Hitler. He gave it back in nineteen forty, three years later. Sometimes it takes a while to get a bad vibe.
+
+          [casual] After the war, Nazi leaders go on trial. I.B.M. goes on to make computers. Great company. Very organised.
+
+          [bait] But all these companies hurt other people. What if you could get the customer to pay for it himself, every single day?
+
+          [hype] Big Tobacco. The final boss.
+
+          [casual] December, nineteen fifty-three. Scientists are linking cigarettes to cancer, so the heads of the big tobacco companies meet at the Plaza Hotel to do the responsible thing. And by the responsible thing, I mean hire a public relations firm.
+
+          [casual] They publicly promise your health comes first. Privately, one of their lawyers writes that they are in the business of selling an addictive drug. Another memo puts the strategy in four words.
+
+          [grim] Doubt is our product.
+
+          [sarcastic] Then in nineteen ninety-four, seven tobacco bosses stand before Congress and one by one say they don't believe nicotine is addictive. Seven grown men. Straight faces. Somebody give them an award.
+
+          [casual] A judge later ruled the industry deceived the public for decades. They paid billions, raised prices and carried on. Today tobacco kills more than seven million people a year, which makes it very hard to beat.
+
+          [bait] So, game over? Not quite. Because every story so far, you can tell yourself you weren't involved. Now look at your hand.
+
+          [hype] Apple.
+
+          [casual] Eastern Congo is sitting on tin, tantalum, tungsten and gold, the stuff inside your gadgets. Armed groups know it. They grab the mines, tax the diggers and buy guns, while men and children claw through tunnels by hand.
+
+          [casual] In twenty twenty-four, Congo's government files criminal complaints against parts of Apple in France and Belgium, saying those minerals are smuggled into Rwanda, relabelled, and fed into Apple's supply chain.
+
+          [sarcastic] Apple says that's not true, and that it does audits. France dropped it. Belgium opened a case. And the new one comes in a really nice white box.
+
+          [grim] So who's the most evil? A cereal that fed children radiation. A company that counted people for Hitler. An industry that's still killing millions.
+
+          [casual] What they share is that they had meetings. Somebody took notes. And when it all came out, the company paid with company money, and everyone went home for dinner.
+
+          [bait] Tell me your winner in the comments, and subscribe, because trust me. We have not run out of companies.
+          TXT
+          cat > j.py <<'PY'
+          import os, re, json, numpy as np, soundfile as sf
+          P=[p.strip() for p in open("script.txt").read().split("\n\n") if p.strip()]
+          out=[]; times=[]; t=0.0
+          for i,p in enumerate(P):
+              a,sr=sf.read(f"parts/{i:03d}.wav")
+              loud=np.where(np.abs(a)>0.01)[0]
+              if len(loud): a=a[max(0,loud[0]-int(sr*.05)):loud[-1]+int(sr*.1)]
+              gap=0.55 if p.startswith("[bait]") else 0.2
+              d=len(a)/sr; times.append({"paragraph":i,"start":round(t,2),"end":round(t+d,2),"text":p})
+              out+=[a,np.zeros(int(sr*gap))]; t+=d+gap
+          sf.write("full.wav",np.concatenate(out),sr)
+          json.dump(times,open(os.environ["OUT"]+"/timings.json","w"),indent=1)
+          PY
+          python j.py
+          ffmpeg -v error -i full.wav -af loudnorm=I=-14:TP=-1.5 -b:a 192k $OUT/narration.mp3
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add $OUT && git commit -m "commentary voice" && git pull --rebase && git push
