@@ -1,0 +1,48 @@
+name: voice-auditions-crimes
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/voice-auditions-crimes.yml']
+permissions:
+  contents: write
+jobs:
+  audition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg sox
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+      - run: |
+          cat > a.py <<'PY'
+          import os, subprocess, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          text=("The boy is ten years old... and he is eating his breakfast. "
+                "The oatmeal is warm. The milk is cold. And both of them... are radioactive. "
+                "He doesn't know that. The adults watching him eat? They do. "
+                "And he's the gentle one. Stay, and you'll meet a company that had asbestos injected into prisoners, "
+                "a banana giant that paid a death squad, and a chemical maker that watched the cows die... and kept pouring.")
+          arc=(" Act it, never read it. Start hushed and intimate. Drop almost to a whisper and pause before the word radioactive. "
+               "Turn cold and bitter on 'They do.' Then build tension and disgust through the list, landing hard on 'kept pouring'. "
+               "Vary pace and pitch like a real person, with audible breaths and long pauses.")
+          voices={
+           "A_british_elder":"An elderly British man, very deep, weathered, breathy voice. A veteran television documentary narrator, grave and sorrowful.",
+           "B_american_noir":"A middle-aged American man, deep husky voice close to the microphone. A true crime storyteller, dry, sardonic, quietly furious.",
+           "C_investigator":"An American woman in her forties, low smoky voice. An investigative journalist telling a story that still makes her angry."}
+          m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",device_map="cpu",dtype=torch.float32)
+          os.makedirs("audio_outputs/crimes-auditions",exist_ok=True)
+          for name,who in voices.items():
+              torch.manual_seed(21)
+              w,sr=m.generate_voice_design(text=text,language="English",instruct=who+arc,temperature=0.95,top_p=0.95)
+              sf.write("t.wav",w[0],sr)
+              subprocess.run(["ffmpeg","-v","error","-y","-i","t.wav","-af","loudnorm=I=-15:TP=-1.5","-ar","44100","-b:a","192k",f"audio_outputs/crimes-auditions/{name}.mp3"],check=True)
+              print("done",name,flush=True)
+          PY
+          python a.py
+      - run: |
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add audio_outputs/crimes-auditions && git commit -m "voice auditions" && git pull --rebase && git push
