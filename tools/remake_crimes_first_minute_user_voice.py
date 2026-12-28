@@ -8,9 +8,19 @@ from qwen_tts import Qwen3TTSModel
 OUT = "audio_outputs/crimes-user-voice-remake"
 os.makedirs(OUT, exist_ok=True)
 
-VOICE_DESCRIPTION = "Voice profile derived from the supplied recording: an adult masculine-sounding English-speaking voice with a naturally low-to-mid speaking register. Acoustic sampling across several portions of the recording places the central speaking pitch around roughly 100–120 Hz, with natural phrase-level movement into higher notes and occasional lower voiced notes; do not flatten this into a monotone or exaggerate it into a bass announcer. The vocal identity should feel grounded, mature, close-miked, and human, with a compact, centered resonance and a warm lower-mid body. Keep the upper-mid presence clear enough for consonants and word endings to remain intelligible, without a sharp, piercing, nasal, metallic, or overly bright edge. Preserve a natural amount of vocal grain and breath texture; do not add artificial rasp, vocal fry, breathiness, whispering, hoarseness, or theatrical gravel.\n\nUse an ordinary conversational speaking volume and a steady, controlled projection, as if the speaker is addressing one listener at close range. Articulation should be precise but not over-enunciated: consonants are clean, vowels remain connected and natural, and word boundaries should sound fluent rather than clipped. Use relaxed connected speech, subtle natural pauses at clause boundaries, and a moderate-to-brisk documentary narration pace that remains easy to follow. The rhythm should feel spontaneous and spoken, not metronomic, sing-song, announcer-like, or audiobook-grandiose. Keep pitch movement restrained and believable, with small rises and falls that follow sentence syntax rather than emotional performance.\n\nDo not impose a specific American, British, or other regional accent. Retain a natural, internally consistent English accent rather than forcing a prestige accent or exaggerating regional markers. Maintain the same perceived speaker identity, vocal weight, resonance, articulation, pacing, and recording distance throughout every generated segment. The overall result should sound like one real adult speaker recorded cleanly in a quiet room: present, intelligible, grounded, conversational, and consistent. No music, sound effects, reverb, echo, chorus, telephone filtering, studio-radio processing, or synthetic sheen. No emotional tags or emotional acting; read the supplied narration plainly and naturally, with consistent delivery throughout."
+# Rebuilt from the user's supplied recording and their direct correction.
+# One fixed, emotionally neutral delivery is used for every chunk.
+VOICE_DESCRIPTION = """Use a lighter, more natural version of the speaker in the supplied reference recording. The voice should sound like an adult masculine English-speaking person speaking naturally in a quiet room, not like a deep narrator, trailer voice, radio host, audiobook performer, or synthetic announcer.
 
-# Exact opening narration supplied by the user. Emotion tags are intentionally omitted.
+Keep the vocal weight light-to-medium: noticeably less chest-heavy and less bass-dense than the previous generated take. Reduce the thick, dark lower-mid emphasis. Use a more open, forward, clear resonance with gentle upper-mid presence, while keeping the voice comfortably masculine and grounded. Do not make it high-pitched, thin, nasal, breathy, whispery, or artificially bright. The reference voice has a naturally low-to-mid speaking register; preserve its identity and natural pitch movement rather than forcing a higher pitch. The important change is lighter vocal weight and a more open, human timbre, not a dramatic pitch shift.
+
+Sound genuinely human and conversational. Preserve subtle natural irregularities in timing, connected speech, breath placement, consonant release, vowel transitions, and phrase rhythm. Avoid perfectly even syllable timing, over-clean articulation, robotic smoothness, clipped word boundaries, exaggerated enunciation, or a polished voice-over sheen. Let phrases flow as ordinary spontaneous speech while remaining clearly intelligible. Use a moderate, steady documentary pace with small natural pauses where the sentence requires them.
+
+DELIVERY MUST REMAIN ONE CONSISTENT NEUTRAL MODE FROM THE FIRST WORD TO THE LAST. No emotional tags, no emotional acting, no changes in mood, no excitement, anger, sarcasm, suspense, sadness, enthusiasm, dramatic emphasis, or character performance. Do not infer emotion from the wording. Read every sentence in the same calm, plain, matter-of-fact neutral manner. Keep the same vocal identity, light vocal weight, resonance, speaking distance, pace, and neutral delivery across all generated chunks.
+
+Do not impose a regional accent that is not clearly present in the reference. Do not add music, sound effects, reverb, echo, chorus, telephone filtering, radio processing, artificial rasp, vocal fry, or synthetic gloss. Prioritize a believable human conversational voice over a polished or theatrical narration sound."""
+
+# Opening narration text. No emotion labels or performance tags are passed to TTS.
 TEXT_BLOCKS = [
     "Poisoned rivers. Children eating radiation. A banana company with its own death squad problem. If you've ever thought a giant corporation might not have your best interests at heart, don't worry, because it's so much worse than that.",
     "These are companies whose products have been in your kitchen, your bathroom, your lungs and your pocket. And almost all of them are still doing great. So to find out which one is the most evil company ever, we're going to have to open every file. Stick around, because the last one is probably in your hand right now.",
@@ -30,7 +40,7 @@ model = Qwen3TTSModel.from_pretrained(
 parts = []
 sample_rate = None
 for i, text in enumerate(TEXT_BLOCKS, 1):
-    print(f"Generating block {i}/{len(TEXT_BLOCKS)} with the user's voice profile...", flush=True)
+    print(f"Generating neutral voice block {i}/{len(TEXT_BLOCKS)}...", flush=True)
     wavs, sr = model.generate_voice_design(
         text=text,
         instruct=VOICE_DESCRIPTION,
@@ -54,19 +64,19 @@ sf.write(raw_path, joined, sample_rate)
 duration = len(joined) / sample_rate
 print(f"Generated speech duration: {duration:.2f}s", flush=True)
 
-# Keep natural pacing; only apply a small tempo adjustment if the speech exceeds 60s.
+# Preserve natural pacing; apply only a modest tempo correction when necessary.
 if duration > 60:
     tempo = duration / 60.0
-    if tempo > 1.18:
+    if tempo > 1.12:
         raise RuntimeError(
-            f"Generated narration is {duration:.1f}s; refusing to speed it up by {tempo:.2f}x. "
-            "Shorten/rechunk the script instead."
+            f"Generated narration is {duration:.1f}s; refusing a large speed-up "
+            f"({tempo:.2f}x), which would damage natural delivery."
         )
     audio_filter = f"atempo={tempo:.6f},loudnorm=I=-16:TP=-1.5"
 else:
     audio_filter = "apad,loudnorm=I=-16:TP=-1.5"
 
-final_path = os.path.join(OUT, "first-minute-user-voice.mp3")
+final_path = os.path.join(OUT, "first-minute-user-voice-neutral.mp3")
 run([
     "ffmpeg", "-y", "-i", raw_path,
     "-af", audio_filter, "-t", "60",
@@ -76,6 +86,6 @@ run([
     "ffprobe", "-v", "error", "-show_entries", "format=duration,size",
     "-of", "default=noprint_wrappers=1", final_path
 ])
-with open(os.path.join(OUT, "voice-description.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join(OUT, "voice-description-neutral.txt"), "w", encoding="utf-8") as f:
     f.write(VOICE_DESCRIPTION + "\n")
 print("Finished: " + final_path, flush=True)
