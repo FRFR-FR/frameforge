@@ -1,0 +1,33 @@
+name: reference-video
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/reference-video.yml']
+permissions:
+  contents: write
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: denoland/setup-deno@v2
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -U "yt-dlp[default]"
+      - name: Download
+        run: |
+          yt-dlp --no-playlist -f "bv*[height<=480]+ba/b[height<=480]" --merge-output-format mp4 \
+            --write-info-json -o "ref.%(ext)s" "https://www.youtube.com/watch?v=w_B05yg7sDw"
+      - name: Make study sheets
+        run: |
+          D=reference/crimes-style; mkdir -p $D
+          ffmpeg -v error -i ref.mp4 -vf "fps=1,scale=320:-2,tile=5x6" -frames:v 3 -q:v 4 $D/opening_%02d.jpg
+          ffmpeg -v error -i ref.mp4 -vf "fps=1/4,scale=320:-2,tile=5x6" -q:v 5 $D/sheet_%03d.jpg
+          ffmpeg -i ref.mp4 -vf "select='gt(scene,0.3)',showinfo" -an -f null - 2>&1 | grep -oE "pts_time:[0-9.]+" > $D/cuts.txt || true
+          ffmpeg -v error -i ref.mp4 -vn -ac 1 -b:a 48k $D/audio.mp3
+          python3 -c "import json;d=json.load(open('ref.info.json'));json.dump({k:d.get(k) for k in ('title','channel','duration','view_count','chapters')},open('$D/info.json','w'))"
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add $D && git commit -m "reference video study sheets" && git pull --rebase && git push
