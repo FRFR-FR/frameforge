@@ -1,0 +1,47 @@
+name: voice-calm-crimes
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/voice-calm-crimes.yml']
+permissions:
+  contents: write
+jobs:
+  audition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg sox
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+      - run: |
+          cat > a.py <<'PY'
+          import os, subprocess, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          text=("Massachusetts, nineteen forty-nine. At the Fernald State School, a group of boys sits down to breakfast. "
+                "They have been chosen for a Science Club. There are ball games, small presents, and extra helpings of oatmeal. "
+                "For most of them, it is the first time anyone has chosen them for anything. "
+                "The oatmeal contains a radioactive tracer. The scientists know this. "
+                "Quaker Oats, which is helping to pay for the study, wants an advantage over a rival cereal. "
+                "No one explains any of it to the boys.")
+          arc=(" A professional television documentary read. Calm, measured and matter of fact, at a natural conversational pace. "
+               "Understated and serious. No acting, no whispering, no theatrical pauses. Let the facts carry the weight.")
+          voices={
+           "D_american":"A man in his fifties with a warm, clear, medium-deep American voice.",
+           "E_british":"A man in his sixties with a warm, clear, medium-deep British voice."}
+          m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",device_map="cpu",dtype=torch.float32)
+          os.makedirs("audio_outputs/crimes-calm",exist_ok=True)
+          for name,who in voices.items():
+              torch.manual_seed(21)
+              w,sr=m.generate_voice_design(text=text,language="English",instruct=who+arc,temperature=0.7,top_p=0.9)
+              sf.write("t.wav",w[0],sr)
+              subprocess.run(["ffmpeg","-v","error","-y","-i","t.wav","-af","loudnorm=I=-15:TP=-1.5","-ar","44100","-b:a","192k",f"audio_outputs/crimes-calm/{name}.mp3"],check=True)
+              print("done",name,flush=True)
+          PY
+          python a.py
+      - run: |
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add audio_outputs/crimes-calm && git commit -m "voice auditions" && git pull --rebase && git push
