@@ -1,0 +1,57 @@
+name: Full Crimes Narration - Qwen3 Sarcastic VoiceDesign
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/crimes-full-sarcastic-qwen3.yml"
+      - "tools/generate_crimes_full_sarcastic_qwen3.py"
+      - "audio_requests/crimes_full_narration_tag_free.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Qwen3-TTS CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+
+      - name: Validate narration source and tag removal
+        run: |
+          test -s audio_requests/crimes_full_narration_tag_free.txt
+          if grep -nE '^\[[^]]+\]' audio_requests/crimes_full_narration_tag_free.txt; then
+            echo "Narration tags remain in source."
+            exit 1
+          fi
+          wc -w audio_requests/crimes_full_narration_tag_free.txt
+
+      - name: Generate complete narration
+        run: python tools/generate_crimes_full_sarcastic_qwen3.py
+
+      - name: Upload complete narration and generation manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: crimes-full-narration-qwen3-sarcastic
+          path: audio_outputs/crimes-full-sarcastic-qwen3/
+          if-no-files-found: error
+          compression-level: 0
