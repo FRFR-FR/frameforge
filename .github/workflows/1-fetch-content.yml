@@ -1,0 +1,18 @@
+name: 1 Fetch content
+on:
+  push:
+    paths: ['script.txt', 'footage_urls.txt', 'media/manual/**', 'scripts/**', '.github/workflows/**']
+  workflow_dispatch:
+concurrency: { group: fetch, cancel-in-progress: true }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install requests yt-dlp
+      - run: python scripts/fetch.py
+      - uses: actions/upload-artifact@v4
+        with: { name: footage, path: media/, retention-days: 5, compression-level: 0 }
