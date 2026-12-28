@@ -1,0 +1,91 @@
+
+name: Download YouTube Video
+
+on:
+  push:
+    paths:
+      - ".github/workflows/download-youtube-video.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-video-download
+  cancel-in-progress: false
+
+jobs:
+  download:
+    name: Download and Package Video
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install yt-dlp
+        run: |
+          python -m pip install --upgrade yt-dlp
+
+      - name: Create download directory
+        run: mkdir -p downloads
+
+      - name: Download YouTube video
+        id: download
+        run: |
+          yt-dlp \
+            --no-playlist \
+            --format "bv*+ba/b" \
+            --merge-output-format mp4 \
+            --remux-video mp4 \
+            --retries 10 \
+            --fragment-retries 10 \
+            --retry-sleep 5 \
+            --continue \
+            --output "downloads/%(title).180B [%(id)s].%(ext)s" \
+            "https://www.youtube.com/watch?v=w_B05yg7sDw"
+
+      - name: Verify downloaded video
+        run: |
+          echo "Checking downloaded files..."
+          find downloads -type f -name "*.mp4" -print
+
+          VIDEO=$(find downloads -type f -name "*.mp4" | head -n 1)
+
+          if [ -z "$VIDEO" ]; then
+            echo "ERROR: No MP4 video was downloaded."
+            exit 1
+          fi
+
+          echo "Video details:"
+          ffprobe -v error \
+            -show_entries format=duration,size \
+            -of default=noprint_wrappers=1 "$VIDEO"
+
+          echo "File size:"
+          du -h "$VIDEO"
+
+      - name: Upload video to GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: downloaded-youtube-video
+          path: downloads/*.mp4
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Download complete
+        run: |
+          echo "SUCCESS: Video downloaded and uploaded."
+          
