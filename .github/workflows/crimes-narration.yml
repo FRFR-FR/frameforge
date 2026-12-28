@@ -1,0 +1,260 @@
+name: crimes-narration
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/crimes-narration.yml']
+permissions:
+  contents: write
+env:
+  PYTHONUNBUFFERED: "1"
+  OMP_NUM_THREADS: "4"
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+          sudo apt-get update && sudo apt-get install -y sox
+      - run: |
+          cat > v.py <<'PY'
+          import torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          torch.manual_seed(7)
+          m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",device_map="cpu",dtype=torch.float32)
+          w,sr=m.generate_voice_design(language="English",
+            text="The boy is ten years old, and he is eating his breakfast. The oatmeal is warm. The milk is cold. And both of them are radioactive.",
+            instruct="A man in his fifties, low warm voice with slight gravel, American. A dry, cynical true crime storyteller speaking quietly to one person. Unhurried, restrained, natural breaths, never announcer-like.")
+          sf.write("ref.wav",w[0],sr)
+          PY
+          python v.py
+      - uses: actions/upload-artifact@v4
+        with: {name: ref, path: ref.wav}
+  speak:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0,1,2,3,4,5,6,7]}
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {name: ref}
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+          sudo apt-get update && sudo apt-get install -y sox
+      - env: {SHARD: '${{ matrix.shard }}'}
+        run: |
+          cat > script.txt <<'TXT'
+          The boy is ten years old, and he is eating his breakfast.
+
+          The oatmeal is warm. The milk is cold. And both of them are radioactive.
+
+          He doesn't know that. The adults watching him eat do.
+
+          And he's the gentle one. Stay, and you'll meet a company that had asbestos injected into prisoners, a banana giant that paid a death squad, and a chemical maker that watched the cows die and kept pouring. The last story is in your pocket right now.
+
+          Count how many of them went to prison. It won't take you long. Subscribe, and let's begin.
+
+          Massachusetts, the late nineteen forties. The Fernald State School. A place for the boys nobody wanted. Long days, hard staff, no visitors.
+
+          Then, a miracle. Some of them are invited to join a Science Club. Ball games. Presents. Extra breakfast. For a child who has never been picked for anything, it is the best day of his life.
+
+          It was the setup.
+
+          Picture him. He combs his hair for the first meeting. He sits up straight. He wants these men to like him, because men like this never visit places like Fernald. They smile. They write things down. He thinks they are writing about how good he is.
+
+          They are writing about what's passing through his body.
+
+          Quaker Oats wanted to beat a rival cereal. So, with Quaker money, scientists laced the boys' food with radioactive tracers and watched where it went inside them. Some were even injected.
+
+          Think about the meeting where that got approved. Someone needed children who couldn't say no. Someone else said, I know a place.
+
+          The boys were grown men before they learned what had been in the bowl. The bill, decades later, was under two million dollars, shared with the university. Nobody saw the inside of a cell.
+
+          And the boy? Imagine him at fifty, reading the news, and slowly realising that the happiest mornings of his childhood were somebody's experiment. The presents. The ball games. All of it was bait.
+
+          You can pay a man for a lot of things. You can't give him back the one good memory you turned rotten.
+
+          But some men were already in one. And a much bigger company knew exactly where to find them.
+
+          Holmesburg Prison, Philadelphia. Stone corridors, locked doors, and men so broke that a few dollars could change their week. A skin doctor named Albert Kligman walked in and later said all he saw before him were acres of skin.
+
+          Not men. Skin.
+
+          A man sits on a cold bench with his shirt off. He doesn't ask what's in the needle. In here, asking questions gets you crossed off the list, and crossed off means no money for soap, for cigarettes, for a call home. So he turns his back, holds still, and lets them do it.
+
+          And one of the clients paying for that skin was Johnson and Johnson. The baby company. Soft towels, bath time, that smell.
+
+          Their famous powder came from talc, and talc can sit in the ground right beside asbestos. So in nineteen seventy-one they paid for a little test. Ten prisoners. Needles in their backs. Talc in one spot, asbestos in another, to see what each would do to a living human being.
+
+          Asbestos. Everyone already knew it could kill.
+
+          Half a century later the papers surfaced, and the company said it regretted it. Regret. The cheapest word in business.
+
+          Think about the two rooms. In one, a mother shakes white powder over her baby, hums a song, and trusts the label without a second thought. In the other, a man in a prison uniform waits for the skin on his back to swell.
+
+          Same company. Same powder on its mind. One room went into the adverts. The other went into a filing cabinet.
+
+          Prisoners can be hidden behind walls. The next company poisoned an entire town, straight out of the kitchen tap.
+
+          Parkersburg, West Virginia. One employer feeds nearly everyone. DuPont.
+
+          Inside the plant they make Teflon, so your eggs won't stick. To make it, they use a chemical that never breaks down. It goes into the river, into the soil, into the blood, and it stays.
+
+          And for years, life in Parkersburg looks perfect. Good wages. Little league. Barbecues by the river. When your whole town is paid by one company, you don't ask what's coming out of its pipes. You say thank you.
+
+          A female worker gives birth. Her son, Bucky, arrives with a single nostril. The company quietly moves women off the line. And keeps the chemical flowing.
+
+          Then it tests the town's drinking water. The poison is there. Executives sit down, weigh the cost of stopping against the money coming in, and choose the money.
+
+          Downstream, a farmer is filming. His cows stagger. Calves are born wrong. Black teeth. Tumours. More than a hundred animals dead, and a man pointing his camera at their insides, begging someone to believe him.
+
+          Imagine being him. You call for help and the phone goes quiet. Neighbours look away, because their mortgage is signed with DuPont money. Your animals go mad in front of you, the same animals you fed by hand. And every evening, you and your family turn on the kitchen tap and pour yourselves another glass.
+
+          He wasn't crazy. He was just early.
+
+          Years later, the company paid. Hundreds of millions, which sounds enormous until you see what it was earning. It admitted no wrongdoing. Not one executive went to prison.
+
+          That was poison in the water. What comes next is sweet, wrapped in foil, and made by children.
+
+          West Africa. Deep in the cocoa farms, a boy lifts a machete almost as long as his arm. He sprays chemicals with no mask. He carries sacks that bend his spine. He may never taste a bar of chocolate in his life.
+
+          Some former child workers say they were taken across the border from Mali with the promise of a job. Then no pay, no phone, no way home. Just another harvest, and another.
+
+          Night comes. He lies on the floor of a hut, shoulders raw, and tries to remember his mother's face. He counts the days, then loses count. If he runs, where would he go? The trees look the same in every direction.
+
+          Half a world away, another child rips open a shiny wrapper and grins. Two boys, joined by one bean. Only one of them knows it.
+
+          The chocolate giants knew the world was watching. So in two thousand and one they made a solemn promise to end the worst child labour.
+
+          The deadline came. They moved it. It came again. They moved it again.
+
+          Twenty years on, about one and a half million children were still estimated to be working in cocoa. When former child slaves took Nestlé to America's highest court, their case was thrown out, largely because of where the decisions were made.
+
+          Mars. Hershey. Nestlé. Happy Halloween.
+
+          Looking away is one thing. Our next company didn't look away. It paid the gunmen.
+
+          Colombia, nineteen ninety-seven. Men with rifles decide who lives. They call themselves a self-defence force. In reality they massacre villages and leave bodies by the road as a message.
+
+          And Chiquita, the friendly banana with the blue sticker, starts paying them.
+
+          Not once. More than a hundred times. Around one point seven million dollars, written neatly into the books as security.
+
+          America declares the group terrorists. Chiquita keeps paying. Its own lawyers say stop. It keeps paying.
+
+          A farmer hears trucks in the night. A list of names is read aloud. By morning, his wife is searching the roadside.
+
+          Now picture the other end of that money. A clean office. Air conditioning. Someone signs off a payment, files it under security, and checks what's for lunch. No blood on the carpet. No screaming on the line. Just another number that keeps the bananas moving, yellow and perfect, onto your kitchen counter.
+
+          The company said it was being extorted. It pleaded guilty anyway, and paid a fine. Twenty-five million dollars. The executives went home. Seventeen years passed before a jury made it pay a group of the victims' families. Seventeen years.
+
+          Banana money is small next to what comes now. This company didn't sell food or soap. It sold a way of counting human beings.
+
+          Berlin, nineteen thirty-three. Hitler has power, and his government wants to know who everyone is. Every name. Every ancestor.
+
+          By hand, that takes years. By machine, it's fast.
+
+          The machine reads punched cards. A hole here means your religion. A hole there, your nationality. A whole life, reduced to holes.
+
+          The German firm supplying those machines was owned by I.B.M.
+
+          The boss in New York, Thomas Watson, accepted a medal from Hitler's government. He kept it for three years.
+
+          Picture the room. Clerks in neat rows. Machines chattering like rain on a tin roof. Every card a person who has no idea they've just been found.
+
+          Somewhere in that city a family is setting the table. A father is complaining about work. A little girl won't eat her vegetables. They filled in the form because good citizens fill in forms. They have no idea that paper remembers, and that machines never forget where you live.
+
+          The regime fell. Its leaders faced trial. I.B.M. became one of the most admired companies on earth.
+
+          The next industry didn't need a dictator. Its victims walked into shops and paid.
+
+          New York, nineteen fifty-three. The kings of American tobacco gather at the Plaza Hotel. Scientists are linking cigarettes to cancer. So do they fix the product? Of course not. They decide to fix your mind.
+
+          They promise the public that your health comes first. Behind closed doors, one of their own lawyers writes that they are in the business of selling an addictive drug. Another paper puts the plan in four words. Doubt is our product.
+
+          And it works beautifully. Film stars light up. Doctors grin from magazine pages. A father smokes at the dinner table while his children breathe it in. Years later he coughs into a handkerchief, sees red, and hides it so nobody worries.
+
+          He thought it was still being debated. That is exactly what he was meant to think.
+
+          In nineteen ninety-four, seven tobacco bosses raise their right hands before Congress and say they don't believe nicotine is addictive. One after another. Straight faces.
+
+          A judge later ruled they had deceived the public for decades. They paid billions, raised their prices, and carried on. Seven chiefs. Zero prison cells. And their product still kills millions every year.
+
+          Oatmeal. Powder. Water. Chocolate. Bananas. Cards. Cigarettes. You might think these are old sins from a crueller time.
+
+          Now look at what's in your hand.
+
+          Eastern Congo. Green hills, red mud, and under the mud, the metals that make our gadgets work. Armed groups know what they're worth. They seize the mines, tax the diggers, and turn rocks into rifles.
+
+          In the tunnels, men and children claw at the earth with their hands. When a tunnel collapses, nobody comes. Villages empty in the night. Thousands are dead. And far away, under bright white lights, someone unwraps something new, and smiles.
+
+          You know that smile. The crisp box. The slow lift of the lid. The screen lighting up your face for the very first time. Nothing in that moment smells of mud or gunpowder. It's designed that way. White box, clean lines, not a fingerprint on it.
+
+          In twenty twenty-four, Congo's government did something almost nobody dares to do. It took on Apple. It said war minerals were being smuggled out, washed clean on paper, and slipped into the company's products.
+
+          Apple says it's all untrue. It has audits. It has a code of conduct. They always have a code of conduct.
+
+          French prosecutors walked away. Belgium started digging.
+
+          So ask yourself. When a rock passes through enough hands, who can still see the blood on it?
+
+          A boy with a bowl. A prisoner with a needle in his back. A farmer filming his dying cows.
+
+          This wasn't done by monsters in caves. It was done by people in good suits, who held meetings, took notes, and went home for dinner. And when it all came out, they paid with the company's money, never with a single day of their freedom.
+
+          Steal a chocolate bar and you can be arrested. Build an empire on the children who pick the cocoa, and you get a shareholder meeting. Poison one glass of water and you're a criminal. Poison a whole river and you're a case file, a settlement, a line in the yearly report.
+
+          That's not justice with a few holes in it. That's a price list.
+
+          They're counting on one thing. That you'll forget.
+
+          So don't. Tell me in the comments which one you can't get out of your head. And subscribe, because there is no shortage of files left to open.
+          TXT
+          cat > s.py <<'PY'
+          import os, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          P=[p.strip() for p in open("script.txt").read().split("\n\n") if p.strip()]
+          m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base",device_map="cpu",dtype=torch.float32)
+          ref="The boy is ten years old, and he is eating his breakfast. The oatmeal is warm. The milk is cold. And both of them are radioactive."
+          prompt=m.create_voice_clone_prompt(ref_audio="ref.wav",ref_text=ref)
+          os.makedirs("out",exist_ok=True)
+          for i in range(int(os.environ["SHARD"]),len(P),8):
+              torch.manual_seed(100+i)
+              w,sr=m.generate_voice_clone(text=P[i],language="English",voice_clone_prompt=prompt)
+              sf.write(f"out/{i:03d}.wav",w[0],sr); print(i,len(w[0])/sr,flush=True)
+          PY
+          python s.py
+      - uses: actions/upload-artifact@v4
+        with: {name: 'part-${{ matrix.shard }}', path: out}
+  merge:
+    needs: speak
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: part-*, path: parts, merge-multiple: true}
+      - run: |
+          pip install soundfile numpy
+          mkdir -p audio_outputs/crimes-documentary
+          cat > j.py <<'PY'
+          import glob, json, numpy as np, soundfile as sf
+          out=[]; times=[]; t=0.0
+          for f in sorted(glob.glob("parts/*.wav")):
+              a,sr=sf.read(f); d=len(a)/sr
+              times.append({"paragraph":int(f[-7:-4]),"start":round(t,2),"end":round(t+d,2)})
+              out+=[a,np.zeros(int(sr*0.6))]; t+=d+0.6
+          sf.write("full.wav",np.concatenate(out),sr)
+          json.dump(times,open("audio_outputs/crimes-documentary/timings.json","w"),indent=1)
+          PY
+          python j.py
+          ffmpeg -i full.wav -af loudnorm=I=-15:TP=-1.5 -ar 44100 -b:a 192k audio_outputs/crimes-documentary/narration.mp3
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add audio_outputs/crimes-documentary && git commit -m "documentary narration" && git pull --rebase && git push
