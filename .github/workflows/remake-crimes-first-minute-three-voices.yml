@@ -1,0 +1,47 @@
+name: Remake Crimes Narration First Minute — Three Reference Voices
+
+on:
+  push:
+    paths:
+      - ".github/workflows/remake-crimes-first-minute-three-voices.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  remake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install audio tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+
+      - name: Verify original narration
+        run: |
+          test -f audio_outputs/crimes-full/narration.mp3
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 audio_outputs/crimes-full/narration.mp3
+
+      - name: Clone the three timestamp voices and remake the first minute
+        run: python tools/remake_crimes_first_minute_three_voices.py
+
+      - name: Upload the remade narration and reference clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: crimes-first-minute-three-voices
+          path: audio_outputs/crimes-three-voice-remake/
+          if-no-files-found: error
+          compression-level: 0
