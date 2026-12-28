@@ -1,10 +1,11 @@
-name: Crimes Narration — User Voice Design
+name: Crimes Narration - User Voice Neutral Remake
 
 on:
   push:
     branches: [main]
     paths:
       - ".github/workflows/crimes-user-voice-remake.yml"
+      - "tools/remake_crimes_first_minute_user_voice.py"
   workflow_dispatch:
 
 permissions:
@@ -35,13 +36,13 @@ jobs:
           test -f audio_outputs/crimes-full/narration.mp3
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 audio_outputs/crimes-full/narration.mp3
 
-      - name: Generate first minute using the detailed user-inspired voice design
+      - name: Generate first minute in one steady neutral user-inspired voice
         run: python tools/remake_crimes_first_minute_user_voice.py
 
-      - name: Upload MP3 and full voice description
+      - name: Upload neutral MP3 and voice description
         uses: actions/upload-artifact@v4
         with:
-          name: crimes-first-minute-user-voice
+          name: crimes-first-minute-user-voice-neutral
           path: audio_outputs/crimes-user-voice-remake/
           if-no-files-found: error
           compression-level: 0
