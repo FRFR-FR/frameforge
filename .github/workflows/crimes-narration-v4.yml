@@ -1,0 +1,396 @@
+name: crimes-narration-v4
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/crimes-narration-v4.yml']
+permissions:
+  contents: write
+env:
+  PYTHONUNBUFFERED: "1"
+  OMP_NUM_THREADS: "4"
+jobs:
+  speak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0,1,2,3,4,5,6,7]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg sox
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+      - env: {SHARD: '${{ matrix.shard }}'}
+        run: |
+          cat > script.txt <<'TXT'
+          These boys are eating radioactive oatmeal. They don't know it. The men who served it do.
+
+          It is one of eight stories. In the others, prisoners have asbestos injected under their skin. A banana company pays a death squad. A town drinks poison from its own taps. And the last story may be sitting in your hand right now.
+
+          In almost every boardroom you are about to enter, someone knew. Watch for what they did next.
+
+          ---
+
+          Massachusetts, nineteen forty-nine. At the Fernald State School, being chosen for the Science Club is a rare piece of luck.
+
+          Fernald is where the state sends boys it has no other plan for. The days are long. The staff are strict. Visitors are few.
+
+          So when a group is picked for something special, they are delighted. There are ball games. There are presents. There is extra breakfast. For some of them, it is the first time anyone has chosen them for anything.
+
+          Quaker Oats has a problem. A rival hot cereal is competing for the nation's breakfast table. Quaker wants science on its side.
+
+          So it helps pay for a study. Researchers lace the boys' food with radioactive tracers, then measure where those tracers go. Some boys are also injected.
+
+          Letters go home to the families who can be reached. They mention nutrition. They do not mention radiation.
+
+          The boys grow up. Decades pass before they learn what was in the bowl. In the end, Quaker and the university pay less than two million dollars to settle. No one goes to prison.
+
+          Some men, however, were already there. And a far bigger company knew where to find them.
+
+          ---
+
+          Holmesburg Prison, Philadelphia. Behind these walls, a few dollars buys soap, cigarettes, or a little help for a family outside.
+
+          A university skin specialist named Albert Kligman sees an opportunity. Years later, he recalls his first visit. All he saw before him, he said, were acres of skin.
+
+          Companies pay him to test things on that skin. One of them is Johnson and Johnson, the name on millions of bottles of baby powder.
+
+          The powder is made from talc. In the ground, talc can sit close to asbestos, which causes cancer.
+
+          In nineteen seventy-one, the company pays for an experiment. Ten prisoners receive injections in their backs. Talc goes into some sites. Asbestos goes into others. The purpose is to compare how living skin responds.
+
+          The men are paid. They sign. But a signature means something different when the person holding the pen cannot walk away.
+
+          The records surface half a century later. The company says it regrets the study. No one goes to prison.
+
+          Prisoners are easy to hide. Our next victims were not hidden at all. They were an entire town.
+
+          ---
+
+          Parkersburg, West Virginia. For many families here, one employer pays for the house, the car and the Christmas presents. That employer is DuPont.
+
+          At its plant beside the Ohio River, DuPont makes Teflon. To make it, the company uses a chemical called C8. C8 does not break down. It moves into water, into soil, and into blood, and it stays.
+
+          In nineteen eighty-one, a worker's baby is born with serious defects of the face. His name is Bucky Bailey. The company moves women away from the line. The chemical keeps flowing.
+
+          A few years later, staff quietly test the drinking water nearby. C8 is in it. Executives weigh the cost of stopping. They carry on.
+
+          Downstream, a farmer named Wilbur Tennant is watching his cattle die. Calves are born deformed. Animals he has fed by hand turn wild and sick. He picks up a video camera, because he knows nobody will take his word for it.
+
+          He finds a lawyer. The lawyer finds the company's own papers. They show how long DuPont had been worried, and how little it had said.
+
+          Scientists later link the chemical to diseases that include kidney cancer and testicular cancer. The company pays hundreds of millions of dollars to settle thousands of claims. It admits no wrongdoing. No one goes to prison.
+
+          That poison had no taste. The next story is very sweet.
+
+          ---
+
+          In the cocoa farms of Ivory Coast and Ghana, a boy lifts a machete that is nearly as long as his arm.
+
+          He splits pods. He carries heavy sacks. He sprays chemicals with no mask. There is a good chance he has never tasted a bar of chocolate.
+
+          Some former workers say they left Mali as children, having been promised paid work. There was no pay. There was no way home.
+
+          The world's chocolate companies hear the stories. In two thousand and one, they make a public promise to end the worst forms of child labour.
+
+          The deadline arrives. They move it. The next one arrives. They move that too.
+
+          Nearly twenty years after the promise, researchers estimate that about one and a half million children are working in cocoa in those two countries.
+
+          A group of men who say they were child slaves takes Nestlé and Cargill to court in the United States. The case travels all the way to the Supreme Court. There it is thrown out, largely over where the decisions were made.
+
+          The chocolate is still on the shelf. Mars. Hershey. Nestlé. You know the names.
+
+          These companies are accused of looking away. The next one opened its wallet.
+
+          ---
+
+          This is Urabá, in the north of Colombia. It is banana country, close to the Caribbean coast, with ports that send fruit across the world.
+
+          In the nineteen nineties, it is also a war zone. A paramilitary army called the United Self-Defense Forces is taking control. Its methods are massacre, disappearance and fear.
+
+          Chiquita grows bananas here. From nineteen ninety-seven, Chiquita pays these men.
+
+          It makes more than a hundred payments, about one point seven million dollars in all. In the company's books, the money is recorded as security.
+
+          In two thousand and one, the United States names the group a terrorist organisation. The payments continue. Chiquita's own lawyers warn that they must stop. The payments continue.
+
+          Out on the back roads, families learn to dread the sound of a truck at night.
+
+          In two thousand and seven, Chiquita pleads guilty to a federal crime. It says it was being extorted. It pays a twenty-five million dollar fine. No executive goes to prison.
+
+          The families wait another seventeen years before a jury orders the company to pay some of them for their dead.
+
+          Chiquita helped pay for the guns. Our next company helped a government count its people. The government was Adolf Hitler's.
+
+          ---
+
+          Berlin, nineteen thirty-three. The new regime wants to know who lives in Germany. Their names, their addresses, their religion, their ancestry.
+
+          By hand, this would take years. A machine can do it much faster.
+
+          The machine reads punched cards. Each hole records a fact. Put enough holes in a card, and you have a person.
+
+          The German company that supplies the machines is called Dehomag. Its owner is an American firm, I.B.M.
+
+          In nineteen thirty-seven, the head of I.B.M., Thomas Watson, accepts a medal from Hitler's government. He keeps it until nineteen forty.
+
+          The machines serve the Nazi state through its census, its railways and its camps. Clerks feed in the cards. The sorters run. On each card is someone who has no idea how easy they have become to find.
+
+          After the war, Nazi leaders are put on trial. No one from I.B.M. is tried for any of this. The company goes on to become one of the most admired in the world.
+
+          The next industry needed no dictator. Its victims paid at the counter.
+
+          ---
+
+          New York, December nineteen fifty-three. The heads of America's largest tobacco companies meet at the Plaza Hotel.
+
+          Scientists are linking cigarettes to cancer. Sales are at risk. The companies could warn their customers. Instead, they hire a public relations firm.
+
+          In January, they publish a promise in hundreds of newspapers. Public health, they say, comes before everything else.
+
+          In private, the story is different. In nineteen sixty-three, a company lawyer writes that nicotine is addictive, and that they are in the business of selling it. A later memo sums up the plan in four words. Doubt is our product.
+
+          In nineteen ninety-four, seven tobacco chiefs stand before Congress and raise their right hands. One after another, they say they do not believe nicotine is addictive.
+
+          Their documents say otherwise. A federal judge later finds that the companies deceived the public for decades. They pay billions, raise their prices and carry on selling. None of the seven goes to prison.
+
+          Today, tobacco kills more than seven million people a year.
+
+          You might think these stories belong to another age. So look at the device in your hand.
+
+          ---
+
+          Eastern Congo. Beneath these green hills lie tin, tantalum, tungsten and gold. Small amounts of them sit inside modern electronics.
+
+          Armed groups know what the ground is worth. They seize mines, tax the diggers and buy weapons with the proceeds. Villages empty. Hundreds of thousands of people flee.
+
+          In narrow tunnels, men and children dig by hand. A collapse here rarely makes the news.
+
+          In December twenty twenty-four, the government of Congo takes on one of the richest companies on earth. It files criminal complaints against parts of Apple in France and Belgium. It says minerals from the conflict are smuggled into Rwanda, relabelled, and passed into Apple's supply chain.
+
+          Apple denies it, and points to its audits. French prosecutors drop the complaint. Investigators in Belgium open a case.
+
+          Meanwhile, somewhere far from the mud, a customer lifts the lid off a clean white box.
+
+          ---
+
+          A boy with a bowl of oatmeal. A prisoner with a needle in his back. A farmer filming his dying cattle.
+
+          The people responsible did not look like villains. They held meetings. They took notes. They went home for dinner.
+
+          And when the truth came out, the bill usually went to the company. Money paid by a business. Not years served by a person.
+
+          Steal from a shop, and you can end up in a cell. Poison a river, and you get a settlement.
+
+          Which of these stories will stay with you? Tell us in the comments. And subscribe, because there are plenty more files to open.
+          TXT
+          cat > s.py <<'PY'
+          import os, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          P=[p.strip() for p in open("script.txt").read().split("\n\n") if p.strip() and p.strip()!="---"]
+          m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",device_map="cpu",dtype=torch.float32)
+          INS='Create an original adult English-speaking male voice with a smooth, resonant mid-low baritone and precise neutral American pronunciation. Use a calm, measured, nearly monotone documentary delivery, steady rhythm, minimal pitch variation and restrained emphasis. Sound clear and credible.'
+          os.makedirs("out",exist_ok=True)
+          for i in range(int(os.environ["SHARD"]),len(P),8):
+              torch.manual_seed(21)
+              w,sr=m.generate_voice_design(text=P[i],language="English",instruct=INS)
+              sf.write(f"out/{i:03d}.wav",w[0],sr); print(i,len(w[0])/sr,flush=True)
+          PY
+          python s.py
+      - uses: actions/upload-artifact@v4
+        with: {name: 'part-${{ matrix.shard }}', path: out}
+  merge:
+    needs: speak
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: part-*, path: parts, merge-multiple: true}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install soundfile numpy
+          mkdir -p audio_outputs/crimes-documentary-v4
+          cat > script.txt <<'TXT'
+          These boys are eating radioactive oatmeal. They don't know it. The men who served it do.
+
+          It is one of eight stories. In the others, prisoners have asbestos injected under their skin. A banana company pays a death squad. A town drinks poison from its own taps. And the last story may be sitting in your hand right now.
+
+          In almost every boardroom you are about to enter, someone knew. Watch for what they did next.
+
+          ---
+
+          Massachusetts, nineteen forty-nine. At the Fernald State School, being chosen for the Science Club is a rare piece of luck.
+
+          Fernald is where the state sends boys it has no other plan for. The days are long. The staff are strict. Visitors are few.
+
+          So when a group is picked for something special, they are delighted. There are ball games. There are presents. There is extra breakfast. For some of them, it is the first time anyone has chosen them for anything.
+
+          Quaker Oats has a problem. A rival hot cereal is competing for the nation's breakfast table. Quaker wants science on its side.
+
+          So it helps pay for a study. Researchers lace the boys' food with radioactive tracers, then measure where those tracers go. Some boys are also injected.
+
+          Letters go home to the families who can be reached. They mention nutrition. They do not mention radiation.
+
+          The boys grow up. Decades pass before they learn what was in the bowl. In the end, Quaker and the university pay less than two million dollars to settle. No one goes to prison.
+
+          Some men, however, were already there. And a far bigger company knew where to find them.
+
+          ---
+
+          Holmesburg Prison, Philadelphia. Behind these walls, a few dollars buys soap, cigarettes, or a little help for a family outside.
+
+          A university skin specialist named Albert Kligman sees an opportunity. Years later, he recalls his first visit. All he saw before him, he said, were acres of skin.
+
+          Companies pay him to test things on that skin. One of them is Johnson and Johnson, the name on millions of bottles of baby powder.
+
+          The powder is made from talc. In the ground, talc can sit close to asbestos, which causes cancer.
+
+          In nineteen seventy-one, the company pays for an experiment. Ten prisoners receive injections in their backs. Talc goes into some sites. Asbestos goes into others. The purpose is to compare how living skin responds.
+
+          The men are paid. They sign. But a signature means something different when the person holding the pen cannot walk away.
+
+          The records surface half a century later. The company says it regrets the study. No one goes to prison.
+
+          Prisoners are easy to hide. Our next victims were not hidden at all. They were an entire town.
+
+          ---
+
+          Parkersburg, West Virginia. For many families here, one employer pays for the house, the car and the Christmas presents. That employer is DuPont.
+
+          At its plant beside the Ohio River, DuPont makes Teflon. To make it, the company uses a chemical called C8. C8 does not break down. It moves into water, into soil, and into blood, and it stays.
+
+          In nineteen eighty-one, a worker's baby is born with serious defects of the face. His name is Bucky Bailey. The company moves women away from the line. The chemical keeps flowing.
+
+          A few years later, staff quietly test the drinking water nearby. C8 is in it. Executives weigh the cost of stopping. They carry on.
+
+          Downstream, a farmer named Wilbur Tennant is watching his cattle die. Calves are born deformed. Animals he has fed by hand turn wild and sick. He picks up a video camera, because he knows nobody will take his word for it.
+
+          He finds a lawyer. The lawyer finds the company's own papers. They show how long DuPont had been worried, and how little it had said.
+
+          Scientists later link the chemical to diseases that include kidney cancer and testicular cancer. The company pays hundreds of millions of dollars to settle thousands of claims. It admits no wrongdoing. No one goes to prison.
+
+          That poison had no taste. The next story is very sweet.
+
+          ---
+
+          In the cocoa farms of Ivory Coast and Ghana, a boy lifts a machete that is nearly as long as his arm.
+
+          He splits pods. He carries heavy sacks. He sprays chemicals with no mask. There is a good chance he has never tasted a bar of chocolate.
+
+          Some former workers say they left Mali as children, having been promised paid work. There was no pay. There was no way home.
+
+          The world's chocolate companies hear the stories. In two thousand and one, they make a public promise to end the worst forms of child labour.
+
+          The deadline arrives. They move it. The next one arrives. They move that too.
+
+          Nearly twenty years after the promise, researchers estimate that about one and a half million children are working in cocoa in those two countries.
+
+          A group of men who say they were child slaves takes Nestlé and Cargill to court in the United States. The case travels all the way to the Supreme Court. There it is thrown out, largely over where the decisions were made.
+
+          The chocolate is still on the shelf. Mars. Hershey. Nestlé. You know the names.
+
+          These companies are accused of looking away. The next one opened its wallet.
+
+          ---
+
+          This is Urabá, in the north of Colombia. It is banana country, close to the Caribbean coast, with ports that send fruit across the world.
+
+          In the nineteen nineties, it is also a war zone. A paramilitary army called the United Self-Defense Forces is taking control. Its methods are massacre, disappearance and fear.
+
+          Chiquita grows bananas here. From nineteen ninety-seven, Chiquita pays these men.
+
+          It makes more than a hundred payments, about one point seven million dollars in all. In the company's books, the money is recorded as security.
+
+          In two thousand and one, the United States names the group a terrorist organisation. The payments continue. Chiquita's own lawyers warn that they must stop. The payments continue.
+
+          Out on the back roads, families learn to dread the sound of a truck at night.
+
+          In two thousand and seven, Chiquita pleads guilty to a federal crime. It says it was being extorted. It pays a twenty-five million dollar fine. No executive goes to prison.
+
+          The families wait another seventeen years before a jury orders the company to pay some of them for their dead.
+
+          Chiquita helped pay for the guns. Our next company helped a government count its people. The government was Adolf Hitler's.
+
+          ---
+
+          Berlin, nineteen thirty-three. The new regime wants to know who lives in Germany. Their names, their addresses, their religion, their ancestry.
+
+          By hand, this would take years. A machine can do it much faster.
+
+          The machine reads punched cards. Each hole records a fact. Put enough holes in a card, and you have a person.
+
+          The German company that supplies the machines is called Dehomag. Its owner is an American firm, I.B.M.
+
+          In nineteen thirty-seven, the head of I.B.M., Thomas Watson, accepts a medal from Hitler's government. He keeps it until nineteen forty.
+
+          The machines serve the Nazi state through its census, its railways and its camps. Clerks feed in the cards. The sorters run. On each card is someone who has no idea how easy they have become to find.
+
+          After the war, Nazi leaders are put on trial. No one from I.B.M. is tried for any of this. The company goes on to become one of the most admired in the world.
+
+          The next industry needed no dictator. Its victims paid at the counter.
+
+          ---
+
+          New York, December nineteen fifty-three. The heads of America's largest tobacco companies meet at the Plaza Hotel.
+
+          Scientists are linking cigarettes to cancer. Sales are at risk. The companies could warn their customers. Instead, they hire a public relations firm.
+
+          In January, they publish a promise in hundreds of newspapers. Public health, they say, comes before everything else.
+
+          In private, the story is different. In nineteen sixty-three, a company lawyer writes that nicotine is addictive, and that they are in the business of selling it. A later memo sums up the plan in four words. Doubt is our product.
+
+          In nineteen ninety-four, seven tobacco chiefs stand before Congress and raise their right hands. One after another, they say they do not believe nicotine is addictive.
+
+          Their documents say otherwise. A federal judge later finds that the companies deceived the public for decades. They pay billions, raise their prices and carry on selling. None of the seven goes to prison.
+
+          Today, tobacco kills more than seven million people a year.
+
+          You might think these stories belong to another age. So look at the device in your hand.
+
+          ---
+
+          Eastern Congo. Beneath these green hills lie tin, tantalum, tungsten and gold. Small amounts of them sit inside modern electronics.
+
+          Armed groups know what the ground is worth. They seize mines, tax the diggers and buy weapons with the proceeds. Villages empty. Hundreds of thousands of people flee.
+
+          In narrow tunnels, men and children dig by hand. A collapse here rarely makes the news.
+
+          In December twenty twenty-four, the government of Congo takes on one of the richest companies on earth. It files criminal complaints against parts of Apple in France and Belgium. It says minerals from the conflict are smuggled into Rwanda, relabelled, and passed into Apple's supply chain.
+
+          Apple denies it, and points to its audits. French prosecutors drop the complaint. Investigators in Belgium open a case.
+
+          Meanwhile, somewhere far from the mud, a customer lifts the lid off a clean white box.
+
+          ---
+
+          A boy with a bowl of oatmeal. A prisoner with a needle in his back. A farmer filming his dying cattle.
+
+          The people responsible did not look like villains. They held meetings. They took notes. They went home for dinner.
+
+          And when the truth came out, the bill usually went to the company. Money paid by a business. Not years served by a person.
+
+          Steal from a shop, and you can end up in a cell. Poison a river, and you get a settlement.
+
+          Which of these stories will stay with you? Tell us in the comments. And subscribe, because there are plenty more files to open.
+          TXT
+          cat > j.py <<'PY'
+          import json, numpy as np, soundfile as sf
+          blocks=[p.strip() for p in open("script.txt").read().split("\n\n") if p.strip()]
+          out=[]; times=[]; t=0.0; i=0
+          for k,b in enumerate(blocks):
+              if b=="---": continue
+              a,sr=sf.read(f"parts/{i:03d}.wav"); d=len(a)/sr
+              gap=1.8 if k+1<len(blocks) and blocks[k+1]=="---" else 0.7
+              times.append({"paragraph":i,"start":round(t,2),"end":round(t+d,2),"text":b})
+              out+=[a,np.zeros(int(sr*gap))]; t+=d+gap; i+=1
+          sf.write("full.wav",np.concatenate(out),sr)
+          json.dump(times,open("audio_outputs/crimes-documentary-v4/timings.json","w"),indent=1)
+          PY
+          python j.py
+          ffmpeg -v error -i full.wav -af loudnorm=I=-15:TP=-1.5 -ar 44100 -b:a 192k audio_outputs/crimes-documentary-v4/narration.mp3
+          git config user.name media-bot; git config user.email media-bot@users.noreply.github.com
+          git add audio_outputs/crimes-documentary-v4 && git commit -m "documentary narration v4" && git pull --rebase && git push
