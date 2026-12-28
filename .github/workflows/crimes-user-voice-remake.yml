@@ -1,0 +1,47 @@
+name: Crimes Narration — User Voice Design
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/crimes-user-voice-remake.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  remake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out FrameForge
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg and Qwen3-TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install qwen-tts soundfile numpy
+
+      - name: Verify source narration is present
+        run: |
+          test -f audio_outputs/crimes-full/narration.mp3
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 audio_outputs/crimes-full/narration.mp3
+
+      - name: Generate first minute using the detailed user-inspired voice design
+        run: python tools/remake_crimes_first_minute_user_voice.py
+
+      - name: Upload MP3 and full voice description
+        uses: actions/upload-artifact@v4
+        with:
+          name: crimes-first-minute-user-voice
+          path: audio_outputs/crimes-user-voice-remake/
+          if-no-files-found: error
+          compression-level: 0
