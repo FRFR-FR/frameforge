@@ -1,0 +1,1 @@
+Trigger the current FrameForge richest-video pipeline. The uploaded archive is an older fetch-and-pack variant; the repository already contains the newer integrated fetch, Qwen3 narration, and render workflows.
