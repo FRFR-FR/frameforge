@@ -1,0 +1,37 @@
+name: Single voice narration
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/crimes-single-voice.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Get original voice reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p reference
+          gh run download 52324723125 --repo "$GITHUB_REPOSITORY" --name crimes-full-narration-qwen3-sarcastic --dir reference
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install qwen-tts soundfile numpy
+      - name: Generate with fixed speaker reference
+        run: python tools/generate_crimes_single_voice.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: single-voice-narration
+          path: audio_outputs/single-voice/
+          retention-days: 30
