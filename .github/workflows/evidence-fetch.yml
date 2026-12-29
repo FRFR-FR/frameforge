@@ -1,1 +1,711 @@
-PLACEHOLDER
+name: evidence-fetch
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/evidence-fetch.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests pillow
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          cat > evidence.json <<'J'
+          {
+          "quaker": [
+          {
+          "cue": "Quaker Oats. You know the guy",
+          "show": "Quaker logos: 1877 man, vintage box, current logo",
+          "wiki": [
+          "Quaker Oats Company"
+          ],
+          "search": [
+          "Quaker Oats logo",
+          "Quaker Oats advertisement"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "Cream of Wheat",
+          "show": "Cream of Wheat box and advert",
+          "wiki": [
+          "Cream of Wheat"
+          ],
+          "search": [
+          "Cream of Wheat advertisement"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "Fernald State School",
+          "show": "The school buildings, map pin",
+          "wiki": [
+          "Walter E. Fernald Developmental Center"
+          ],
+          "search": [
+          "Walter E. Fernald State School"
+          ],
+          "loc": [
+          "Walter E. Fernald State School",
+          "Waltham, Massachusetts",
+          "US"
+          ]
+          },
+          {
+          "cue": "Researchers from M.I.T.",
+          "show": "MIT buildings, logo, 1940s lab",
+          "wiki": [
+          "Massachusetts Institute of Technology"
+          ],
+          "search": [
+          "MIT logo",
+          "MIT 1940s laboratory"
+          ],
+          "loc": [
+          "Massachusetts Institute of Technology",
+          "Cambridge, Massachusetts",
+          "US"
+          ]
+          },
+          {
+          "cue": "President Clinton apologised",
+          "show": "Clinton and the radiation committee",
+          "wiki": [
+          "Advisory Committee on Human Radiation Experiments"
+          ],
+          "search": [
+          "President Clinton radiation experiments 1995"
+          ],
+          "loc": null
+          }
+          ],
+          "jnj": [
+          {
+          "cue": "Johnson and Johnson. Baby powder",
+          "show": "J&J logos old and current, vintage powder tin",
+          "wiki": [
+          "Johnson & Johnson",
+          "Johnson's Baby"
+          ],
+          "search": [
+          "Johnson's baby powder vintage",
+          "Johnson & Johnson logo"
+          ],
+          "loc": [
+          "Johnson & Johnson headquarters",
+          "New Brunswick, New Jersey",
+          "US"
+          ]
+          },
+          {
+          "cue": "Holmesburg Prison",
+          "show": "Holmesburg exterior and cell blocks",
+          "wiki": [
+          "Holmesburg Prison"
+          ],
+          "search": [
+          "Holmesburg Prison"
+          ],
+          "loc": [
+          "Holmesburg Prison",
+          "Philadelphia, Pennsylvania",
+          "US"
+          ]
+          },
+          {
+          "cue": "Albert Kligman",
+          "show": "Kligman, University of Pennsylvania",
+          "wiki": [
+          "Albert Kligman",
+          "University of Pennsylvania"
+          ],
+          "search": [
+          "Albert Kligman"
+          ],
+          "loc": [
+          "University of Pennsylvania",
+          "Philadelphia, Pennsylvania",
+          "US"
+          ]
+          },
+          {
+          "cue": "talc ... asbestos",
+          "show": "Talc and asbestos, each identified",
+          "wiki": [
+          "Talc",
+          "Asbestos"
+          ],
+          "search": [
+          "talc mine",
+          "chrysotile asbestos specimen"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "new company ... bankruptcy",
+          "show": "Court building where the case was heard",
+          "wiki": [
+          "Johnson & Johnson"
+          ],
+          "search": [
+          "Clarkson S. Fisher courthouse Trenton"
+          ],
+          "loc": [
+          "U.S. Courthouse",
+          "Trenton, New Jersey",
+          "US"
+          ]
+          }
+          ],
+          "dupont": [
+          {
+          "cue": "DuPont, the proud parents of Teflon",
+          "show": "DuPont oval logos old and current, Teflon adverts",
+          "wiki": [
+          "DuPont",
+          "Polytetrafluoroethylene"
+          ],
+          "search": [
+          "DuPont logo",
+          "Teflon advertisement",
+          "Roy Plunkett Teflon"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "Parkersburg, West Virginia",
+          "show": "Washington Works plant and town, map",
+          "wiki": [
+          "Washington Works",
+          "Parkersburg, West Virginia"
+          ],
+          "search": [
+          "DuPont Washington Works"
+          ],
+          "loc": [
+          "DuPont Washington Works",
+          "Washington, West Virginia",
+          "US"
+          ]
+          },
+          {
+          "cue": "C8 never breaks down",
+          "show": "PFOA molecule diagram, Ohio River",
+          "wiki": [
+          "Perfluorooctanoic acid",
+          "Ohio River"
+          ],
+          "search": [
+          "PFOA molecule"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "Rob Bilott",
+          "show": "Bilott, Tennant story, Dark Waters",
+          "wiki": [
+          "Robert Bilott"
+          ],
+          "search": [
+          "Robert Bilott lawyer"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "government fines DuPont",
+          "show": "EPA seal and headquarters",
+          "wiki": [
+          "United States Environmental Protection Agency"
+          ],
+          "search": [
+          "EPA headquarters Washington"
+          ],
+          "loc": [
+          "EPA headquarters",
+          "Washington, D.C.",
+          "US"
+          ]
+          }
+          ],
+          "chocolate": [
+          {
+          "cue": "Chocolate! Mars, Hershey, Nestlé",
+          "show": "All three logos, old and current",
+          "wiki": [
+          "Mars Inc.",
+          "The Hershey Company",
+          "Nestlé"
+          ],
+          "search": [
+          "Hershey logo old",
+          "Nestle logo vintage",
+          "Mars chocolate advertisement vintage"
+          ],
+          "loc": [
+          "Nestlé headquarters",
+          "Vevey, Switzerland",
+          "CH"
+          ]
+          },
+          {
+          "cue": "West Africa ... Ivory Coast and Ghana",
+          "show": "Real cocoa farms there, maps",
+          "wiki": [
+          "Cocoa production in Ivory Coast",
+          "Cocoa production in Ghana"
+          ],
+          "search": [
+          "cocoa farmer Côte d'Ivoire",
+          "cocoa farm Ghana child"
+          ],
+          "loc": [
+          "Cocoa belt",
+          "Côte d'Ivoire",
+          "CI"
+          ]
+          },
+          {
+          "cue": "across the border from Mali",
+          "show": "Mali to Côte d’Ivoire map",
+          "wiki": [
+          "Mali"
+          ],
+          "search": [
+          "Sikasso Mali",
+          "Mali Ivory Coast map"
+          ],
+          "loc": [
+          "Border region",
+          "Sikasso, Mali",
+          "ML"
+          ]
+          },
+          {
+          "cue": "A lawmaker pushes for a label",
+          "show": "Eliot Engel, the Capitol",
+          "wiki": [
+          "Harkin–Engel Protocol",
+          "Eliot Engel"
+          ],
+          "search": [
+          "Eliot Engel portrait"
+          ],
+          "loc": [
+          "United States Capitol",
+          "Washington, D.C.",
+          "US"
+          ]
+          },
+          {
+          "cue": "Supreme Court",
+          "show": "The Court building and the case",
+          "wiki": [
+          "Nestlé USA, Inc. v. Doe",
+          "Supreme Court Building"
+          ],
+          "search": [
+          "United States Supreme Court building"
+          ],
+          "loc": [
+          "Supreme Court of the United States",
+          "Washington, D.C.",
+          "US"
+          ]
+          },
+          {
+          "cue": "Hershey, Mars head offices",
+          "show": "Head office buildings",
+          "wiki": [
+          "Hershey, Pennsylvania"
+          ],
+          "search": [
+          "Hershey chocolate factory",
+          "Mars headquarters McLean"
+          ],
+          "loc": [
+          "The Hershey Company",
+          "Hershey, Pennsylvania",
+          "US"
+          ]
+          }
+          ],
+          "chiquita": [
+          {
+          "cue": "Chiquita. The banana with the sticker",
+          "show": "Chiquita logos, Miss Chiquita, stickers",
+          "wiki": [
+          "Chiquita",
+          "Miss Chiquita"
+          ],
+          "search": [
+          "Chiquita logo",
+          "Miss Chiquita"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "United Fruit ... banana republic",
+          "show": "United Fruit logo, Great White Fleet, Central America map",
+          "wiki": [
+          "United Fruit Company",
+          "Banana republic"
+          ],
+          "search": [
+          "United Fruit Company",
+          "banana republic map Central America"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "1928 strike",
+          "show": "Ciénaga massacre photos, pin",
+          "wiki": [
+          "Banana Massacre"
+          ],
+          "search": [
+          "Masacre de las bananeras"
+          ],
+          "loc": [
+          "Ciénaga",
+          "Magdalena, Colombia",
+          "CO"
+          ]
+          },
+          {
+          "cue": "Guatemala 1954",
+          "show": "Árbenz, CIA seal",
+          "wiki": [
+          "1954 Guatemalan coup d'état",
+          "Jacobo Árbenz"
+          ],
+          "search": [
+          "Jacobo Arbenz"
+          ],
+          "loc": [
+          "National Palace",
+          "Guatemala City",
+          "GT"
+          ]
+          },
+          {
+          "cue": "Urabá, A.U.C.",
+          "show": "Urabá map, AUC emblem",
+          "wiki": [
+          "United Self-Defense Forces of Colombia",
+          "Urabá Antioquia"
+          ],
+          "search": [
+          "Apartado Antioquia banana",
+          "AUC Colombia"
+          ],
+          "loc": [
+          "Apartadó, Urabá",
+          "Antioquia, Colombia",
+          "CO"
+          ]
+          },
+          {
+          "cue": "plead guilty",
+          "show": "Justice Department, head office",
+          "wiki": [
+          "United States Department of Justice"
+          ],
+          "search": [
+          "Chiquita headquarters Cincinnati"
+          ],
+          "loc": [
+          "U.S. Department of Justice",
+          "Washington, D.C.",
+          "US"
+          ]
+          }
+          ],
+          "ibm": [
+          {
+          "cue": "Herman Hollerith",
+          "show": "Hollerith portrait, 1890 machine, Tabulating Machine Co.",
+          "wiki": [
+          "Herman Hollerith",
+          "Tabulating machine"
+          ],
+          "search": [
+          "Hollerith 1890 census machine"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "I.B.M.",
+          "show": "IBM logos 1924, 1947, 1956, current",
+          "wiki": [
+          "IBM",
+          "Logo of IBM"
+          ],
+          "search": [
+          "IBM logo 1924",
+          "IBM logo 1947"
+          ],
+          "loc": [
+          "IBM headquarters",
+          "Armonk, New York",
+          "US"
+          ]
+          },
+          {
+          "cue": "Berlin 1933 ... Dehomag",
+          "show": "Dehomag, punch cards, census posters",
+          "wiki": [
+          "Dehomag",
+          "IBM and the Holocaust"
+          ],
+          "search": [
+          "Dehomag",
+          "Volkszählung 1933"
+          ],
+          "loc": [
+          "Dehomag",
+          "Berlin, Germany",
+          "DE"
+          ]
+          },
+          {
+          "cue": "Thomas Watson ... medal",
+          "show": "Watson, the Order of the German Eagle, THINK sign",
+          "wiki": [
+          "Thomas J. Watson",
+          "Order of the German Eagle"
+          ],
+          "search": [
+          "Thomas Watson THINK sign",
+          "Order of the German Eagle"
+          ],
+          "loc": null
+          }
+          ],
+          "tobacco": [
+          {
+          "cue": "Big Tobacco",
+          "show": "Philip Morris, R.J. Reynolds, Brown & Williamson logos",
+          "wiki": [
+          "Philip Morris USA",
+          "R. J. Reynolds Tobacco Company",
+          "Brown & Williamson",
+          "Camel (cigarette)",
+          "Marlboro"
+          ],
+          "search": [
+          "Lucky Strike advertisement",
+          "doctors smoke Camels"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "Plaza Hotel",
+          "show": "Plaza Hotel then and now",
+          "wiki": [
+          "Plaza Hotel"
+          ],
+          "search": [
+          "Plaza Hotel New York 1950s"
+          ],
+          "loc": [
+          "The Plaza Hotel",
+          "New York, New York",
+          "US"
+          ]
+          },
+          {
+          "cue": "letter in newspapers",
+          "show": "The Frank Statement page",
+          "wiki": [
+          "A Frank Statement"
+          ],
+          "search": [
+          "Frank Statement to Cigarette Smokers 1954"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "Joe Camel",
+          "show": "Joe Camel",
+          "wiki": [
+          "Joe Camel"
+          ],
+          "search": [
+          "Joe Camel"
+          ],
+          "loc": null
+          },
+          {
+          "cue": "seven bosses before Congress",
+          "show": "1994 hearing, Waxman, Capitol",
+          "wiki": [
+          "Henry Waxman",
+          "Tobacco Master Settlement Agreement"
+          ],
+          "search": [
+          "1994 tobacco hearing Congress"
+          ],
+          "loc": [
+          "United States Capitol",
+          "Washington, D.C.",
+          "US"
+          ]
+          },
+          {
+          "cue": "Jeffrey Wigand",
+          "show": "Wigand",
+          "wiki": [
+          "Jeffrey Wigand"
+          ],
+          "search": [
+          "Jeffrey Wigand"
+          ],
+          "loc": null
+          }
+          ],
+          "congo": [
+          {
+          "cue": "Apple",
+          "show": "Apple logos 1976, rainbow, current; Apple Park",
+          "wiki": [
+          "Apple Inc.",
+          "Apple Park"
+          ],
+          "search": [
+          "Apple logo rainbow",
+          "Apple Newton logo 1976"
+          ],
+          "loc": [
+          "Apple Park",
+          "Cupertino, California",
+          "US"
+          ]
+          },
+          {
+          "cue": "Eastern Congo ... minerals",
+          "show": "Rubaya mine, coltan and cassiterite, map",
+          "wiki": [
+          "Coltan",
+          "Rubaya",
+          "Conflict minerals",
+          "Kivu conflict"
+          ],
+          "search": [
+          "Rubaya coltan mine",
+          "cassiterite miners Congo",
+          "Coltan mining Congo"
+          ],
+          "loc": [
+          "Rubaya mine",
+          "North Kivu, DR Congo",
+          "CD"
+          ]
+          },
+          {
+          "cue": "smuggled into Rwanda",
+          "show": "Congo-Rwanda border map, Kigali",
+          "wiki": [
+          "Goma",
+          "Kigali"
+          ],
+          "search": [
+          "Goma Gisenyi border",
+          "North Kivu map"
+          ],
+          "loc": [
+          "Border crossing",
+          "Kigali, Rwanda",
+          "RW"
+          ]
+          },
+          {
+          "cue": "complaints in France and Belgium",
+          "show": "Courts in Paris and Brussels",
+          "wiki": [
+          "Palais de Justice, Brussels"
+          ],
+          "search": [
+          "Palais de Justice Paris"
+          ],
+          "loc": [
+          "Palace of Justice",
+          "Brussels, Belgium",
+          "BE"
+          ]
+          }
+          ]
+          }
+          J
+          cat > flags.json <<'J'
+          {"US": "United States", "CH": "Switzerland", "CI": "Côte d'Ivoire", "GH": "Ghana", "ML": "Mali", "CO": "Colombia", "GT": "Guatemala", "DE": "Germany", "CD": "DR Congo", "RW": "Rwanda", "BE": "Belgium", "FR": "France"}
+          J
+          cat > fetch.py <<'PY'
+          import os,io,re,json,time,zipfile,subprocess,requests
+          from PIL import Image
+          S=json.load(open("evidence.json")); F=json.load(open("flags.json"))
+          H=requests.Session(); H.headers["User-Agent"]="evidence-fetch/1.0 (https://github.com/%s)"%os.environ["GITHUB_REPOSITORY"]
+          def get(u,**k):
+              for i in range(5):
+                  r=H.get(u,timeout=90,**k); time.sleep(0.8)
+                  if r.status_code==429 or r.status_code>=500: time.sleep(20*(i+1)); continue
+                  return r if r.ok else None
+          def api(host,**p):
+              p.update(format="json",action="query"); r=get("https://%s/w/api.php"%host,params=p)
+              return r.json().get("query",{}) if r else {}
+          os.makedirs("ev",exist_ok=True); index=[]; seen=set()
+          def save(title,info,meta):
+              u=info.get("thumburl") or info.get("url")
+              if not u or u in seen: return
+              seen.add(u); r=get(u)
+              if not r or len(r.content)>30e6: return
+              name="%04d"%len(index)
+              try:
+                  im=Image.open(io.BytesIO(r.content))
+                  if im.width<120: return
+                  im=im.convert("RGBA"); im.thumbnail((1600,1600)); im.save("ev/"+name+".png"); name+=".png"
+              except Exception: return
+              m=info.get("extmetadata",{})
+              index.append(dict(meta,file=name,title=title,licence=m.get("LicenseShortName",{}).get("value","non-free or unknown"),author=m.get("Artist",{}).get("value",""),page=info.get("descriptionurl")))
+          IP=dict(prop="imageinfo",iiprop="url|extmetadata",iiurlwidth=1600)
+          SKIP=re.compile(r"commons-logo|wikiquote|wikisource|wikinews|edit-|ambox|question_book|padlock|semi-protect|symbol_|wiktionary|folder_|disambig|increase2|decrease2",re.I)
+          for story,items in S.items():
+              for n,e in enumerate(items):
+                  meta=dict(story=story,item=n,cue=e["cue"],loc=e["loc"])
+                  for art in e["wiki"]:
+                      q=api("en.wikipedia.org",titles=art,redirects=1,prop="images|coordinates",imlimit=60)
+                      for pg in q.get("pages",{}).values():
+                          if pg.get("coordinates"): meta["coords"]=pg["coordinates"][0]
+                          names=[i["title"] for i in pg.get("images",[]) if not SKIP.search(i["title"]) and not i["title"].lower().endswith((".ogg",".wav",".mid",".oga"))]
+                          for a in range(0,len(names),20):
+                              for f in api("en.wikipedia.org",titles="|".join(names[a:a+20]),**IP).get("pages",{}).values():
+                                  if f.get("imageinfo"): save(f["title"],f["imageinfo"][0],dict(meta,via="article:"+art))
+                  for s in e["search"]:
+                      q=api("commons.wikimedia.org",generator="search",gsrsearch="filetype:bitmap|drawing "+s,gsrnamespace=6,gsrlimit=8,**IP)
+                      for f in q.get("pages",{}).values():
+                          if f.get("imageinfo"): save(f["title"],f["imageinfo"][0],dict(meta,via="search:"+s))
+                  print(story,n,len(index),flush=True)
+          for code,country in F.items():
+              name={"US":"the United States","CD":"the Democratic Republic of the Congo","CI":"C\u00f4te d'Ivoire"}.get(code,country)
+              for t,kind in (("File:Flag of %s.svg"%name,"flag"),):
+                  for f in api("commons.wikimedia.org",titles=t,**IP).get("pages",{}).values():
+                      if f.get("imageinfo"): save(f["title"],f["imageinfo"][0],dict(story="flag",item=code,cue=country,loc=None,via=kind))
+          for s in ["World location map equirectangular relief","BlankMap-World-noborders","USA location map states","Colombia location map","Democratic Republic of the Congo location map","Ivory Coast location map","Germany 1937 location map","Switzerland location map","Central America political map"]:
+              for f in api("commons.wikimedia.org",generator="search",gsrsearch=s,gsrnamespace=6,gsrlimit=3,**IP).get("pages",{}).values():
+                  if f.get("imageinfo"): save(f["title"],f["imageinfo"][0],dict(story="map",item=0,cue=s,loc=None,via="map"))
+          json.dump(index,open("index.json","w"),indent=1)
+          with zipfile.ZipFile("evidence.zip","w") as z:
+              for x in index: z.write("ev/"+x["file"],x["file"])
+              z.write("index.json")
+          def gh(*a): return subprocess.run(["gh","release",*a]).returncode==0
+          gh("create","evidence","--title","Evidence","--notes","Logos, places, documents, flags, maps") 
+          assert gh("upload","evidence","evidence.zip","index.json","--clobber")
+          print("TOTAL",len(index))
+
+          PY
+          python -u fetch.py
