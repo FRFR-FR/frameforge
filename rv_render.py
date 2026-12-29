@@ -63,11 +63,12 @@ def main():
     # comedic pause after each line; stretched if needed to clear the 10 minute minimum
     pause = max(0.35, (MIN_SECONDS - sum(dur.values())) / len(dur))
     if pause > 1.5: print(f"::warning::narration is short; pauses are {pause:.1f}s. Consider adding lines.")
-    videos, audios, n = [], [], 0
+    videos, audios, n, used = [], [], 0, set()
     for s in secs:
         files = [p for d in (ROOT/"media"/"manual"/s["id"], ROOT/"media"/s["id"]) if d.exists()
                  for p in sorted(d.iterdir()) if p.suffix.lower() in (".mp4",".webm",".ogv",".mkv",".jpg",".jpeg",".png")]
         assert files, f"no footage for {s['id']}"
+        random.shuffle(files)
         k = 0
         for i, line in enumerate(s["lines"]):
             total = round((dur[s["id"], i] + pause) * FPS) / FPS
@@ -83,11 +84,12 @@ def main():
                     piece = end - t if end - t < SHOT * 1.5 else SHOT
                     ov = overlay(f"o{n:05d}.png", s, c, card=(i == 0))
                     out = TMP / f"v{n:05d}.mp4"
+                    used.add(files[k % len(files)].relative_to(ROOT/"media").as_posix())
                     t += shot(files[k % len(files)], ov, piece, out)
                     videos.append(out); n += 1; k += 1
     # credits roll with attribution (required by CC licences)
     cr = json.loads((ROOT/"media"/"credits.json").read_text())
-    rows = [f"{c['title'].replace('File:','')[:60]}  |  {c['artist'][:30]}  |  {c['license']}" for c in cr]
+    rows = [f"{c['title'].replace('File:','')[:60]}  |  {c['artist'][:30]}  |  {c['license']}" for c in cr if c.get("file") in used or "file" not in c]
     for j in range(0, len(rows), 24):
         im = Image.new("RGB", (W, H), BLACK); d = ImageDraw.Draw(im)
         centered(d, "FOOTAGE CREDITS (edited: cropped and captioned)", 40, f(40), ORANGE)
