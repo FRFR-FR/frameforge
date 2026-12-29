@@ -7,7 +7,7 @@ concurrency: { group: fetch, cancel-in-progress: true }
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - name: Arrange files
@@ -26,5 +26,9 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install requests yt-dlp
       - run: python richest-video/scripts/fetch.py
+        env:
+          MAX_VIDEOS: 400
+          MAX_IMAGES: 2000
+          MAX_TOTAL_GB: 8
       - uses: actions/upload-artifact@v4
         with: { name: footage, path: richest-video/media/, retention-days: 5, compression-level: 0 }
