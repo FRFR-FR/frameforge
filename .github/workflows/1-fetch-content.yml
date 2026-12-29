@@ -1,7 +1,7 @@
 name: 1 Fetch content
 on:
   push:
-    paths: ['script.txt', 'footage_urls.txt', 'media/manual/**', 'scripts/**', '.github/workflows/**']
+    paths: ['rv_*', '.github/workflows/1-fetch-content.yml']
   workflow_dispatch:
 concurrency: { group: fetch, cancel-in-progress: true }
 jobs:
@@ -10,9 +10,21 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Arrange files
+        run: |
+          mkdir -p richest-video/scripts richest-video/media/manual
+          for f in common fetch tts render; do cp rv_$f.py richest-video/scripts/$f.py; done
+          cp rv_script.txt richest-video/script.txt
+          cp rv_footage_urls.txt richest-video/footage_urls.txt
+          for s in hook ten nine eight seven six five four three two one beast broke outro; do
+            for f in rv_${s}_*; do
+              [ -e "$f" ] || continue
+              mkdir -p richest-video/media/manual/$s && cp "$f" richest-video/media/manual/$s/
+            done
+          done
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install requests yt-dlp
-      - run: python scripts/fetch.py
+      - run: python richest-video/scripts/fetch.py
       - uses: actions/upload-artifact@v4
-        with: { name: footage, path: media/, retention-days: 5, compression-level: 0 }
+        with: { name: footage, path: richest-video/media/, retention-days: 5, compression-level: 0 }

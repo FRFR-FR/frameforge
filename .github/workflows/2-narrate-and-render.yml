@@ -17,6 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - name: Arrange files
+        run: |
+          mkdir -p richest-video/scripts richest-video/media/manual
+          for f in common fetch tts render; do cp rv_$f.py richest-video/scripts/$f.py; done
+          cp rv_script.txt richest-video/script.txt
+          cp rv_footage_urls.txt richest-video/footage_urls.txt
+          for s in hook ten nine eight seven six five four three two one beast broke outro; do
+            for f in rv_${s}_*; do
+              [ -e "$f" ] || continue
+              mkdir -p richest-video/media/manual/$s && cp "$f" richest-video/media/manual/$s/
+            done
+          done
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/cache@v4
@@ -24,9 +36,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y sox libsox-dev
       - run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -U qwen-tts soundfile
-      - run: python scripts/tts.py ${{ matrix.section }}
+      - run: python richest-video/scripts/tts.py ${{ matrix.section }}
       - uses: actions/upload-artifact@v4
-        with: { name: "audio-${{ matrix.section }}", path: "audio/", retention-days: 5 }
+        with: { name: "audio-${{ matrix.section }}", path: "richest-video/audio/", retention-days: 5 }
   render:
     needs: narrate
     runs-on: ubuntu-latest
@@ -34,6 +46,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - name: Arrange files
+        run: |
+          mkdir -p richest-video/scripts richest-video/media/manual
+          for f in common fetch tts render; do cp rv_$f.py richest-video/scripts/$f.py; done
+          cp rv_script.txt richest-video/script.txt
+          cp rv_footage_urls.txt richest-video/footage_urls.txt
+          for s in hook ten nine eight seven six five four three two one beast broke outro; do
+            for f in rv_${s}_*; do
+              [ -e "$f" ] || continue
+              mkdir -p richest-video/media/manual/$s && cp "$f" richest-video/media/manual/$s/
+            done
+          done
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
@@ -45,9 +69,9 @@ jobs:
           [ -n "$ID" ] || ID=$(gh run list -R "$GITHUB_REPOSITORY" -w 1-fetch-content.yml -s success -L 1 --json databaseId -q '.[0].databaseId')
           echo "id=$ID" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
-        with: { name: footage, path: media, run-id: "${{ steps.src.outputs.id }}", github-token: "${{ github.token }}" }
+        with: { name: footage, path: richest-video/media, run-id: "${{ steps.src.outputs.id }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
-        with: { pattern: audio-*, path: audio, merge-multiple: true }
-      - run: python scripts/render.py
+        with: { pattern: audio-*, path: richest-video/audio, merge-multiple: true }
+      - run: python richest-video/scripts/render.py
       - uses: actions/upload-artifact@v4
-        with: { name: final-video, path: out/, compression-level: 0 }
+        with: { name: final-video, path: richest-video/out/, compression-level: 0 }
