@@ -1,0 +1,153 @@
+name: Richest Video - Full Build
+
+on:
+  push:
+    paths:
+      - 'richest-video-beats (1).zip'
+      - '.github/workflows/richest-video-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: richest-video-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    name: Fetch footage and prepare content pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract the uploaded ZIP without changing it
+        run: |
+          test -f "richest-video-beats (1).zip"
+          unzip -q "richest-video-beats (1).zip" -d source
+          test -f source/richest-video/rv_beats.py
+          test -f source/richest-video/rv_beats.txt
+          test -f source/richest-video/rv_fetch.py
+          test -f source/richest-video/rv_script.txt
+      - name: Arrange the original project files
+        run: |
+          mkdir -p v/s
+          cp source/richest-video/rv_common.py v/s/common.py
+          cp source/richest-video/rv_beats.py v/s/beats.py
+          cp source/richest-video/rv_fetch.py v/s/fetch.py
+          cp source/richest-video/rv_tts.py v/s/tts.py
+          cp source/richest-video/rv_script.txt v/script.txt
+          cp source/richest-video/rv_beats.txt v/beats.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate every narration line has visual beats
+        run: |
+          PYTHONPATH=v/s python - <<'PY'
+          from beats import beats
+          from common import load
+          sections = load()
+          result = beats()
+          print(f"Validated {len(sections)} sections and {len(result)} visual beats.")
+          assert len(result) > 0
+          PY
+      - name: Install media dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install requests pillow
+      - name: Fetch openly licensed images and video clips
+        run: python v/s/fetch.py
+      - name: Upload footage and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: content
+          path: v/pack/
+          if-no-files-found: error
+          retention-days: 14
+
+  narrate:
+    name: Qwen3 narration - \${{ matrix.section }}
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        section: [hook, ten, nine, eight, seven, six, five, four, three, two, one, beast, broke, outro]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract narration source
+        run: |
+          unzip -q "richest-video-beats (1).zip" -d source
+          mkdir -p v/s
+          cp source/richest-video/rv_common.py v/s/common.py
+          cp source/richest-video/rv_tts.py v/s/tts.py
+          cp source/richest-video/rv_script.txt v/script.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Qwen3 TTS CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -U qwen-tts soundfile
+      - name: Generate the complete section with the ZIP's voice and direction
+        run: python v/s/tts.py "\${{ matrix.section }}"
+      - name: Upload section narration
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-\${{ matrix.section }}
+          path: v/audio/\${{ matrix.section }}/
+          if-no-files-found: error
+          retention-days: 14
+
+  package:
+    name: Package and publish the finished content
+    needs: [fetch, narrate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download fetched footage and manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: content
+          path: pack/
+      - name: Download all generated narration sections
+        uses: actions/download-artifact@v4
+        with:
+          pattern: audio-*
+          path: pack/audio/
+      - name: Build downloadable content archive
+        run: |
+          zip -qr content-pack.zip pack
+          ls -lh content-pack.zip
+      - name: Preserve the archive as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: richest-video-content-pack
+          path: content-pack.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish the archive as a GitHub release
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          TAG="richest-video-\${GITHUB_RUN_NUMBER}-\${GITHUB_RUN_ATTEMPT}"
+          if [ "$(stat -c%s content-pack.zip)" -gt 1900000000 ]; then
+            split -b 1900m content-pack.zip content-pack.part
+            mapfile -t PARTS < <(find . -maxdepth 1 -name 'content-pack.part*' -print | sort)
+            gh release create "$TAG" "\${PARTS[@]}" --repo "$GITHUB_REPOSITORY" \
+              --title "Richest Video Content Pack \${GITHUB_RUN_NUMBER}" \
+              --notes "Fetched footage, source manifest, and generated Qwen3 narration. Reassemble split parts in filename order if the archive was split."
+          else
+            gh release create "$TAG" content-pack.zip --repo "$GITHUB_REPOSITORY" \
+              --title "Richest Video Content Pack \${GITHUB_RUN_NUMBER}" \
+              --notes "Fetched footage, source manifest, and generated Qwen3 narration."
+          fi
