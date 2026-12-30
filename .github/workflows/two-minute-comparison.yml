@@ -11,6 +11,7 @@ jobs:
   cut:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - version: '1024'
@@ -18,6 +19,10 @@ jobs:
           - version: '8192'
             artifact: '18244940449'
     steps:
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
       - name: Download and cut
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,11 +33,13 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT}/zip" > source.zip
           mkdir extracted output
           unzip -q source.zip -d extracted
-          find extracted -type f
-          input=$(find extracted -type f -iname '*.mp3' | head -n 1)
+          input=$(find extracted -type f -iname '*.mp3' -print -quit)
           test -n "$input"
-          ffmpeg -hide_banner -loglevel error -i "$input" -t 120 -c:a libmp3lame -b:a 192k "output/narration-${VERSION}-first-2-minutes.mp3"
+          ffmpeg -hide_banner -loglevel error -y -i "$input" -t 120 -vn -c:a libmp3lame -b:a 192k "output/narration-${VERSION}-first-2-minutes.mp3"
+          test -s "output/narration-${VERSION}-first-2-minutes.mp3"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "output/narration-${VERSION}-first-2-minutes.mp3"
       - uses: actions/upload-artifact@v4
         with:
           name: narration-${{ matrix.version }}-first-2-minutes
           path: output/*.mp3
+          if-no-files-found: error
