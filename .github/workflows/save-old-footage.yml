@@ -1,0 +1,66 @@
+name: Save first-run footage
+on:
+  push:
+    paths: ['.github/workflows/save-old-footage.yml']
+  workflow_dispatch:
+permissions: { contents: write, actions: read }
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arrange files
+        run: |
+          unzip -q "richest-video-beats (1).zip" -d source
+          mkdir -p v/s
+          for f in common beats fetch; do cp source/richest-video/rv_$f.py v/s/$f.py; done
+          cp source/richest-video/rv_script.txt v/script.txt
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install requests pillow
+      - uses: actions/download-artifact@v4
+        with: { name: footage, path: v/previous, run-id: 52449341425, github-token: "${{ github.token }}" }
+      - name: Keep only shots and clips of the people in the video
+        run: |
+          PYTHONPATH=v/s python - <<'PY'
+          import json, subprocess, fetch
+          fetch.PACK.mkdir(parents=True, exist_ok=True)
+          files, count = [], {}
+          fetch.previous_people(files)
+          old = fetch.ROOT / "previous"
+          for c in json.loads((old / "credits.json").read_text()):
+              src = old / c.get("file", "-")
+              who = next((p for p in fetch.PEOPLE.values() if p.lower() in c["title"].lower()), None)
+              if not who or not src.is_file() or src.suffix.lower() not in (".webm", ".ogv", ".mp4") or count.get(who, 0) >= 4: continue
+              name = f"people/{who.replace(' ', '_')}_clip{count.get(who, 0)}.mp4"
+              if subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-t", "20", "-vf", "scale=-2:720",
+                                 "-c:v", "libx264", "-crf", "24", "-c:a", "aac", str(fetch.PACK / name)]).returncode: continue
+              count[who] = count.get(who, 0) + 1
+              files.append(dict(c, file=name, person=who, beat=None))
+          (fetch.PACK / "manifest.json").write_text(json.dumps(dict(files=files), indent=1))
+          print(len(files), "files kept;", count, "clips")
+          PY
+      - name: Get the old narration
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: { pattern: audio-*, path: all/audio, merge-multiple: true, run-id: 52482418320, github-token: "${{ github.token }}" }
+      - name: Get the old finished video
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: { name: final-video, path: all/final, run-id: 52482418320, github-token: "${{ github.token }}" }
+      - name: Get the newest content
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: { name: content, path: all/new, run-id: 52679918805, github-token: "${{ github.token }}" }
+      - name: Publish everything as a release
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p out all
+          [ -d v/pack ] && (cd v && zip -qr ../out/old-footage.zip pack)
+          [ -d all/audio ] && (cd all && zip -qr ../out/narration.zip audio)
+          [ -d all/new ] && (cd all && zip -qr ../out/new-content.zip new)
+          [ -f all/final/final_video.mp4 ] && cp all/final/final_video.mp4 out/
+          gh release create "old-footage-$GITHUB_RUN_NUMBER" out/* -R "$GITHUB_REPOSITORY" -t "Saved run contents" -n "Credits are in the manifest files."
