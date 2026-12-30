@@ -1,0 +1,52 @@
+name: Headline screenshots
+on:
+  push:
+    paths: ['.github/workflows/headline-shots.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: Screenshot the real articles
+        run: |
+          cat > s.py <<'PY'
+          import json, os
+          from playwright.sync_api import sync_playwright
+          URLS = {
+            "trillionaire": "https://techcrunch.com/2026/06/12/elon-musk-becomes-the-worlds-first-trillionaire-after-spacexs-historic-ipo/",
+            "trillionaire_variety": "https://variety.com/2026/biz/news/spacex-stock-ipo-shares-elon-musk-trillionaire-1236778893/",
+            "court_2019": "https://www.nationthailand.com/business/30379106",
+            "out_of_cash_cnn": "https://money.cnn.com/2010/05/28/autos/tesla_elon_musk/index.htm",
+            "out_of_cash_green": "https://www.greencarreports.com/news/1045610_teslas-elon-musk-i-ran-out-of-cash",
+            "spacex_loan": "https://inc.com/leila-sheridan/elon-musk-500-million-spacex/91335742",
+            "shares_slip": "https://www.geo.tv/latest/673249-spacex-stock-falls-below-its-own-ipo-price-just-one-month-after-making-elon-musk-a-trillionaire",
+          }
+          os.makedirs("shots", exist_ok=True); info = {}
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              for name, url in URLS.items():
+                  pg = b.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=2)
+                  try:
+                      pg.goto(url, wait_until="domcontentloaded", timeout=60000); pg.wait_for_timeout(5000)
+                      # hide pop-ups and sticky bars that cover the headline
+                      pg.evaluate("""() => document.querySelectorAll('body *').forEach(e => {
+                          const s = getComputedStyle(e); if (s.position === 'fixed' || s.position === 'sticky') e.style.display = 'none'; })""")
+                      h = pg.locator("h1").first; h.scroll_into_view_if_needed(timeout=10000)
+                      pg.screenshot(path=f"shots/{name}.png")
+                      info[name] = dict(url=url, headline=h.inner_text(), box=h.bounding_box())
+                      print("OK", name, info[name]["headline"])
+                  except Exception as e:
+                      print("::warning::", name, str(e)[:200])
+                  pg.close()
+          json.dump(info, open("shots/info.json", "w"), indent=1)
+          PY
+          python s.py
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          zip -qr headlines.zip shots
+          gh release create "headlines-$GITHUB_RUN_NUMBER" headlines.zip -R "$GITHUB_REPOSITORY" -t "Headline screenshots" -n "Source links are in info.json."
