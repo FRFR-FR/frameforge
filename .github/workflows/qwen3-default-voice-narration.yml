@@ -1,0 +1,218 @@
+name: Qwen3 Full Narration — Locked Blend ten 005 Voice
+
+on:
+  push:
+    paths:
+      - 'narration/RMIAF.md'
+      - '.github/workflows/qwen3-default-voice-narration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qwen3-blend-ten-005-full-narration
+  cancel-in-progress: true
+
+env:
+  VOICE_URL: https://github.com/FRFR-FR/frameforge/releases/download/blend-samples-1/blended_voice.pt
+  VOICE_SHA256: 010be1f419c1abc049a861b3ef8bf38843c33c4918620ca5d01deb546a7874f3
+  CLEAN: "highpass=f=70,afftdn=nr=10:nf=-45,equalizer=f=250:t=q:w=1:g=-2.5,equalizer=f=3200:t=q:w=1:g=2.5,deesser=i=0.35,acompressor=threshold=-20dB:ratio=3:attack=8:release=160:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000"
+
+jobs:
+  narrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        section: [hook, ten, nine, eight, seven, six, five, four, three, two, one, beast, broke, outro]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: qwen3-tts-1.7b-base
+
+      - name: Install Qwen3 TTS dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -U qwen-tts soundfile
+
+      - name: Retrieve and verify the locked voice profile
+        run: |
+          curl -fL --retry 3 --retry-delay 3 "$VOICE_URL" -o blended_voice.pt
+          echo "$VOICE_SHA256  blended_voice.pt" | sha256sum -c -
+
+      - name: Narrate this section with the locked voice
+        env:
+          SECTION: ${{ matrix.section }}
+        run: |
+          cat > tts.py <<'PY'
+          import os
+          import pathlib
+          import torch
+          import soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+
+          source = pathlib.Path("narration/RMIAF.md")
+          voice = torch.load("blended_voice.pt", map_location="cpu", weights_only=False)
+
+          heading_to_section = {
+              "THE RICHEST MAN IN THE WORLD IS A FRAUD": "hook",
+              "#10 STEVE BALLMER": "ten",
+              "#9 ROB WALTON": "nine",
+              "#8 AMANCIO ORTEGA": "eight",
+              "#7 LARRY ELLISON": "seven",
+              "#6 MICHAEL DELL": "six",
+              "#5 SERGEY BRIN": "five",
+              "#4 LARRY PAGE": "four",
+              "#3 MARK ZUCKERBERG": "three",
+              "#2 JEFF BEZOS": "two",
+              "#1 ELON MUSK": "one",
+              "MR BEAST: RICHEST YOUTUBER, BROKE WALLET": "beast",
+              "HOW THE RICH ACTUALLY GO BROKE": "broke",
+              "YOU ARE RICHER THAN YOU THINK (SORT OF)": "outro",
+          }
+          expected = {
+              "hook": 6, "ten": 6, "nine": 5, "eight": 6, "seven": 6,
+              "six": 6, "five": 6, "four": 6, "three": 8, "two": 8,
+              "one": 13, "beast": 10, "broke": 12, "outro": 8,
+          }
+
+          sections = {name: [] for name in expected}
+          current = None
+          for raw in source.read_text(encoding="utf-8").splitlines():
+              line = raw.strip()
+              if line.startswith("## "):
+                  current = heading_to_section.get(line[3:].strip())
+                  continue
+              if not line or line.startswith("#") or current is None:
+                  continue
+              if line.startswith("_On-screen disclaimer:"):
+                  continue
+              sections[current].append(line)
+
+          section = os.environ["SECTION"]
+          lines = sections[section]
+          assert len(lines) == expected[section], (
+              f"{section}: expected {expected[section]} spoken lines, found {len(lines)}"
+          )
+
+          output = pathlib.Path("raw") / section
+          output.mkdir(parents=True, exist_ok=True)
+
+          # One immutable speaker embedding for every line; no emotion tags,
+          # style instructions, or per-section voice changes are applied.
+          model = Qwen3TTSModel.from_pretrained(
+              "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+              device_map="cpu",
+              dtype=torch.float32,
+          )
+          for index, text in enumerate(lines):
+              torch.manual_seed(1234)
+              wavs, sample_rate = model.generate_voice_clone(
+                  text=text,
+                  language="English",
+                  voice_clone_prompt=voice,
+                  max_new_tokens=1024,
+              )
+              sf.write(output / f"{index:03d}.wav", wavs[0], sample_rate)
+              print(f"{section}: {index + 1}/{len(lines)}", flush=True)
+          PY
+
+          python tts.py
+
+          mkdir -p "audio/$SECTION"
+          for file in raw/$SECTION/*.wav; do
+            ffmpeg -v error -y -i "$file" -af "$CLEAN" -ar 48000 "audio/$SECTION/$(basename "$file")"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: section-${{ matrix.section }}
+          path: audio/
+
+  assemble:
+    needs: narrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: section-*
+          path: parts
+
+      - name: Assemble all 106 lines in script order
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg zip
+
+          sections=(hook ten nine eight seven six five four three two one beast broke outro)
+          mkdir -p audio
+          for section in "${sections[@]}"; do
+            mkdir -p "audio/$section"
+            while IFS= read -r file; do
+              cp "$file" "audio/$section/$(basename "$file")"
+            done < <(find "parts/section-$section" -type f -name '*.wav' | sort -V)
+          done
+
+          count=$(find audio -type f -name '*.wav' | wc -l)
+          echo "Rendered WAV line count: $count"
+          test "$count" -eq 106
+
+          : > concat.txt
+          for section in "${sections[@]}"; do
+            while IFS= read -r file; do
+              printf "file '%s/%s'\n" "$PWD" "$file" >> concat.txt
+            done < <(find "audio/$section" -type f -name '*.wav' | sort -V)
+          done
+
+          ffmpeg -v error -y -f concat -safe 0 -i concat.txt \
+            -c:a libmp3lame -b:a 192k -ar 48000 \
+            full-narration-blend-ten-005.mp3
+
+          mkdir -p package
+          cp full-narration-blend-ten-005.mp3 package/
+          cp narration/RMIAF.md package/script-source.md
+          cp -R audio package/audio
+          cat > package/VOICE_PROFILE.txt <<EOF
+          Voice: Blend ten, 005
+          Speaker profile: blended_voice.pt from permanent release blend-samples-1
+          Profile SHA-256: $VOICE_SHA256
+          Reference clip: workflow run 52745069524, artifact blend-ten, ten/005.wav
+          Qwen model: Qwen3-TTS-12Hz-1.7B-Base
+          Delivery: one fixed speaker embedding; no emotion tags or style instructions
+          Spoken lines: 106
+          On-screen disclaimer cards are excluded from narration.
+          EOF
+          zip -qr full-narration-blend-ten-005.zip package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-narration-blend-ten-005
+          path: |
+            full-narration-blend-ten-005.mp3
+            full-narration-blend-ten-005.zip
+
+      - name: Publish the completed narration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "full-narration-blend-ten-005-$GITHUB_RUN_NUMBER" \
+            full-narration-blend-ten-005.mp3 \
+            full-narration-blend-ten-005.zip \
+            -R "$GITHUB_REPOSITORY" \
+            -t "Full narration — Blend ten, 005 voice" \
+            -n "All 106 spoken lines rendered using the exact locked Blend ten, 005 Qwen3 speaker embedding. No emotion or style tags. On-screen disclaimers are excluded."
