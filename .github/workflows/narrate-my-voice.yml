@@ -1,0 +1,87 @@
+name: Narrate with my voice
+on:
+  push:
+    paths: ['qwen3_voice_clone_prompt.pt', '.github/workflows/narrate-my-voice.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: my-voice, cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs: { ready: "${{ steps.c.outputs.ready }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          if [ -f qwen3_voice_clone_prompt.pt ] && [ -f rv_script.txt ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Waiting for qwen3_voice_clone_prompt.pt and rv_script.txt in the repo root"
+          fi
+  narrate:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        section: [hook, ten, nine, eight, seven, six, five, four, three, two, one, beast, broke, outro]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: qwen3-tts-1.7b-base }
+      - run: sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg
+      - run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -U qwen-tts soundfile
+      - name: Make the narration
+        env: { SECTION: "${{ matrix.section }}" }
+        run: |
+          cat > tts.py <<'PY'
+          import hashlib, os, pathlib, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+
+          VOICE = pathlib.Path("qwen3_voice_clone_prompt.pt")
+          # loading a .pt can run code, so only the exact file that was inspected is accepted
+          assert hashlib.sha256(VOICE.read_bytes()).hexdigest() == "7ce57bc10ee62aea714ca1d6c1a8ade72c701005a0f7bff8391817d034c180ae", "voice file has changed"
+          prompt = torch.load(VOICE, map_location="cpu", weights_only=False)
+          items = prompt if isinstance(prompt, list) else [prompt]
+          for it in items:
+              it.ref_spk_embedding = it.ref_spk_embedding.float()
+
+          sec, lines = os.environ["SECTION"], []
+          current = None
+          for raw in pathlib.Path("rv_script.txt").read_text(encoding="utf-8").splitlines():
+              s = raw.strip()
+              if s.startswith("## "): current = s[3:].split("|")[0].strip()
+              elif s and current == sec: lines.append(s)
+          assert lines, "no lines for " + sec
+
+          out = pathlib.Path("audio") / sec; out.mkdir(parents=True, exist_ok=True)
+          model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
+          for i, line in enumerate(lines):
+              torch.manual_seed(1234)
+              wavs, sr = model.generate_voice_clone(text=line, language="English", voice_clone_prompt=items, max_new_tokens=1024)
+              sf.write(out / f"{i:03d}.wav", wavs[0], sr)
+              print(sec, i + 1, "/", len(lines), f"{len(wavs[0]) / sr:.1f}s", flush=True)
+          PY
+          python tts.py
+      - uses: actions/upload-artifact@v4
+        with: { name: "voice-${{ matrix.section }}", path: audio/, retention-days: 14 }
+  release:
+    needs: narrate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: voice-*, path: parts }
+      - name: Publish all narration
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p audio
+          for d in parts/voice-*; do s=${d#parts/voice-}; mkdir -p audio/$s; find "$d" -name '*.wav' -exec cp {} audio/$s/ \; ; done
+          n=$(find audio -name '*.wav' | wc -l); echo "$n lines"
+          [ "$n" -eq 106 ] || { echo "::error::expected 106 lines, got $n"; exit 1; }
+          zip -qr narration-my-voice.zip audio
+          gh release create "voice-$GITHUB_RUN_NUMBER" narration-my-voice.zip -R "$GITHUB_REPOSITORY" -t "Narration in my voice" -n "All 106 lines."
