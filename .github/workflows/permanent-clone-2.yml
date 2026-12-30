@@ -1,0 +1,54 @@
+name: Permanent voice clone 2
+on:
+  push:
+    paths: ['V9Compress_181108.mp3', 'BetterClone.m4a', '.github/workflows/permanent-clone-2.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: clone-2, cancel-in-progress: true }
+jobs:
+  clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          if [ -f V9Compress_181108.mp3 ] && [ -f BetterClone.m4a ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Waiting for both V9Compress_181108.mp3 and BetterClone.m4a in the repo root"; fi
+      - if: steps.c.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - if: steps.c.outputs.ready == 'true'
+        uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: qwen3-tts-1.7b-base }
+      - name: Build the clone and a sample
+        if: steps.c.outputs.ready == 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -U qwen-tts soundfile
+          ffmpeg -v error -y -i V9Compress_181108.mp3 -af silenceremove=start_periods=1:start_threshold=-40dB -t 20 -ac 1 -ar 24000 a.wav
+          ffmpeg -v error -y -i BetterClone.m4a -af silenceremove=start_periods=1:start_threshold=-40dB -t 20 -ac 1 -ar 24000 b.wav
+          cat > clone.py <<'PY'
+          import torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel, VoiceClonePromptItem
+
+          model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
+          e = [model.create_voice_clone_prompt(ref_audio=f, x_vector_only_mode=True)[0].ref_spk_embedding.float().cpu()
+               for f in ("a.wav", "b.wav")]
+          print("similarity of the two recordings:", float(torch.nn.functional.cosine_similarity(e[0], e[1], dim=0)))
+          v = 0.35 * e[0] / e[0].norm() + 0.65 * e[1] / e[1].norm()   # more of BetterClone
+          v = v / v.norm() * (sum(x.norm() for x in e) / len(e))
+          voice = [VoiceClonePromptItem(ref_code=None, ref_spk_embedding=v, x_vector_only_mode=True, icl_mode=False, ref_text=None)]
+          torch.save(voice, "permanent_voice_2.pt")
+          torch.manual_seed(1234)
+          line = "The richest man in the world is a fraud. Not the man. The number. Because a net worth is not money. It's a screenshot."
+          wavs, sr = model.generate_voice_clone(text=line, language="English", voice_clone_prompt=voice, max_new_tokens=1024)
+          sf.write("sample.wav", wavs[0], sr)
+          PY
+          python clone.py
+          ffmpeg -v error -y -i sample.wav -af "highpass=f=70,loudnorm=I=-16:TP=-1.5" -ar 48000 -b:a 192k voice2_sample.mp3
+      - name: Save the clone permanently
+        if: steps.c.outputs.ready == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "permanent-voice-2-$GITHUB_RUN_NUMBER" permanent_voice_2.pt voice2_sample.mp3 -R "$GITHUB_REPOSITORY" -t "Permanent voice clone 2" -n "Keep permanent_voice_2.pt to reuse this voice."
