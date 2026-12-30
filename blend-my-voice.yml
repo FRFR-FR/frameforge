@@ -1,0 +1,132 @@
+name: Blend my voice
+on:
+  push:
+    paths: ['V9Compress_181054.mp3', '.github/workflows/blend-my-voice.yml']
+  workflow_dispatch:
+    inputs:
+      mix: { description: "Share of the new recording (0 to 1)", default: "0.5" }
+permissions: { contents: write }
+concurrency: { group: blend-voice, cancel-in-progress: true }
+env:
+  MIX: ${{ inputs.mix || '0.5' }}
+  CLEAN: "highpass=f=70,afftdn=nr=10:nf=-45,equalizer=f=250:t=q:w=1:g=-2.5,equalizer=f=3200:t=q:w=1:g=2.5,deesser=i=0.35,acompressor=threshold=-20dB:ratio=3:attack=8:release=160:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000"
+jobs:
+  blend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs: { ready: "${{ steps.c.outputs.ready }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          if [ -f V9Compress_181054.mp3 ] && [ -f qwen3_voice_clone_prompt.pt ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Waiting for V9Compress_181054.mp3 in the repo root"; fi
+      - if: steps.c.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - if: steps.c.outputs.ready == 'true'
+        uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: qwen3-tts-1.7b-base }
+      - name: Blend the two voices and make samples
+        if: steps.c.outputs.ready == 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -U qwen-tts soundfile
+          ffmpeg -v error -y -i V9Compress_181054.mp3 -ac 1 -ar 24000 ref.wav
+          cat > blend.py <<'PY'
+          import hashlib, os, pathlib, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel, VoiceClonePromptItem
+
+          old_file = pathlib.Path("qwen3_voice_clone_prompt.pt")
+          assert hashlib.sha256(old_file.read_bytes()).hexdigest() == "7ce57bc10ee62aea714ca1d6c1a8ade72c701005a0f7bff8391817d034c180ae", "voice file has changed"
+          old = torch.load(old_file, map_location="cpu", weights_only=False)
+          old = old[0] if isinstance(old, list) else old
+          model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
+          new = model.create_voice_clone_prompt(ref_audio="ref.wav", x_vector_only_mode=True)[0]
+
+          a, b = old.ref_spk_embedding.float().cpu(), new.ref_spk_embedding.float().cpu()
+
+          def blend(w):
+              v = (1 - w) * a / a.norm() + w * b / b.norm()
+              v = v / v.norm() * ((a.norm() + b.norm()) / 2)
+              # only the voice fingerprint is kept: no audio or transcript from either original
+              return VoiceClonePromptItem(ref_code=None, ref_spk_embedding=v, x_vector_only_mode=True, icl_mode=False, ref_text=None)
+
+          pathlib.Path("samples").mkdir(exist_ok=True)
+          line = "The richest man in the world is a fraud. Not the man. The number. Because a net worth is not money. It's a screenshot."
+          chosen = float(os.environ["MIX"])
+          for w in sorted({0.35, 0.5, 0.65, chosen}):
+              torch.manual_seed(1234)
+              wavs, sr = model.generate_voice_clone(text=line, language="English", voice_clone_prompt=[blend(w)], max_new_tokens=1024)
+              sf.write(f"samples/blend_{int(w * 100)}.wav", wavs[0], sr)
+          torch.save([blend(chosen)], "blended_voice.pt")
+          PY
+          python blend.py
+          for f in samples/*.wav; do ffmpeg -v error -y -i "$f" -af "$CLEAN" -b:a 192k "${f%.wav}.mp3"; done
+      - if: steps.c.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: blended-voice, path: blended_voice.pt }
+      - name: Publish samples first
+        if: steps.c.outputs.ready == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "blend-samples-$GITHUB_RUN_NUMBER" samples/*.mp3 blended_voice.pt -R "$GITHUB_REPOSITORY" -t "Blended voice samples" -n "Number = share of the new recording. Full narration uses $MIX."
+  narrate:
+    needs: blend
+    if: needs.blend.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        section: [hook, ten, nine, eight, seven, six, five, four, three, two, one, beast, broke, outro]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: qwen3-tts-1.7b-base }
+      - uses: actions/download-artifact@v4
+        with: { name: blended-voice }
+      - name: Narrate with the blended voice
+        env: { SECTION: "${{ matrix.section }}" }
+        run: |
+          sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -U qwen-tts soundfile
+          cat > tts.py <<'PY'
+          import os, pathlib, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          voice = torch.load("blended_voice.pt", map_location="cpu", weights_only=False)  # made by the job above
+          sec, lines, current = os.environ["SECTION"], [], None
+          for raw in pathlib.Path("rv_script.txt").read_text(encoding="utf-8").splitlines():
+              s = raw.strip()
+              if s.startswith("## "): current = s[3:].split("|")[0].strip()
+              elif s and current == sec: lines.append(s)
+          assert lines, "no lines for " + sec
+          out = pathlib.Path("raw") / sec; out.mkdir(parents=True, exist_ok=True)
+          model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
+          for i, line in enumerate(lines):
+              torch.manual_seed(1234)
+              wavs, sr = model.generate_voice_clone(text=line, language="English", voice_clone_prompt=voice, max_new_tokens=1024)
+              sf.write(out / f"{i:03d}.wav", wavs[0], sr)
+              print(sec, i + 1, "/", len(lines), flush=True)
+          PY
+          python tts.py
+          mkdir -p audio/$SECTION
+          for f in raw/$SECTION/*.wav; do ffmpeg -v error -y -i "$f" -af "$CLEAN" "audio/$SECTION/$(basename "$f")"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "blend-${{ matrix.section }}", path: audio/ }
+  release:
+    needs: narrate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: blend-*, path: parts }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p audio
+          for d in parts/blend-*; do s=${d#parts/blend-}; mkdir -p audio/$s; find "$d" -name '*.wav' -exec cp {} audio/$s/ \; ; done
+          n=$(find audio -name '*.wav' | wc -l); echo "$n lines"; [ "$n" -eq 106 ]
+          zip -qr narration-blended.zip audio
+          gh release create "voice-blended-$GITHUB_RUN_NUMBER" narration-blended.zip -R "$GITHUB_REPOSITORY" -t "Blended narration" -n "All 106 lines."
