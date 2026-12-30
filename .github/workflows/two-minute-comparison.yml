@@ -1,0 +1,38 @@
+name: Two minute narration comparisons
+on:
+  push:
+    paths:
+      - '.github/workflows/two-minute-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - version: '1024'
+            artifact: '18242422260'
+          - version: '8192'
+            artifact: '18244940449'
+    steps:
+      - name: Download and cut
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT}/zip" > source.zip
+          mkdir extracted output
+          unzip -q source.zip -d extracted
+          find extracted -type f
+          input=$(find extracted -type f -iname '*.mp3' | head -n 1)
+          test -n "$input"
+          ffmpeg -hide_banner -loglevel error -i "$input" -t 120 -c:a libmp3lame -b:a 192k "output/narration-${VERSION}-first-2-minutes.mp3"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration-${{ matrix.version }}-first-2-minutes
+          path: output/*.mp3
