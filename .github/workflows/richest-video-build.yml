@@ -11,10 +11,6 @@ permissions:
   contents: write
   actions: read
 
-concurrency:
-  group: richest-video-\${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   fetch:
     name: Fetch footage and prepare content pack
@@ -68,7 +64,7 @@ jobs:
           retention-days: 14
 
   narrate:
-    name: Qwen3 narration - \${{ matrix.section }}
+    name: Qwen3 narration - ${ matrix.section }}
     needs: fetch
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -95,12 +91,12 @@ jobs:
           pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -U qwen-tts soundfile
       - name: Generate the complete section with the ZIP's voice and direction
-        run: python v/s/tts.py "\${{ matrix.section }}"
+        run: python v/s/tts.py "${ matrix.section }}"
       - name: Upload section narration
         uses: actions/upload-artifact@v4
         with:
-          name: audio-\${{ matrix.section }}
-          path: v/audio/\${{ matrix.section }}/
+          name: audio-${ matrix.section }}
+          path: v/audio/${ matrix.section }}/
           if-no-files-found: error
           retention-days: 14
 
@@ -137,17 +133,17 @@ jobs:
           retention-days: 14
       - name: Publish the archive as a GitHub release
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${ github.token }}
         run: |
-          TAG="richest-video-\${GITHUB_RUN_NUMBER}-\${GITHUB_RUN_ATTEMPT}"
+          TAG="richest-video-${ GITHUB_RUN_NUMBER }}-${ GITHUB_RUN_ATTEMPT }}"
           if [ "$(stat -c%s content-pack.zip)" -gt 1900000000 ]; then
             split -b 1900m content-pack.zip content-pack.part
             mapfile -t PARTS < <(find . -maxdepth 1 -name 'content-pack.part*' -print | sort)
-            gh release create "$TAG" "\${PARTS[@]}" --repo "$GITHUB_REPOSITORY" \
-              --title "Richest Video Content Pack \${GITHUB_RUN_NUMBER}" \
+            gh release create "$TAG" "${ PARTS[@] }" --repo "$GITHUB_REPOSITORY" \
+              --title "Richest Video Content Pack ${ GITHUB_RUN_NUMBER }}" \
               --notes "Fetched footage, source manifest, and generated Qwen3 narration. Reassemble split parts in filename order if the archive was split."
           else
             gh release create "$TAG" content-pack.zip --repo "$GITHUB_REPOSITORY" \
-              --title "Richest Video Content Pack \${GITHUB_RUN_NUMBER}" \
+              --title "Richest Video Content Pack ${ GITHUB_RUN_NUMBER }}" \
               --notes "Fetched footage, source manifest, and generated Qwen3 narration."
           fi
