@@ -1,0 +1,4 @@
+06-exact.jpg: https://www.pexels.com/photo/37105501/ (Pexels licence)
+07-exact.jpg: https://www.pexels.com/photo/6946964/ (Pexels licence)
+09b-exact.jpg: https://www.pexels.com/photo/4754674/ (Pexels licence)
+11-exact.jpg: https://www.pexels.com/photo/20818568/ (Pexels licence)
