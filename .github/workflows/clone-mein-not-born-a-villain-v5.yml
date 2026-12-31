@@ -1,0 +1,89 @@
+name: Clone Mein and narrate Not Born A Villain v5
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/clone-mein-not-born-a-villain-v5.yml"
+      - "tools/generate_mein_not_born_a_villain_v5.py"
+      - "narration/not_born_a_villain_v5.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: mein-not-born-a-villain-v5
+  cancel-in-progress: false
+
+jobs:
+  clone-and-narrate:
+    name: Build Mein profile and complete narration
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Check out public FrameForge
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Retrieve the exact 005.wav from the earlier successful clone workflow
+        uses: actions/download-artifact@v4
+        with:
+          name: blend-ten
+          path: reference
+          run-id: 52745069524
+          github-token: ${{ github.token }}
+
+      - name: Verify the reference audio and script
+        run: |
+          set -euo pipefail
+          test -s reference/ten/005.wav
+          test -s narration/not_born_a_villain_v5.txt
+          echo "Reference file:"
+          ls -lh reference/ten/005.wav
+          ffprobe -v error -show_entries format=duration,size -of json reference/ten/005.wav
+
+      - name: Install FFmpeg and Qwen3-TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install --upgrade pip
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -U qwen-tts soundfile numpy
+
+      - name: Create permanent Mein profile and generate the full narration
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python tools/generate_mein_not_born_a_villain_v5.py
+
+      - name: Upload profile and narration
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mein-Not-Born-A-Villain-v5
+          path: mein-output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+
+      - name: Publish permanent Mein profile and completed narration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="mein-not-born-a-villain-v5-$GITHUB_RUN_NUMBER"
+          gh release create "$tag" \
+            mein-output/Mein_qwen3_voice_profile.pt \
+            mein-output/Mein_profile.json \
+            mein-output/README_Mein.txt \
+            mein-output/005.wav \
+            mein-output/Not_Born_A_Villain_v5_Mein.mp3 \
+            mein-output/Not_Born_A_Villain_v5_Mein.wav \
+            -R "$GITHUB_REPOSITORY" \
+            -t "Mein — Qwen3 voice profile and Not Born A Villain v5 narration" \
+            -n "Reusable Qwen3-TTS speaker embedding built from the archived 005.wav reference, plus the complete v5 narration."
