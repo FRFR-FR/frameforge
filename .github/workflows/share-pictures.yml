@@ -1,0 +1,32 @@
+name: Share video pictures
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/share-pictures.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the pictures from the finished run
+        uses: actions/download-artifact@v4
+        with:
+          name: video-pictures-independent
+          run-id: 52901936135
+          github-token: ${{ github.token }}
+          path: pictures
+      - name: Put them on their own branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd pictures
+          git init -q -b video-pictures
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Pictures for the video"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" video-pictures
+          
