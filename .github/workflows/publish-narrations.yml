@@ -1,0 +1,28 @@
+name: Publish public narration audio
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-narrations.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and publish only MP3 files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p public-narrations /tmp/narrations
+          gh run download 52751363197 --repo "$GITHUB_REPOSITORY" --name "$(gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18242422260 --jq .name)" --dir /tmp/narrations/a
+          gh run download 52752573061 --repo "$GITHUB_REPOSITORY" --name "$(gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18244940449 --jq .name)" --dir /tmp/narrations/b
+          cp /tmp/narrations/a/full-narration-blend-ten-005.mp3 public-narrations/full-narration-1024.mp3
+          cp /tmp/narrations/b/full-narration-blend-ten-005-8192.mp3 public-narrations/full-narration-8192.mp3
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public-narrations
+          git diff --cached --quiet || git commit -m 'Publish public narration MP3s'
+          git push
