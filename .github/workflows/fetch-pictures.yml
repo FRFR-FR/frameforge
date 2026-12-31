@@ -1,0 +1,32 @@
+name: Fetch pictures
+on:
+  push:
+    paths: ['.github/workflows/fetch-pictures.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install requests pillow
+      - name: Arrange files and fix the overwrite bug
+        run: |
+          unzip -q "richest-video-beats (1).zip" -d source
+          mkdir -p v/s
+          for f in common beats fetch; do cp source/richest-video/rv_$f.py v/s/$f.py; done
+          cp source/richest-video/rv_script.txt v/script.txt
+          cp source/richest-video/rv_beats.txt v/beats.txt
+          sed -i 's|stem.with_suffix(".mp4")|stem.parent / (stem.name + ".mp4")|; s|stem.with_suffix(".jpg")|stem.parent / (stem.name + ".jpg")|' v/s/fetch.py
+          ! grep -q with_suffix v/s/fetch.py
+      - run: python v/s/fetch.py
+      - name: Publish the pictures
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          echo "files saved: $(ls v/pack/beats | wc -l)"
+          cd v && zip -qr ../content-pack.zip pack && cd ..
+          gh release create "content-$GITHUB_RUN_NUMBER" content-pack.zip -R "$GITHUB_REPOSITORY" -t "Pictures for the full video" -n "Credits are in manifest.json."
