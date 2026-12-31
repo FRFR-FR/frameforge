@@ -1,0 +1,111 @@
+name: Get video pictures — independent image download
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/get-video-pictures-independent.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out public FrameForge
+        uses: actions/checkout@v4
+
+      - name: Install image library
+        run: pip install pillow
+
+      - name: Download the pictures
+        run: |
+          cat > get.py <<'PY'
+          import io, json, time, urllib.parse, urllib.request
+          from pathlib import Path
+          from PIL import Image
+
+          LINKS = {
+           "01": ("name tag", None, "blank name tag"),
+           "02": ("clothes rack", 8386655, "clothes rack"),
+           "03": ("empty waiting area", 11569435, "empty waiting room chairs"),
+           "04": ("empty tables and chairs", 1579739, "empty chairs table"),
+           "05": ("vintage dress", 3932950, "vintage dress hanger"),
+           "06": ("dog with crown", None, "dog wearing crown"),
+           "07": ("garden gnome", None, "garden gnome"),
+           "08": ("diving board", 20232795, "diving board pool"),
+           "09": ("paper bag head", None, "paper bag over head"),
+           "10": ("ocelot", 20831801, "ocelot"),
+           "11": ("claw machine", None, "claw machine plush"),
+           "12": ("gold trophy", 7005047, "gold trophy"),
+           "13": ("red balloon", 3905862, "red balloon"),
+           "14": ("pretzels", 1571074, "pretzels"),
+           "15": ("baking soda volcano", None, "baking soda volcano"),
+           "16": ("empty theatre seats", 12616962, "empty theatre seats"),
+           "17": ("statue of liberty", 3615644, "statue of liberty torch"),
+           "18": ("drive-in sign", None, "drive-in theatre sign"),
+           "19": ("paint palette", 37678949, "painter palette"),
+           "20": ("red button", 19667586, "big red button"),
+           "21": ("platypus", None, "platypus swimming"),
+           "22": ("front door light", 10933363, "porch light night"),
+          }
+          UA = {"User-Agent": "Mozilla/5.0 (independent FrameForge picture-fetch workflow)"}
+          OUT = Path("images"); OUT.mkdir(exist_ok=True)
+          credits, missing = [], []
+
+          def fetch(url):
+              with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                  return r.read()
+
+          def save(url, name):
+              im = Image.open(io.BytesIO(fetch(url))).convert("RGB")
+              im.thumbnail((1600, 1600))
+              im.save(OUT / name, quality=88)
+
+          def search(words):
+              q = urllib.parse.urlencode({"q": words, "license": "cc0,pdm,by", "page_size": 12, "mature": "false"})
+              return json.loads(fetch("https://api.openverse.org/v1/images/?" + q))["results"]
+
+          for num, (name, pid, words) in LINKS.items():
+              if pid:
+                  try:
+                      save(f"https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600", f"{num}.jpg")
+                      credits.append(f"{num}.jpg  {name}: https://www.pexels.com/photo/{pid}/ (Pexels licence)")
+                      print("ok", num, name)
+                      continue
+                  except Exception as e:
+                      print("Pexels failed for", num, e)
+              got = 0
+              try:
+                  for r in search(words):
+                      file = f"{num}{'abc'[got]}.jpg"
+                      try:
+                          save(r["url"], file)
+                      except Exception as e:
+                          print("skip", num, e); continue
+                      credits.append(f"{file}  {name}: \"{r.get('title')}\" by {r.get('creator')}, "
+                                     f"{r.get('license', '').upper()} {r.get('license_version') or ''}, {r.get('foreign_landing_url')}")
+                      got += 1
+                      if got == 3: break
+              except Exception as e:
+                  print("search failed for", num, e)
+              if got: print("ok", num, name, f"({got} choices)")
+              else: missing.append(f"{num} {name}")
+              time.sleep(3)
+
+          (OUT / "CREDITS.txt").write_text("\n".join(credits) + "\n\nMISSING: " + (", ".join(missing) or "none") + "\n")
+          print("MISSING:", missing or "none")
+          if len(missing) == len(LINKS): raise SystemExit("nothing downloaded")
+          PY
+          python3 get.py
+
+      - name: Save the pictures as one artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-pictures-independent
+          path: images/
+          if-no-files-found: error
+          retention-days: 90
