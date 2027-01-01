@@ -1,0 +1,36 @@
+name: Compress Not Born A Villain v8
+on:
+  push:
+    branches:
+      - not-born-a-villain-v8
+    paths:
+      - .github/workflows/compress-not-born-villain.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: not-born-a-villain-v8
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Compress video
+        run: |
+          ffmpeg -hide_banner -y -i "videos/not-born-a-villain/Not_Born_A_Villain_v8.mp4" \
+            -vf "scale='min(1280,iw)':-2" -c:v libx264 -preset medium \
+            -b:v 400k -minrate 400k -maxrate 400k -bufsize 800k \
+            -c:a aac -b:a 96k -movflags +faststart \
+            "Not_Born_A_Villain_v8_compressed.mp4"
+          ls -lh "Not_Born_A_Villain_v8_compressed.mp4"
+      - name: Upload compressed MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: not-born-a-villain-v8-compressed
+          path: Not_Born_A_Villain_v8_compressed.mp4
+          if-no-files-found: error
+          retention-days: 7
