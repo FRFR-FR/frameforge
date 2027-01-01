@@ -1,0 +1,41 @@
+name: Can You Survive narration
+on:
+  push:
+    branches: [claude/can-you-survive]
+    paths: ['projects/can-you-survive/narration.txt', 'projects/can-you-survive/narrate.py', '.github/workflows/survive-narration.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: survive-narration, cancel-in-progress: true }
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: qwen3-tts-1.7b-base }
+      - run: sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg
+      - run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -U qwen-tts soundfile
+      - name: Fetch the published voice profile
+        run: curl -sSfLO https://github.com/FRFR-FR/frameforge/releases/download/mein-not-born-a-villain-v5-2/Mein_qwen3_voice_profile.pt
+      - run: python projects/can-you-survive/narrate.py gen ${{ matrix.shard }} 20
+      - uses: actions/upload-artifact@v4
+        with: { name: "line-${{ matrix.shard }}", path: audio/, retention-days: 14 }
+  publish:
+    needs: speak
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: line-*, path: parts, merge-multiple: true }
+      - run: pip install numpy soundfile
+      - run: python projects/can-you-survive/narrate.py join
+      - run: zip -qr lines.zip parts
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "survive-narration-$GITHUB_RUN_NUMBER" Can_You_Survive_narration.mp3 narration.wav timings.json lines.zip -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" -t "Can You Survive - narration" -n "One fixed voice profile on every line. timings.json holds the per-line voice similarity."
