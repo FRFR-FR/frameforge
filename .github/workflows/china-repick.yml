@@ -1,0 +1,19 @@
+name: china-repick
+on:
+  push:
+    branches: [china-wealth-god]
+    paths: ['.github/workflows/china-repick.yml']
+permissions: { contents: write, actions: read }
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: takes-*, path: china_wealth/takes, merge-multiple: true, run-id: 53248099550, github-token: "${{ github.token }}" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install faster-whisper librosa soundfile pyloudnorm
+      - run: cd china_wealth && python -u tts.py pick && cd out && ffmpeg -v error -i narration.wav -b:a 160k narration.mp3
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create china-narration china_wealth/out/* -R "$GITHUB_REPOSITORY" --target china-wealth-god -t "China doc narration" -n "One voice profile, 2 takes per chunk, closest takes kept."
