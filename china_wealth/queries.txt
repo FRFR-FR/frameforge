@@ -1,0 +1,363 @@
+# tag ; stock-library query ; optional Wikimedia Commons query (for specific real things)
+tv_confession;television studio interview man
+empty_apartment;empty apartment room
+empty_fridge;empty refrigerator
+cupboards;cupboard doors closed
+cash_stacks;stacks of cash;renminbi banknotes bundles
+cash_pallets;pile of money bundles
+hippo;hippopotamus
+cash_locked;money in safe
+bank_counter;bank teller counter money
+dark_alley;dark alley night
+winter_city;china winter city morning;Beijing winter street
+fireworks_street;firecrackers street china;firecrackers China New Year
+pray_incense;praying incense temple;worshippers incense China temple
+gold_ingots;chinese gold ingot;yuanbao ingot
+caishen_statue;god of wealth statue;Caishen statue
+zhao_tiger;tiger walking;Zhao Gongming
+caishen_face;god of wealth face;Caishen
+money_counter;money counting machine;banknote counting machine
+iphone;iphone in hand
+excavator;excavator digging
+temple_gate;chinese temple gate;Chinese temple gate
+temple_interior;chinese temple interior golden;Chinese temple altar interior
+rickshaw;rickshaw china
+donation_box;donation box money;temple donation box China
+gold_pile;pile of gold coins
+caishen_altar;chinese altar shrine red;God of Wealth altar
+caishen_figurine;chinese god figurine gold;God of Wealth figurine
+red_robes;chinese red traditional robe
+official_hat;chinese opera costume hat;Ming official hat wusha
+door_posters;chinese door red posters;door gods Chinese New Year poster
+restaurant_shrine;chinese restaurant shrine;restaurant shrine Hong Kong god
+cny_posters;chinese new year decorations market;Chinese New Year prints Caishen
+many_statues;chinese temple statues row;Taoist temple statues
+statue_row;golden statues temple hall
+zhao_statue;chinese deity statue beard;Zhao Gongming statue
+zhao_print;chinese ancient painting warrior;Zhao Gongming print
+angry_statue;fierce guardian statue temple;Chinese temple guardian statue fierce
+old_scroll;chinese ancient scroll;Chinese handscroll calligraphy ancient
+dark_temple;dark temple night candles
+ancient_books;ancient chinese books;Chinese thread bound book
+underworld;fog graveyard night;Chinese underworld hell scroll painting
+plague_painting;ancient painting death;Chinese plague demon painting
+skeleton_art;skull candle;Chinese hell king painting
+bank_tower;bank skyscraper glass
+chinese_painting;chinese painting brush art;Chinese figure painting Ming
+song_painting;chinese landscape painting ancient;Song dynasty painting Qingming festival river
+ming_books;old book pages turning;Fengshen Yanyi
+seal_stamp;chinese seal stamp red
+battle_painting;ancient battle reenactment china;Chinese battle painting Ming
+gods_group;chinese temple deities gold;Chinese gods painting Daoist deities
+gold_coins_old;ancient chinese coins;Chinese cash coins ancient
+coin_tree;chinese coins red string;money tree Han dynasty bronze
+office_meeting;business meeting office
+celebrate_office;business celebration cheering
+heart_legend;red lantern dark night
+bigan;chinese scholar statue;Bi Gan
+ancient_king;chinese emperor costume throne;King Zhou of Shang
+dark_palace;chinese palace night;Forbidden City dusk
+blank_face;man surprised face asian
+office_boss;angry boss office
+scales;balance scales justice
+abacus;abacus counting
+candle;single candle flame dark
+fanli;chinese ancient merchant statue;Fan Li
+ancient_army;terracotta army;Terracotta Army
+ancient_boat;chinese traditional boat river
+coins_giving;giving coins hand
+market_old;old chinese market street;China market 1900s photograph
+trade_silk;silk fabric market china;Silk Road caravan
+merchant_statue;bronze statue merchant china
+guanyu_statue;guan yu statue;Guan Yu statue
+guanyu_painting;chinese warrior painting red face;Guan Yu painting
+guanyu_face;chinese opera red face mask;Guan Yu opera
+guanyu_giant;giant statue china;Guan Yu giant statue Jingzhou
+handshake;business handshake
+guanyu_shrine;chinese shrine red lights;Guan Yu shrine
+hk_police;hong kong police;Hong Kong Police officers
+hk_neon_night;hong kong neon street night
+incense_smoke;incense smoke
+police_car;hong kong street police car night
+temple_crowd;crowd chinese temple;crowd temple China New Year
+cny_calendar;chinese new year calendar;Chinese calendar almanac
+welcome_caishen;chinese new year god of wealth performer;God of Wealth costume parade
+shop_open;shop shutter opening morning china
+open_door;opening red door
+firecrackers;firecrackers exploding;firecrackers exploding China
+fireworks_city;fireworks over city china
+firework_burst;fireworks burst night
+smoke_street;smoke street celebration;firecracker debris street China
+sleepy_man;tired man waking up
+cny_dinner;chinese new year family dinner
+dumplings;chinese dumplings making
+fish_dish;chinese steamed fish dish
+chopsticks;chopsticks food eating
+leftovers;leftover food plates
+family_dinner;asian family dinner
+red_envelope;red envelope money;hongbao red envelope
+red_envelope_give;chinese child red envelope
+phone_pay;mobile payment phone china
+cny_city;chinese new year lanterns city
+wechat;smartphone chat app;WeChat logo
+earth_globe;earth from space
+old_man_phone;old asian man smartphone
+number_8;number eight
+olympics;beijing national stadium;2008 Summer Olympics opening ceremony
+olympic_fireworks;stadium fireworks;2008 Olympics fireworks Beijing
+old_phone;vintage mobile phone
+smartphone;ringing smartphone table
+number_4;number four
+elevator_buttons;elevator buttons
+tall_building;apartment tower looking up
+cemetery;chinese cemetery;Chinese cemetery Qingming
+joss_burning;burning paper offering;burning joss paper
+joss_paper;joss paper money;hell bank note
+ash_fire;fire burning paper ashes
+paper_offerings;paper offerings funeral;joss paper house offerings
+charger;phone charger cable
+temple_queue;long queue people china;queue temple China
+calendar_friday;calendar pages
+hangzhou_temple;hangzhou temple;Lingshun Temple Hangzhou
+mountain_queue;crowd climbing mountain stairs china
+old_woman_pray;elderly asian woman praying
+young_pray;young asian woman praying temple
+office_workers;asian office workers tired
+temple_crowd2;temple visitors asia crowd;Yonghe Temple crowd
+h_temple;x
+phone_scroll;scrolling phone social media
+students;chinese students graduation
+incense_hand;hands holding incense sticks
+money_temple;temple hall worship china;Baotong Temple Wuhan
+lonely_shrine;empty temple shrine
+heart_lock;love locks
+apartment_blocks;china apartment blocks
+lottery;lottery tickets
+h_lottery;x
+lottery_shop;lottery shop;China welfare lottery shop
+dollar_stacks;dollar bills stacks
+scratch_card;scratch card
+elderly_couple;elderly chinese couple
+gold_bars;gold bars
+gold_chart;stock chart falling;gold price chart 2013
+wall_street;wall street new york
+gold_shop_crowd;jewelry shop crowd;gold shop China customers
+jewellery_store;jewelry store display
+gold_bangles;gold bangles
+gold_necklace;gold necklace
+stock_screen;stock market screen
+h_dama;x
+charging_bull;charging bull statue;Charging Bull
+stock_down;red stock graph down
+trader_head;stressed stock trader
+gold_bangles2;woman wearing gold bracelets
+old_woman_smile;smiling elderly asian woman
+wedding_gold;chinese bride gold jewelry;Chinese wedding gold jewelry bride
+wedding_couple;chinese wedding couple
+bride;chinese bride red dress
+wedding_car;wedding car decorated
+luxury_car;luxury car china
+calculator;calculator finance
+marriage_market;people's square shanghai;Shanghai marriage market
+umbrellas;umbrellas park paper;marriage market Shanghai umbrellas
+paper_ads;paper notices board;marriage market People's Park advertisements
+parents_park;elderly people park china
+tv_studio;tv show studio lights audience
+bicycle;couple bicycle china
+microphone;microphone stage
+bmw;bmw car;BMW logo
+newspaper_stack;newspapers stack
+h_bmw;x
+people_angry;angry crowd arguing
+woman_smartphone;asian woman smartphone
+bicycle_old;old bicycle china street
+censor_tv;television static remote
+rain_window;rain on car window
+hospital_corridor;hospital corridor dark
+apple_store;apple store china;Apple Store China
+empty_wallet;empty wallet
+laptop_dark;laptop dark room typing
+surgery;surgery operating room
+yuan_notes;chinese yuan banknotes;renminbi 100 yuan banknote
+dollar_bills;counting dollar bills
+cash_hands;handing cash money
+hospital_bed;hospital bed patient
+h_kidney;x
+hospital_corridor2;empty hospital hallway
+courthouse;courthouse china;people's court China building
+iphone_hand;holding new smartphone
+selfie;asian selfie
+crowd_city;crowded street china
+luxury_mall;luxury shopping mall china
+factory_dark;dark factory smoke
+dark_smoke;black smoke
+raised_eyebrow;man skeptical face
+baby_bottle;baby bottle milk
+hospital_baby;baby hospital
+milk_powder;milk powder
+plastic_factory;plastic factory pellets
+question_dark;question mark dark
+lab_test;laboratory test tubes
+coins_counting;counting coins
+crowd_parents;parents holding babies asia
+candle_dark;candles in darkness
+h_milk;x
+classroom;chinese classroom
+altar_smoke;temple altar smoke
+gutter;drain sewer dirty
+restaurant_waste;restaurant kitchen waste bins
+cooking_oil;frying oil pan
+magnifier;magnifying glass
+eggs;eggs basket
+thinking_man;asian man thinking
+egg_market;egg market stall china
+chicken;hen chicken
+chicken2;chickens farm
+rooster;rooster crowing
+server_room;server room
+crowd_protest;crowd protest street china;protest petitioners China
+online_app;finance app phone
+phone_invest;investing smartphone chart
+tv_advert;television advertisement screen
+piggy_bank;piggy bank coins
+crowd_city2;crowd aerial china
+h_ezubao;x
+dollar_stacks2;money falling dollars
+empty_vault;bank vault
+pyramid;pyramid egypt
+fake_documents;signing documents papers
+luxury_watch;luxury watch
+bags_pile;plastic bags pile
+digging;excavator bucket soil
+hole_ground;deep hole ground
+skyline_cranes;construction cranes china skyline
+rural_village;rural china village
+evergrande_tower;skyscraper shenzhen;Evergrande headquarters building
+asia_night;asian city skyline night
+construction;construction site china workers
+football;football stadium match china;Guangzhou Evergrande football
+electric_car;electric car charging china
+water_bottles;bottled water factory
+theme_park;amusement park roller coaster
+car_pedal;car brake pedal
+loan_signing;loan contract signing
+debt_chart;financial crisis graph;Evergrande logo
+unfinished_buildings;unfinished building china;unfinished buildings China
+concrete_skeleton;concrete building skeleton
+h_evergrande;x
+prison_cell;prison cell bars
+envelope_bribe;envelope money bribe
+red_envelope2;x
+government_building;china government building;Great Hall of the People
+cash_pallets2;cash bundles pile
+apartment_door;apartment door opening
+cash_room;room full of money
+truck_weight;truck on scale
+smoke_machine;smoke from machine
+money_counter2;cash counting machine bank
+h_wei;x
+generals;chinese military parade;PLA generals parade
+h_xu;x
+basement;dark basement stairs
+jade;jade carving;Chinese jade carving
+hospital_window;hospital window
+bank_counter2;bank building columns
+basement_dark;cellar dark
+mould;mold wall damp
+mouldy_money;wet banknotes
+dehumidifier;water drops condensation
+h_lai;x
+h_lai2;x
+huarong_tower;beijing financial district;Huarong Beijing
+court_gavel;judge gavel
+dollar_stacks3;hundred dollar bills pile
+h_lai3;x
+sunset_city;china city sunset
+calendar_dec;december calendar
+h_yang;x
+lonely_shrine2;small shrine alone
+beijing_gate;tiananmen gate;Tiananmen
+no_camera;camera prohibited sign
+calligraphy;chinese calligraphy writing
+gold_altar;golden altar temple
+police_march;china police marching
+phone_delete;deleting app phone
+h_flaunt;x
+influencer;influencer filming luxury
+jewels;diamond jewelry
+luxury_wardrobe;luxury handbags wardrobe
+blank_screen;blank screen glitch
+phone_dark;phone screen off dark
+cheap_watch;plastic digital watch
+city_red;red lanterns street china
+censor_tv2;security camera china
+wanting_hands;hands reaching money
+pray_hands;hands praying
+fish_dish2;koi fish gold
+influencer2;vlogger ring light
+question_city;city fog china
+engine;engine gears machine
+factory_wide;chinese factory workers assembly
+old_china_village;poor village china old;China 1970s rural
+deng;shenzhen statue;Deng Xiaoping portrait
+market_stall;china street vendor
+deng_statue;deng xiaoping;Deng Xiaoping statue
+speech;podium microphones speech
+archive_papers;old archive documents
+fake_stamp;rubber stamp
+counterfeit;counterfeit money magnifier
+shenzhen_old;china 1980s street;Shenzhen 1980s
+farmer;chinese farmer rice field
+shenzhen_now;shenzhen skyline
+billionaire_car;limousine luxury city
+crowd_happy;happy chinese people
+world_map;world map
+china_skyline;shanghai skyline aerial
+factory_line;factory production line china
+warehouse;shipping containers port china
+lucky_cat;lucky cat waving
+lucky_cat2;maneki neko japan;maneki-neko
+email;laptop email typing
+caishen_statue2;golden buddha statue china;God of Wealth statue gold
+blank_face2;man shaking head no
+workers_night;workers night shift china
+pray_incense2;incense burning large censer
+gold_shop;gold jewelry shop china
+grandma_family;grandmother family asia
+cny_greeting;chinese new year greeting family;gong xi fa cai couplet
+hospital_sign;hospital sign
+yoga;yoga meditation
+fireworks_gold;golden fireworks
+shanghai_skyline;shanghai pudong night
+milk_powder2;baby formula spoon
+flame;flame close up
+fireplace;fireplace fire
+couch;man on couch watching tv
+charging_bull2;wall street bull tourists;Charging Bull tourists
+supercar;sports car
+black_friday;black friday shopping crowd
+incense_smoke2;incense sticks burning close
+global_money;world currencies banknotes
+zhao_tiger2;tiger face close;Caishen tiger painting
+sunrise_mountain;china mountains sunrise
+hands_coins;hands holding coins
+family_newhome;family new home keys
+tools;hand tools workshop
+gavel;gavel court
+wedding_couple2;couple holding hands sunset
+baby_hand;baby hand
+dark_hospital;dark hospital room
+broken_heart;broken heart paper
+couple_argue;couple arguing
+friends_laugh;friends laughing
+welcome_caishen2;lion dance;lion dance Chinese New Year
+caishen_figurine2;gold figurine chinese;Caishen porcelain
+candle_temple;candles temple china
+gold_bangles3;indian gold bangles shop
+cupboards2;old wooden cabinet
+temple_sunset;temple sunset china
+subscribe_phone;thumb tapping phone screen
+caishen_face2;chinese god mask smiling
+fireworks_finale;fireworks finale
+night_city_end;china city night aerial
+temple_crowd3;x
