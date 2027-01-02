@@ -1,0 +1,40 @@
+name: china-narration
+on:
+  push:
+    branches: [china-wealth-god]
+    paths: ['china_wealth/script.txt', 'china_wealth/tts.py', '.github/workflows/china-narration.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: china-narration, cancel-in-progress: true }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: qwen3-tts-1.7b-base }
+      - run: sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg
+      - run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -U qwen-tts soundfile
+      - run: cd china_wealth && python -u tts.py gen ${{ matrix.shard }} 16
+      - uses: actions/upload-artifact@v4
+        with: { name: "takes-${{ matrix.shard }}", path: china_wealth/takes, retention-days: 7 }
+  pick:
+    needs: gen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: takes-*, path: china_wealth/takes, merge-multiple: true }
+      - run: pip install faster-whisper librosa soundfile pyloudnorm
+      - run: cd china_wealth && python -u tts.py pick && cd out && ffmpeg -v error -i narration.wav -b:a 160k narration.mp3
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "china-narration-$GITHUB_RUN_NUMBER" china_wealth/out/* -R "$GITHUB_REPOSITORY" --target china-wealth-god -t "China doc narration $GITHUB_RUN_NUMBER" -n "One voice profile, 2 takes per chunk, closest takes kept."

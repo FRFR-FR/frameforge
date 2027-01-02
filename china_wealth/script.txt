@@ -1,0 +1,397 @@
+# narration {shown|spoken}  ;  *emphasis*  ;  || visual tag  ||  optional big callout
+## coldopen
+In January {2020|twenty twenty}, a Chinese banker went on *television* to describe his apartment. || tv_confession || JANUARY 2020
+Nobody actually *lived* there. || empty_apartment
+It had no homely touches at all. || empty_fridge
+Just *cupboards*. || cupboards
+And inside those cupboards, *cash*. || cash_stacks
+So much cash that, authorities said, it weighed about *three tons*. || cash_pallets || 3 TONS
+Roughly the weight of a *hippo* and a half. || hippo
+He said he never spent a single note of it. || cash_locked
+A year later, the state *executed* him. || h_lai || EXECUTED · 2021
+Which is a very strong argument for just using a *bank*. || bank_counter
+But here is the strange part. || dark_alley
+In the same country, on a cold February morning, || winter_city
+millions of perfectly ordinary people wake up early, light *fireworks*, || fireworks_street
+and beg a *god* to send them exactly what that banker had. || pray_incense
+*More* money. || gold_ingots
+This is the story of China's love affair with the God of *Wealth*. || caishen_statue
+A god with a *sword*, a tiger, a very good beard, || zhao_tiger
+and possibly the most *exhausting* job in the universe. || caishen_face
+Stay with me, because before we're done, there are officials whose money *broke* the machines counting it, || money_counter
+a teenager who traded part of his own *body* for a phone, || iphone
+and a company that buried its account books *underground*. || excavator
+## intro
+Oh, and hello. || temple_gate
+I'll be your guide through this beautiful, golden, slightly *unhinged* temple of money. || temple_interior
+Keep your hands inside the vehicle, || rickshaw
+and please, do not feed the god any of your *actual* salary. || donation_box
+He already has plenty. || gold_pile
+Let's meet him. || caishen_altar
+## origin
+His name is {Caishen|Tsai Shen}, which simply means the God of *Wealth*. || caishen_statue || CAISHEN 财神
+You have probably seen him, even if you never knew his name. || caishen_figurine
+Red or gold robes. || red_robes
+A tall *official's* hat. || official_hat
+A big smile, || caishen_face
+and in his hand, a golden *ingot* shaped like a tiny boat. || gold_ingots
+He's on shop doors, || door_posters
+on restaurant counters, || restaurant_shrine
+on phone wallpapers, and on posters that go up every *single* New Year. || cny_posters
+But Caishen is less a single god and more a *job title*. || many_statues
+Several very different men have held the position. || statue_row
+And the most famous one had a *deeply* concerning résumé. || zhao_statue
+Meet {Zhao Gongming|Jow Gong-Ming}. || zhao_statue || 趙公明
+Black face, thick beard, iron whip, riding a *black tiger*. || zhao_tiger
+He looks less like a financial advisor || zhao_print
+and more like the man who comes to collect when your financial advisor *fails*. || angry_statue
+Here's the crazy thing. || old_scroll
+The Chinese have known his name for more than {1,600|sixteen hundred} years. || old_scroll || 1,600+ YEARS
+But for the first few centuries, you really did *not* want him to know yours. || dark_temple
+In a collection of supernatural tales written in the fourth century, || ancient_books || 4th CENTURY
+he is one of the generals sent by heaven to collect human *souls*. || underworld || SOUL COLLECTOR
+Other old traditions tie him to *plagues*. || plague_painting
+So the god of money started out in the *death* business. || skeleton_art
+Which, honestly, explains a lot about *banking*. || bank_tower
+Over the centuries, somebody gave him a rebrand. || chinese_painting
+By the Song dynasty, he was turning into a protector who could bring *profit*, || song_painting || SONG DYNASTY
+and a blockbuster Ming dynasty novel, the Investiture of the Gods, || ming_books || MING DYNASTY
+sealed the deal. || seal_stamp
+In the story, he dies in battle and is promoted to lord of *treasure*. || battle_painting
+He even gets a team of assistants whose names are basically: attract *treasure*. || gods_group
+Collect *jewels*. || gold_coins_old
+Attract wealth. And *profitable market*. || coin_tree
+Imagine going from angel of death to head of *sales*. || office_meeting
+That is the greatest career change in history. || celebrate_office
+But he isn't the only one on the payroll. || statue_row
+And the next candidate got the job by losing his *heart*. Literally. || heart_legend
+## pantheon
+Meet {Bi Gan|Bee Gahn}, an honest minister from more than {3,000|three thousand} years ago. || bigan || 3,000 YEARS
+Legend says he criticised a cruel king, || ancient_king
+and the king had his *heart* cut out to see what a good man's heart looked like. || dark_palace
+Yes. || blank_face
+That is what happens when you give your boss *feedback*. || office_boss
+Because he now had no heart, people reasoned he could never play *favourites*. || scales
+A perfect, unbiased banker. || abacus
+A god who cannot be *bribed*, guarding the money. || bigan
+Remember that idea. || candle
+China is going to test it very, very *hard*. || cash_stacks
+Next, {Fan Li|Fahn Lee}. || fanli || FAN LI
+A strategist from about {2,500|two and a half thousand} years ago, || ancient_army || 2,500 YEARS
+who helped win a war, quit at the top, || ancient_boat
+went into business, made a *fortune*, and, tradition says, gave it away. || coins_giving
+Then he did it again. || market_old
+And again. || trade_silk
+The man was basically *speedrunning* capitalism. || merchant_statue
+And then there is {Guan Yu|Gwan Yoo}. || guanyu_statue || GUAN YU 關羽
+A red faced general from the Three Kingdoms, || guanyu_painting
+famous for *loyalty*, a huge blade, and a beard so good that an emperor supposedly complimented it. || guanyu_face
+Today he is the god of war *and* business, || guanyu_giant
+because in business, as in war, you need a partner who won't *stab* you. || handshake
+His shrines glow in restaurants and corner shops. || guanyu_shrine
+And in Hong Kong, he is honoured by the *police*. || hk_police
+And also by the *gangsters*. || hk_neon_night
+Same god. || guanyu_shrine
+Same incense. || incense_smoke
+Opposite career goals. || police_car
+One god, two customers, and he has never once issued a *refund*. || guanyu_statue
+So now you know the management team. || many_statues
+Next, you need to see how people *apply* for money. || temple_crowd
+## rituals
+The big day is the fifth day of the Lunar New Year. || cny_calendar || DAY 5
+Traditionally, that's when you welcome the God of Wealth. || welcome_caishen
+Shops reopen. || shop_open
+Doors swing wide, so he can walk right *in*. || open_door
+And people set off firecrackers at dawn, or even at *midnight*, || firecrackers || MIDNIGHT
+because apparently the first house he hears gets the money. || fireworks_city
+So this is a competition. || firework_burst
+A very loud, very *explosive* job application. || smoke_street
+Neighbours who complain about the noise are clearly just *poor* at marketing. || sleepy_man
+At the table, the food is doing *paperwork* too. || cny_dinner
+Dumplings are shaped like old silver *ingots*. || dumplings
+Fish is served because the word for fish sounds like *surplus*. || fish_dish || 鱼 = 余
+And you don't finish it. || chopsticks
+Leftovers mean you'll have money left *over*. || leftovers
+Finally, a culture where not cleaning your plate is *financial planning*. || family_dinner
+Then there are the *red envelopes*. || red_envelope
+Crisp cash, handed to children, relatives, employees. || red_envelope_give
+And when the envelopes went *digital*, things got ridiculous. || phone_pay
+Over six days of New Year in {2017|twenty seventeen}, || cny_city || 2017
+WeChat users sent about {46 billion|forty six billion} red packets. || wechat || 46 BILLION
+That is nearly six for every human being on *Earth*. || earth_globe
+Your uncle alone accounted for at least three of them, each containing one cent. || old_man_phone
+Numbers matter too. || number_8
+Eight sounds like the word for *getting rich*. || number_8 || 八 ≈ 发
+So the Beijing Olympics opened on the eighth of August, {2008|two thousand and eight}, || olympics || 08·08·08
+at eight minutes past *eight* in the evening. || olympic_fireworks || 8:08 PM
+And in {2020|twenty twenty}, someone paid {2.25 million|two point two five million} yuan for a phone number ending in five *eights*. || old_phone || ¥2,250,000
+For that price, I'd expect the phone to answer *itself*. || smartphone
+Four, meanwhile, sounds like *death*. || number_4 || 四 ≈ 死
+So some buildings simply skip the fourth floor. || elevator_buttons
+Gravity has not been informed. || tall_building
+And money doesn't even stop when you *die*. || cemetery
+Families burn special paper money so their ancestors have cash in the *afterlife*. || joss_burning || HELL MONEY
+Some notes are printed with values in the *billions*. || joss_paper
+Which suggests that inflation down there is *completely* out of control. || ash_fire
+You can even send them paper *iPhones*, paper mansions and paper sports cars. || paper_offerings
+Imagine dying, finally resting in peace, and your grandson sends you a phone with no *charger*. || charger
+But burning paper is the gentle version. || incense_smoke
+Because some people don't want money for the afterlife. || temple_queue
+They want it by *Friday*. || calendar_friday
+## youth
+In Hangzhou, there's a temple on a hill nicknamed the number one God of Wealth temple. || hangzhou_temple || HANGZHOU
+On busy days, the queue to see him snakes up the *mountain*. || mountain_queue
+And here is who's standing in it. || temple_crowd
+Not just grandmothers. || old_woman_pray
+*Young* people. || young_pray
+Graduates, office workers, people who own three productivity apps and no *savings*. || office_workers
+After the pandemic, temple visits among young Chinese *surged*. || h_temple
+A popular online line summed it up. || phone_scroll
+Between going to *school* and going to *work*, || students
+they chose burning *incense*. || incense_hand || CHOOSE INCENSE
+At one temple in Hubei, a visitor filmed a long line for the God of Fortune, || money_temple
+while the God of *Marriage* next door had hardly any customers. || lonely_shrine
+Love can wait. || heart_lock
+Rent *cannot*. || apartment_blocks
+And if the gods are busy, there's always the *lottery*. || lottery
+In {2025|twenty twenty five}, China bought a record {628 billion|six hundred and twenty eight billion} yuan of lottery tickets. || h_lottery || ¥628 BILLION
+That is about {90 billion dollars|ninety billion dollars}. || dollar_stacks || $90 BILLION
+Ninety billion dollars of people saying: I'm not superstitious, but *what if*. || scratch_card
+Of course, their parents have a different investment strategy. || elderly_couple
+*Gold*. || gold_bars
+## gold
+In April {2013|twenty thirteen}, the price of gold *crashed*. || gold_chart || APRIL 2013
+On Wall Street, professionals were dumping it. || wall_street
+In China, an army of middle aged women looked at that crash and saw a *sale*. || gold_shop_crowd
+They poured into jewellery stores across the mainland, Hong Kong and Macau. || jewellery_store
+Bangles. || gold_bangles
+Necklaces. || gold_necklace
+Bars the size of your *phone*. || gold_bars
+The price bounced. || stock_screen
+The media declared that Chinese aunties had beaten *Wall Street*. || h_dama || AUNTIES 1 · WALL ST 0
+Then the price fell again and stayed low for *years*. || stock_down
+Wall Street would like you to know it has recovered *emotionally*. || trader_head
+The aunties still have the bangles. || gold_bangles2
+And with where gold has gone lately, honestly, they *won*. || old_woman_smile
+Gold is also how many families measure something much more personal. || wedding_gold
+*Love*. || wedding_couple
+## marriage
+In many parts of China, a groom's family pays a *bride price*. || bride || BRIDE PRICE
+In some areas, it runs into hundreds of *thousands* of yuan. || wedding_car
+Often people expect an apartment as well. || apartment_blocks
+And a car. || luxury_car
+Suddenly, your proposal needs a *spreadsheet*. || calculator
+In Shanghai's People's Square, there's a famous *marriage market*. || marriage_market || SHANGHAI
+Parents sit behind umbrellas covered in paper *adverts* for their children. || umbrellas
+Age. Height. Salary. Property. || paper_ads
+It is a dating app, except your *mum* is the profile picture. || parents_park
+And in {2010|twenty ten}, one sentence set the whole country on *fire*. || tv_studio || 2010
+On the hit dating show If You Are the One, an unemployed man asked a young woman to go *cycling* with him. || bicycle
+Her answer. || microphone
+I'd rather cry in a *BMW* than smile on a bicycle. || bmw || “CRY IN A BMW”
+China *exploded*. || newspaper_stack
+People called it everything that was wrong with modern values. || h_bmw
+She later said she was only trying to turn him down *creatively*. || woman_smartphone
+The bicycle has not commented. || bicycle_old
+And the censors stepped in to make the show more *wholesome*. || censor_tv
+But crying in a car is nothing. || rain_window
+Because next, somebody paid for a phone with a *body part*. || hospital_corridor
+## kidney
+In {2011|twenty eleven}, a seventeen year old boy in {Anhui|Ahn Hway} province wanted an iPhone and an iPad. || apple_store || AGE 17
+He didn't have the money. || empty_wallet
+Then he found someone online offering to buy a *kidney*. || laptop_dark
+He had the operation. || surgery
+He was paid about {22,000|twenty two thousand} yuan, || yuan_notes || ¥22,000
+roughly three and a half thousand dollars. || dollar_bills
+The buyers reportedly got *ten times* that. || cash_hands || 10×
+Afterwards, his health collapsed. || hospital_bed
+Several people, including a surgeon, were *arrested* and charged. || h_kidney
+I had a joke here about costing an arm and a leg. || hospital_corridor2
+The lawyers said it was too soon. || courthouse
+What makes this story hurt is that it isn't really about a *phone*. || iphone_hand
+It's about what a phone *says* about you. || selfie
+In a fast rich society, being seen to be poor can feel *unbearable*. || crowd_city
+And where people will pay any price to *look* rich, || luxury_mall
+somebody else will cut any corner to *get* rich. || factory_dark
+This is where the story stops being funny. || dark_smoke
+Well. Mostly. || raised_eyebrow
+## food
+In {2008|two thousand and eight}, parents across China discovered their babies were getting *sick*. || baby_bottle || 2008
+Kidney stones. In *infants*. || hospital_baby
+The cause was baby milk laced with *melamine*, || milk_powder || MELAMINE
+an industrial chemical used in *plastics*. || plastic_factory
+Why would anyone do that? || question_dark
+Because it makes watered down milk *look* richer in protein on a test. || lab_test
+Profit. || coins_counting
+About {300,000|three hundred thousand} children were affected. || crowd_parents || 300,000
+At least six babies *died*. || candle_dark || 6 DEATHS
+Two people were *executed*. || h_milk
+There is no joke here. || candle
+But there is a *lesson*, and China learned it the hard way: || classroom
+when money is a god, someone will offer it a *sacrifice*. || altar_smoke
+Then came *gutter oil*. || gutter || GUTTER OIL
+Used cooking oil scooped from drains and waste bins, || restaurant_waste
+roughly cleaned up, and sold *back* to kitchens. || cooking_oil
+Suddenly, every foodie in the country became a *detective*. || magnifier
+There were reports of fake *eggs*, made from chemicals. || eggs || FAKE EGGS?
+Think about that. || thinking_man
+Somebody looked at an egg, one of the cheapest things on the planet, || egg_market
+delivered to us free by a *chicken*, || chicken
+and said: I can undercut that bird. || chicken2
+That is not crime. That is *ambition*. || rooster
+But to really see what happens when greed gets organised, || server_room
+you need to meet nine hundred thousand very *unhappy* investors. || crowd_protest
+## ponzi
+It was called {Ezubao|Ee-zoo-bao}. || online_app || EZUBAO
+An online lending platform promising big, *safe* returns. || phone_invest
+It had slick adverts, sharp suits and confident presenters. || tv_advert
+People poured in their *savings*. || piggy_bank
+About {900,000|nine hundred thousand} of them. || h_ezubao || 900,000
+Around {7.6 billion dollars|seven point six billion dollars}. || dollar_stacks2 || $7.6 BILLION
+The problem? || empty_vault
+Police said it was largely a {Ponzi|Ponzy} scheme. || pyramid || PONZI
+Most of the investment projects were *fake*. || fake_documents
+The boss reportedly showered cash on gifts, luxury goods and cars. || luxury_watch
+And when the walls closed in, somebody put the company's records into {80|eighty} bags || bags_pile
+and buried them about six metres *underground*. || excavator || 6 METRES DOWN
+Police needed two excavators and twenty hours to dig them up. || digging
+This is the only financial company in history to offer *deep* storage. || hole_ground
+And if you think that's big, wait until you meet the *builder*. || skyline_cranes
+## evergrande
+{Hui Ka Yan|Hway Ka Yahn} grew up poor in a rural village. || rural_village || HUI KA YAN
+He founded {Evergrande|Ever Grand}, which became one of China's biggest property developers, || evergrande_tower || EVERGRANDE
+and at one point he was counted among the richest men in *Asia*. || asia_night
+Evergrande built, and built, and *built*. || construction
+It bought a football club. || football
+It went into electric cars. || electric_car
+Bottled water. || water_bottles
+Theme parks. || theme_park
+At this point, the only thing it didn't sell was a *brake pedal*. || car_pedal
+It was all running on *borrowed* money. || loan_signing
+By the end, its debts topped {300 billion dollars|three hundred billion dollars}. || debt_chart || $300 BILLION+
+Unfinished apartments stood across China. || unfinished_buildings
+Families had paid for homes that were only *concrete skeletons*. || concrete_skeleton
+In August {2026|twenty twenty six}, a court sentenced him to life in prison for fraud and *bribery*. || h_evergrande || LIFE IN PRISON
+Which is ironic, because he finally has a home that is *fully completed*. || prison_cell
+Bribery. || envelope_bribe
+Hold on to that word. || red_envelope
+Because now we meet the people receiving the *envelopes*. || government_building
+And their envelopes are very, very *large*. || cash_pallets2
+## officials
+In {2014|twenty fourteen}, investigators visited the home of an energy official named {Wei Pengyuan|Way Pung Yoo-en}. || apartment_door || 2014
+Inside, they found more than {200 million|two hundred million} yuan in *cash*. || cash_room || ¥200,000,000+
+It weighed over two *tons*. || truck_weight || 2+ TONS
+They brought sixteen money counting machines. || money_counter || 16 MACHINES
+*Four* of them burned out. || smoke_machine || 4 BURNED OUT
+Four machines gave their lives to count one man's *side hustle*. || money_counter2
+He was sentenced to death, with the sentence *suspended*. || h_wei
+Then there was {Xu Caihou|Shoo Tsai-Ho}, once one of the most powerful generals in China. || generals || A GENERAL
+A magazine reported that searchers found more than a ton of cash in his *basement*, || h_xu
+along with jade, gems and antiques. || jade
+He died of cancer before he could ever stand *trial*. || hospital_window
+Not a bank. || bank_counter2
+A *basement*. || basement_dark
+Imagine the damp. || mould
+And that is a genuine problem, because hidden cash can literally go *mouldy*. || mouldy_money
+Imagine stealing millions and losing to *humidity*. || dehumidifier
+Back to our banker from the beginning. || cupboards
+His name was {Lai Xiaomin|Lie Sheow-Min}, || h_lai2 || LAI XIAOMIN
+the chairman of one of China's giant state financial firms. || huarong_tower
+A court found he had taken about {1.79 billion|one point seven nine billion} yuan in bribes. || court_gavel || ¥1.79 BILLION
+That's around a quarter of a *billion* dollars. || dollar_stacks3
+He was executed in January {2021|twenty twenty one}, weeks after the verdict. || h_lai3 || 24 DAYS LATER
+And if you think that was the end of it, || sunset_city
+on the ninth of December {2026|twenty twenty six}, just weeks ago, || calendar_dec || 9 DEC 2026
+China executed a former official from Nanjing over about {2.2 billion|two point two billion} yuan in corruption. || h_yang || ¥2.2 BILLION
+The God of Wealth, it turns out, has a very strict *returns policy*. || caishen_face
+Remember Bi Gan, the god with no heart who couldn't be bribed? || bigan
+As far as we can tell, he's the only one in the building. || lonely_shrine2
+So the government had an idea, and it is *wonderfully* strange. || beijing_gate
+What if we ban *showing off*? || no_camera
+## crackdown
+In China there's a phrase for this disease: {bài jīn|bye jin}. || calligraphy || 拜金
+It means *worshipping money*. || gold_altar || MONEY WORSHIP
+And the authorities have declared war on it. || police_march
+In {2024|twenty twenty four}, social media platforms wiped out accounts that flaunted wealth. || h_flaunt || 2024
+One of the biggest was an influencer called {Wang Hongquanxing|Wahng Hong-Chwen-Shing}, || influencer || WANG HONGQUANXING
+famous for parading jewellery said to be worth a *fortune*, || jewels
+and for suggesting he never stepped out wearing less than eight figures. || luxury_wardrobe
+Then, one day, *gone*. || blank_screen
+Banned. Deleted. Vanished. || phone_dark
+Possibly forced to wear a normal watch like a *peasant*. || cheap_watch
+Here is the delicious contradiction. || city_red
+The same country that censors a man for showing his jewellery || censor_tv2
+hangs the God of Wealth on its front door every New Year. || door_posters
+You can *want* money. || wanting_hands
+You can *pray* for money. || pray_hands
+You can eat fish that *sounds* like money. || fish_dish2
+Just don't post a video of yourself *enjoying* it. || influencer2
+So is all this worship just a problem? || question_city
+Or is it, secretly, one of China's greatest *engines*? || engine
+Because this next part is the one nobody puts on a *poster*. || factory_wide
+## success
+Fifty years ago, China was one of the poorest countries on Earth. || old_china_village || 1970s: POOR
+Then, in the late {1970s|nineteen seventies}, under Deng Xiaoping, the country opened up. || deng || 1978
+Suddenly, wanting to be rich was no longer a crime. || market_stall
+You may have heard Deng said: to get rich is *glorious*. || deng_statue
+Great quote. || speech
+Historians can't find him ever actually *saying* it. || archive_papers || NEVER SAID IT
+The most famous money quote in modern China might be *counterfeit*. || fake_stamp
+Which is *so* on brand. || counterfeit
+But the effect was real. || shenzhen_old
+Farmers became factory owners. || farmer
+Fishing villages became megacities. || shenzhen_now || SHENZHEN
+Street vendors became *billionaires*. || billionaire_car
+According to the World Bank, close to {800 million|eight hundred million} people rose out of extreme poverty. || crowd_happy || 800,000,000
+Read that again. || world_map
+It's one of the most astonishing achievements in human *history*. || china_skyline
+Today, China makes around thirty percent of the world's manufactured *goods*. || factory_line || ~30%
+Your phone charger, your trainers, your office chair, || warehouse
+probably your lucky *cat*. || lucky_cat
+Which, by the way, is *Japanese*. || lucky_cat2 || (JAPANESE!)
+Please direct all complaints to *Tokyo*. || email
+Now, did a god build all that? || caishen_statue2
+No. || blank_face2
+Economists point to reforms, investment, trade, education and brutal amounts of hard *work*. || workers_night
+But the God of Wealth tells you something about the *hunger* underneath. || pray_incense2
+A culture where getting rich is not a dirty secret. || gold_shop
+It is something you can wish your own grandmother, out *loud*. || grandma_family
+The New Year greeting, {gong xi fa cai|gong shee fah tsai}, essentially means: congratulations, and get *rich*. || cny_greeting || 恭喜发财
+Not get well. || hospital_sign
+Not find yourself. || yoga
+Get *rich*. || fireworks_gold
+That hunger can build a *skyline*. || shanghai_skyline
+It can also put *plastic* in a baby's milk. || milk_powder2
+Same flame. || flame
+Different *fireplace*. || fireplace
+## lesson
+And before anyone watching gets too comfortable, || couch
+the West has a giant bronze *bull* on Wall Street that people line up to rub for luck. || charging_bull2
+We have lottery queues, crypto bros and men selling courses from rented *sports cars*. || supercar
+We have Black Friday, where grown adults fight over a *television*. || black_friday
+We just don't burn *incense* while doing it. || incense_smoke2
+Every country has a God of Wealth. || global_money
+China was just honest enough to give him a face, a *beard* and a tiger. || zhao_tiger2
+So what's the lesson? || sunrise_mountain
+Wanting money is not the *problem*. || hands_coins
+Hunger for a better life helped lift hundreds of millions of people. || family_newhome
+The problem begins when money stops being a *tool* || tools
+and becomes the *judge*. || gavel
+Of who deserves love. || wedding_couple2
+Of what a child's milk is *worth*. || baby_hand
+Of what a kidney *costs*. || dark_hospital
+That's the toxic part of the relationship. || broken_heart
+And like many toxic relationships, everyone knows it, || couple_argue
+everyone jokes about it, || friends_laugh
+and on the fifth day of the New Year, everyone takes him *back*. || welcome_caishen2
+## outro
+So the next time you see that smiling god holding a golden ingot, || caishen_figurine2
+go ahead. Wish for a little *luck*. || candle_temple
+Just remember Bi Gan, the banker with no heart. || bigan
+The aunties with their *bangles*. || gold_bangles3
+And the man with three tons of cash he was too scared to *spend*. || cupboards2
+I've been your narrator. || temple_sunset
+If you enjoyed the tour, subscribe. || subscribe_phone
+The god says it's free, and for once in this video, *nobody* is taking a bribe. || caishen_face2
+{Gong xi fa cai|Gong shee fah tsai}. || fireworks_finale || 恭喜发财
+And please, keep both your *kidneys*. || night_city_end
