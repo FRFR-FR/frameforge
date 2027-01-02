@@ -3,12 +3,12 @@ import glob, hashlib, json, os, re, sys, pathlib
 import numpy as np, soundfile as sf
 SHA = "b146f0996364411090ca26daeed80211944243dc2311dedb74a04154542dd317"
 
-def chunks():
+def chunks(merge=True, path="script.txt"):
     out, cur, sec = [], [], None
     def flush():
         if cur: out.append({"sec": sec, "lines": [c[0] for c in cur], "text": " ".join(c[1] for c in cur)}); cur.clear()
     n = 0
-    for raw in open("script.txt", encoding="utf-8"):
+    for raw in open(path, encoding="utf-8"):
         raw = raw.strip()
         if raw.startswith("## "): flush(); sec = raw[3:]; continue
         if not raw or raw.startswith("#"): continue
@@ -19,6 +19,13 @@ def chunks():
         if words >= 38 and t[-1] in ".?!": flush()
         elif words >= 60: flush()
     flush()
+    if merge:   # a very short passage on its own drifts in tone, so read it with its neighbour
+        m = []
+        for c in out:
+            if m and m[-1]["sec"] == c["sec"] and len(c["text"].split()) < 12:
+                m[-1] = {"sec": c["sec"], "lines": m[-1]["lines"] + c["lines"], "text": m[-1]["text"] + " " + c["text"]}
+            else: m.append(c)
+        return m
     return out
 
 def gen(shard, n):
@@ -31,9 +38,10 @@ def gen(shard, n):
     torch.set_num_threads(os.cpu_count())
     m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
     os.makedirs("takes", exist_ok=True)
+    only = json.load(open("todo.json")) if os.path.exists("todo.json") else None
     for i, c in enumerate(chunks()):
-        if i % n != shard: continue
-        for k, seed in enumerate((1234, 777)):
+        if i % n != shard or (only is not None and i not in only): continue
+        for k, seed in enumerate((1234, 777, 4321)[: 3 if only is not None else 2]):
             torch.manual_seed(seed)
             w, sr = m.generate_voice_clone(text=c["text"], language="English", voice_clone_prompt=items,
                                            max_new_tokens=1200, temperature=0.7, subtalker_temperature=0.7)
@@ -51,8 +59,8 @@ def pick():
     asr = WhisperModel("small.en", device="cpu", compute_type="int8")
     C = chunks(); info = []
     for i, c in enumerate(C):
-        for k in (0, 1):
-            p = f"takes/{i:03d}_{k}.wav"; d = json.load(open(p[:-4] + ".json"))
+        for p in sorted(glob.glob(f"takes/{i:03d}_*.wav")):
+            k = int(p[-5]); d = json.load(open(p[:-4] + ".json"))
             y, sr = librosa.load(p, sr=16000)
             f0 = librosa.yin(y, fmin=60, fmax=350, sr=sr, frame_length=1024)
             rms = librosa.feature.rms(y=y, frame_length=1024, hop_length=256)[0]
@@ -90,6 +98,19 @@ def pick():
     json.dump({"median_f0": float(mf0), "median_rate": float(mr), "duration": len(y) / sr, "chunks": report}, open("out/voice_report.json", "w"), indent=1)
     print("duration", len(y) / sr)
 
+
+def remap(old_script):
+    """Reuse saved takes whose text is unchanged; list the rest in todo.json."""
+    import shutil
+    old = {c["text"]: i for i, c in enumerate(chunks(False, old_script))}
+    os.makedirs("takes", exist_ok=True); todo = []
+    for i, c in enumerate(chunks()):
+        j = old.get(c["text"])
+        if j is None: todo.append(i); continue
+        for f in glob.glob(f"old/{j:03d}_*"): shutil.copy(f, f"takes/{i:03d}_{f.rsplit('_', 1)[1]}")
+    json.dump(todo, open("todo.json", "w")); print("regenerate", todo)
+
 if __name__ == "__main__":
     if sys.argv[1] == "gen": gen(int(sys.argv[2]), int(sys.argv[3]))
+    elif sys.argv[1] == "remap": remap(sys.argv[2])
     else: pick()

@@ -1,8 +1,5 @@
 name: china-narration
 on:
-  push:
-    branches: [china-wealth-god]
-    paths: ['china_wealth/script.txt', 'china_wealth/tts.py', '.github/workflows/china-narration.yml']
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: china-narration, cancel-in-progress: true }
